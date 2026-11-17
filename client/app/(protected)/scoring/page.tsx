@@ -153,7 +153,7 @@ function CompositionTable({ trend }: { trend: ScoreTrendPoint[] }) {
   );
 }
 
-const SHOW_SCORING = false;
+const SHOW_SCORING = true;
 
 export default function ScoringPage() {
   if (!SHOW_SCORING) {

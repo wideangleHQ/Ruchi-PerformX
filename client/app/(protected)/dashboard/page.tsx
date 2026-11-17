@@ -13,8 +13,7 @@ import { useDashboard } from '@/hooks/useQueries';
 import { BirthdayCards } from '@/components/dashboard/BirthdayCards';
 import { HolidayBanner } from '@/components/dashboard/HolidayBanner';
 import { PollsSection } from '@/components/dashboard/PollsSection';
-// PersonalScoreCards temporarily hidden per scoring UI hide requirements
-// import { PersonalScoreCards } from '@/components/dashboard/PersonalScoreCards';
+import { PersonalScoreCards } from '@/components/dashboard/PersonalScoreCards';
 
 const statusStyles: Record<string, string> = {
   'On Track': 'bg-green-50 text-green-700 ring-1 ring-green-200',
@@ -101,8 +100,8 @@ export default function DashboardPage() {
 
       <HolidayBanner holiday={data.upcomingHoliday} />
 
-      {/* ── AT & PS Personal Score Cards (temporarily hidden from UI) ── */}
-      {/* <PersonalScoreCards /> */}
+      {/* ── AT & PS Personal Score Cards ── */}
+      <PersonalScoreCards />
 
       {/* ── KPI Cards ── */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">

@@ -21,7 +21,7 @@ const ROLES = [
   'EMPLOYEE', 'HOD', 'EA', 'PA', 'DEPARTMENT_CONTROLLER', 'PURCHASE_HEAD', 'HR',
 ];
 
-const SHOW_SCORING = false;
+const SHOW_SCORING = true;
 
 export default function ScoresDashboardPage() {
   if (!SHOW_SCORING) {

@@ -136,7 +136,7 @@ function MemberRow({ member, peak }: { member: DepartmentMemberTrend; peak: numb
   );
 }
 
-const SHOW_SCORING = false;
+const SHOW_SCORING = true;
 
 export default function AnalyticsPage() {
   if (!SHOW_SCORING) {

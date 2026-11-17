@@ -210,7 +210,7 @@ function RankingTable({ hods }: { hods: HodScoreRecord[] }) {
   );
 }
 
-const SHOW_SCORING = false;
+const SHOW_SCORING = true;
 
 export default function HodScorePage() {
   if (!SHOW_SCORING) {

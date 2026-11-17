@@ -87,13 +87,12 @@ const navItems: NavItem[] = [
     roles: ['MD', 'HOD', 'EA', 'PA'],
   },
   { href: '/notifications', label: 'Notifications', icon: <Bell size={20} /> },
-  // Scoring features are temporarily hidden from the UI.
-  // {
-  //   href: '/scores',
-  //   label: 'Scores',
-  //   icon: <BarChart3 size={20} />,
-  //   roles: ['MD', 'EA', 'PA', 'DEPARTMENT_CONTROLLER', 'HOD'],
-  // },
+  {
+    href: '/scores',
+    label: 'Scores',
+    icon: <BarChart3 size={20} />,
+    roles: ['ADMIN', 'MD', 'EA', 'PA', 'DEPARTMENT_CONTROLLER', 'HOD'],
+  },
   { href: '/profile', label: 'Profile', icon: <UserCircle2 size={20} /> },
   { href: '/admin', label: 'Admin', icon: <Users size={20} />, roles: ['ADMIN'] },
 ];
