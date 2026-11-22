@@ -1,32 +1,19 @@
 'use client';
 
 import {
-  AlertTriangle,
-  BarChart3,
   Bell,
   CheckCircle2,
   ClipboardList,
-  ArrowRightLeft,
 } from 'lucide-react';
 
 import { useDashboard } from '@/hooks/useQueries';
+import { useAuth } from '@/context/AuthContext';
+import { ManagementAnalytics } from '@/components/dashboard/ManagementAnalytics';
+import { NotificationPopup } from '@/components/dashboard/NotificationPopup';
 import { BirthdayCards } from '@/components/dashboard/BirthdayCards';
 import { HolidayBanner } from '@/components/dashboard/HolidayBanner';
 import { PollsSection } from '@/components/dashboard/PollsSection';
 import { PersonalScoreCards } from '@/components/dashboard/PersonalScoreCards';
-
-const statusStyles: Record<string, string> = {
-  'On Track': 'bg-green-50 text-green-700 ring-1 ring-green-200',
-  Stable: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
-  Review: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200',
-};
-
-const actionToneStyles: Record<string, string> = {
-  amber: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200',
-  blue: 'bg-blue-50 text-blue-700 ring-1 ring-blue-200',
-  red: 'bg-red-50 text-red-700 ring-1 ring-red-200',
-  rose: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
-};
 
 const kpiConfig = [
   { key: 'activeTasks' as const, title: 'Active Tasks', subtitle: 'Across all departments', icon: ClipboardList, suffix: '' },
@@ -35,33 +22,19 @@ const kpiConfig = [
   { key: 'completionRate' as const, title: 'Completion Rate', subtitle: 'Current month', icon: CheckCircle2, suffix: '%' },
 ];
 
-const criticalActionConfig = [
-  { label: 'Pending Approvals', key: 'pendingApprovals' as const, tone: 'amber' },
-  { label: 'Transfer Requests', key: 'transferRequests' as const, tone: 'blue' },
-  { label: 'Escalated Tasks', key: 'escalatedTasks' as const, tone: 'red' },
-  { label: 'Overdue Tasks', key: 'overdueTasks' as const, tone: 'rose' },
-];
-
 export default function DashboardPage() {
   const { data, isLoading, isError } = useDashboard();
+  const { user } = useAuth();
+  const showManagement = !!user && ['MD', 'EA', 'PA', 'HOD'].includes(user.role);
   const currentDate = new Intl.DateTimeFormat('en-US', {
     weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
   }).format(new Date());
-  const chartData = data?.chartData ?? [];
-  const departmentSummary = data?.departmentSummary ?? [];
   const kpis = data
     ? kpiConfig.map(({ key, title, subtitle, icon, suffix }) => ({
         title,
         subtitle,
         icon,
         value: `${Number(data[key]).toLocaleString()}${suffix}`,
-      }))
-    : [];
-  const criticalActions = data
-    ? criticalActionConfig.map(({ label, key, tone }) => ({
-        label,
-        value: String(data[key]),
-        tone,
       }))
     : [];
 
@@ -83,6 +56,7 @@ export default function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
+      <NotificationPopup />
       {/* ── Page Header ── */}
       <div className="flex flex-col gap-4 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -104,7 +78,7 @@ export default function DashboardPage() {
       <PersonalScoreCards />
 
       {/* ── KPI Cards ── */}
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {kpis.map(({ title, value, subtitle, icon: Icon }) => (
           <div
             key={title}
@@ -126,111 +100,9 @@ export default function DashboardPage() {
 
       <BirthdayCards birthdays={data.birthdays ?? []} />
 
-      {/* ── Charts Row ── */}
-      <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        {/* Performance Chart */}
-        <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
-          <div className="mb-6 flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">Performance Overview</h2>
-              <p className="text-sm text-slate-500">Weekly completion trend</p>
-            </div>
-            <div className="flex items-center gap-2 rounded-full bg-green-50 px-3 py-1 text-xs font-semibold text-green-700">
-              <BarChart3 size={14} />
-              Weekly
-            </div>
-          </div>
-
-          <div className="flex h-[300px] items-end gap-3 rounded-xl bg-slate-50 p-4">
-            {chartData.map((entry) => {
-              const maxVal = Math.max(...chartData.map(d => d.value), 1);
-              const heightPct = Math.max(Math.round((entry.value / maxVal) * 100), 5);
-              return (
-                <div key={entry.label} className="flex h-full flex-1 flex-col justify-end gap-3">
-                  <div className="flex flex-1 items-end justify-center">
-                    <div
-                      className="w-full max-w-[48px] rounded-t-lg bg-green-600 transition-all hover:bg-green-500"
-                      style={{ height: `${heightPct}%` }}
-                    />
-                  </div>
-                  <span className="text-center text-xs font-medium text-slate-500">{entry.label}</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Critical Actions */}
-        <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="mb-6 flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">Critical Actions</h2>
-              <p className="text-sm text-slate-500">Items requiring attention</p>
-            </div>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-red-600">
-              <AlertTriangle size={20} />
-            </div>
-          </div>
-
-          <div className="flex flex-1 flex-col justify-between gap-3">
-            {criticalActions.map((item) => (
-              <div
-                key={item.label}
-                className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-4 py-3.5 transition-colors hover:border-slate-200"
-              >
-                <p className="text-sm font-medium text-slate-700">{item.label}</p>
-                <span
-                  className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${actionToneStyles[item.tone]}`}
-                >
-                  {item.value}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <PollsSection polls={data.activePolls ?? []} />
 
-      {/* ── Department Summary ── */}
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
-        <div className="border-b border-slate-200 p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-bold text-slate-900">Department Summary</h2>
-              <p className="text-sm text-slate-500">Operational snapshot</p>
-            </div>
-            <ArrowRightLeft size={20} className="text-green-600" />
-          </div>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50">
-              <tr>
-                <th className="px-6 py-4 font-semibold text-slate-600">Department</th>
-                <th className="px-6 py-4 font-semibold text-slate-600">Tasks</th>
-                <th className="px-6 py-4 font-semibold text-slate-600">Completion</th>
-                <th className="px-6 py-4 font-semibold text-slate-600">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {departmentSummary.map((row) => (
-                <tr key={row.department} className="hover:bg-slate-50/50 transition-colors">
-                  <td className="px-6 py-4 font-medium text-slate-900">{row.department}</td>
-                  <td className="px-6 py-4 text-slate-600">{row.tasks}</td>
-                  <td className="px-6 py-4 text-slate-600">{row.completion}</td>
-                  <td className="px-6 py-4">
-                    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${statusStyles[row.status]}`}>
-                      {row.status}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
+      {showManagement ? <ManagementAnalytics /> : null}
     </div>
   );
 }

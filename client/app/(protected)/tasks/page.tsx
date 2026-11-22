@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTasks } from '@/hooks/useQueries';
@@ -11,6 +12,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { tasksApi } from '@/api/tasks';
 import { Plus, Filter, X } from 'lucide-react';
+import { FilterBar } from '@/components/filters/FilterBar';
+import { useUrlFilters } from '@/hooks/useUrlFilters';
+import { dayAfter } from '@/lib/filters';
 
 export default function TasksPage() {
   const { user } = useAuth();
@@ -19,22 +23,37 @@ export default function TasksPage() {
   const canCreateOfficial = Boolean(userRole) && userRole !== 'EMPLOYEE';
   const canCreateShared = Boolean(userRole) && userRole === 'EMPLOYEE';
   
-  const [activeTab, setActiveTab] = useState<'OFFICIAL' | 'EMPLOYEE_SHARED'>('OFFICIAL');
-  const canCreate = activeTab === 'OFFICIAL' ? canCreateOfficial : canCreateShared;
+  const urlType = useSearchParams()?.get('type');
+  const [activeTab, setActiveTab] = useState<'OFFICIAL' | 'EMPLOYEE_SHARED' | 'ALL'>(
+    urlType === 'ALL' || urlType === 'EMPLOYEE_SHARED' ? urlType : 'OFFICIAL',
+  );
+  const canCreate = activeTab === 'OFFICIAL' ? canCreateOfficial : activeTab === 'EMPLOYEE_SHARED' ? canCreateShared : false;
   const canDeleteTask = ['HOD', 'EA', 'PA', 'PURCHASE_HEAD', 'DEPARTMENT_CONTROLLER'].includes(user?.role || '');
 
-  const [showFilters, setShowFilters] = useState(false);
+  const urlFilters = useUrlFilters(['department', 'departments', 'employee', 'state', 'status', 'priority', 'from', 'to']);
+  const { values } = urlFilters;
+  const departmentList = values.departments;
+  const [showFilters, setShowFilters] = useState(urlFilters.count > 0);
   const [search, setSearch]   = useState('');
-  const [status, setStatus]   = useState('');
-  const [priority, setPriority] = useState('');
+  const [searchTerm, setSearchTerm] = useState('');
+  useEffect(() => {
+    const timer = setTimeout(() => setSearchTerm(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
   const [deleteTask, setDeleteTask] = useState<any | null>(null);
   const [deleteReason, setDeleteReason] = useState('');
 
   const filters = {
-    title:    search   || undefined,
-    status:   status   || undefined,
-    priority: priority || undefined,
-    taskType: activeTab,
+    title: searchTerm || undefined,
+    status: values.status || undefined,
+    priority: values.priority || undefined,
+    state: values.state || undefined,
+    ownerDepartmentId: values.department || undefined,
+    ownerDepartmentIds: !values.department ? departmentList : undefined,
+    assignedToId: values.employee || undefined,
+    createdFrom: values.from || undefined,
+    createdTo: values.to ? dayAfter(values.to) : undefined,
+    taskType: activeTab === 'ALL' ? undefined : activeTab,
   } as any;
 
   const { data: tasksData, isLoading } = useTasks(filters);
@@ -51,11 +70,10 @@ export default function TasksPage() {
 
   const clearFilters = () => {
     setSearch('');
-    setStatus('');
-    setPriority('');
+    urlFilters.clear();
   };
 
-  const hasFilters = search || status || priority;
+  const hasFilters = search || urlFilters.count > 0;
 
   const deleteMutation = useMutation({
     mutationFn: () => tasksApi.deleteTask(deleteTask.id, deleteReason.trim()),
@@ -102,6 +120,14 @@ export default function TasksPage() {
         >
           Employee Task Sharing
         </button>
+        <button
+          onClick={() => setActiveTab('ALL')}
+          className={`flex-1 rounded-lg px-6 py-2 text-sm font-medium transition-all ${
+            activeTab === 'ALL' ? 'bg-white text-gray-900 shadow' : 'text-gray-500 hover:text-gray-700'
+          }`}
+        >
+          All tasks
+        </button>
       </div>
 
       {/* Search + Filter bar */}
@@ -140,43 +166,13 @@ export default function TasksPage() {
 
       {/* Filter panel */}
       {showFilters && (
-        <div className="mb-4 flex flex-wrap gap-4 rounded-lg border border-gray-200 bg-white p-4">
-          <div className="min-w-[180px]">
-            <label className="block text-xs font-medium text-gray-600 mb-1">Status</label>
-            <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-            >
-              <option value="">All Statuses</option>
-              <option value="CREATED">Created</option>
-              <option value="ASSIGNED">Assigned</option>
-              <option value="ACCEPTED">Accepted</option>
-              <option value="IN_PROGRESS">In Progress</option>
-              <option value="COMPLETED">Completed</option>
-              <option value="REJECTED">Rejected</option>
-              <option value="PENDING">Pending</option>
-              <option value="REVIEWED">Reviewed</option>
-              <option value="CLOSED">Closed</option>
-              <option value="HOD_VERIFIED_PENDING">HOD Verified Pending</option>
-              <option value="HOD_VERIFIED">HOD Verified</option>
-            </select>
-          </div>
-
-          <div className="min-w-[180px]">
-            <label className="block text-xs font-medium text-gray-600 mb-1">Priority</label>
-            <select
-              value={priority}
-              onChange={(e) => setPriority(e.target.value)}
-              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-            >
-              <option value="">All Priorities</option>
-              <option value="LOW">Low</option>
-              <option value="MEDIUM">Medium</option>
-              <option value="HIGH">High</option>
-              <option value="CRITICAL">Critical</option>
-            </select>
-          </div>
+        <div className="mb-4 rounded-lg border border-gray-200 bg-white p-4">
+          {departmentList ? (
+            <p className="mb-3 text-xs text-gray-500">
+              Showing the departments the dashboard counted. Choose a department to look at one.
+            </p>
+          ) : null}
+          <FilterBar filters={urlFilters} fields={['department', 'employee', 'state', 'status', 'priority', 'range']} />
         </div>
       )}
 

@@ -11,7 +11,9 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { JwtPayload } from '../../common/types/jwt-payload.type';
 import { role_enum } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
+import { writeAudit } from '../../common/helpers/audit.helper';
 import { DepartmentScopeService } from '../../common/services/department-scope.service';
+import { DepartmentQueryHelper } from '../../common/helpers/department-query.helper';
 
 const USER_SELECT = {
   id: true,
@@ -34,6 +36,8 @@ const USER_SELECT = {
     },
   },
   can_access_career_hr: true,
+  personnel_number: true,
+  reporting_to_id: true,
   created_at: true,
 };
 
@@ -154,19 +158,63 @@ export class UsersService {
     }
   }
 
-  async findAll(activeOnly?: boolean) {
+  /**
+   * Every non-deleted user, newest first.
+   *
+   * With `q` it searches name, username, email and personnel number, which is
+   * what the employee picker sends; `limit` caps that result. Each row carries
+   * the personnel number and the reporting manager's name where one is set.
+   * Narrowed to the caller's departments through DepartmentScopeService; MD,
+   * ADMIN, EA, PA and HR see everyone. An EMPLOYEE gets a directory entry
+   * (name, code, department) with no email, username or account flags.
+   */
+  async findAll(user: JwtPayload, activeOnly?: boolean, q?: string, limit?: number, departmentId?: string) {
+    const term = q?.trim();
     const where: any = { deleted_at: null };
+    if (user.role !== role_enum.HR) {
+      const scope = await this.departmentScopeService.resolveDepartmentScope(user);
+      Object.assign(where, DepartmentQueryHelper.buildUserDepartmentFilter(scope));
+    }
     if (activeOnly) {
       where.is_active = true;
+    }
+    // ANDed, never assigned over the scope filter above, so asking for a
+    // department outside the caller's reach narrows to nothing.
+    if (departmentId) where.AND = [...(where.AND ?? []), { department_id: departmentId }];
+    if (term) {
+      where.OR = [
+        { full_name: { contains: term, mode: 'insensitive' } },
+        { username: { contains: term, mode: 'insensitive' } },
+        { email: { contains: term, mode: 'insensitive' } },
+        { personnel_number: { contains: term, mode: 'insensitive' } },
+      ];
     }
 
     const users = await this.prisma.users.findMany({
       where,
       select: USER_SELECT,
-      orderBy: { created_at: 'desc' },
+      orderBy: term ? { full_name: 'asc' } : { created_at: 'desc' },
+      ...(limit ? { take: limit } : {}),
     });
 
-    return users.map((user) => this.toUserResponse(user));
+    const managerIds = [...new Set(users.map((u) => u.reporting_to_id).filter((id): id is string => !!id))];
+    const managers = managerIds.length
+      ? await this.prisma.users.findMany({
+          where: { id: { in: managerIds } },
+          select: { id: true, full_name: true },
+        })
+      : [];
+    const managerName = new Map(managers.map((m) => [m.id, m.full_name]));
+
+    return users.map((row) => {
+      const full = {
+        ...this.toUserResponse(row),
+        reportingToName: row.reporting_to_id ? (managerName.get(row.reporting_to_id) ?? null) : null,
+      };
+      if (user.role !== role_enum.EMPLOYEE) return full;
+      const { id, fullName, role, department, departmentId, personnelNumber, reportingToName } = full;
+      return { id, fullName, role, department, departmentId, personnelNumber, reportingToName };
+    });
   }
 
   async findOne(id: string) {
@@ -179,7 +227,12 @@ export class UsersService {
     return this.toUserResponse(user);
   }
 
-  async findByDepartment(departmentId: string) {
+  /** Throws ForbiddenException when the department is outside the caller's scope. */
+  async findByDepartment(departmentId: string, user: JwtPayload) {
+    const scope = await this.departmentScopeService.resolveDepartmentScope(user);
+    if (!scope.unrestricted && !scope.departmentIds.includes(departmentId)) {
+      throw new ForbiddenException('That is outside your department');
+    }
     const users = await this.prisma.users.findMany({
       where: { department_id: departmentId, deleted_at: null },
       select: USER_SELECT,
@@ -230,7 +283,7 @@ export class UsersService {
     return users.map((u) => this.toUserResponse(u));
   }
 
-  async create(dto: CreateUserDto) {
+  async create(dto: CreateUserDto, actor?: JwtPayload) {
     const existing = await this.prisma.users.findUnique({
       where: { username: dto.username },
     });
@@ -289,6 +342,16 @@ export class UsersService {
       });
     }
 
+    if (actor) {
+      await writeAudit(this.prisma, {
+        userId: actor.sub,
+        action: 'USER_CREATED',
+        entity: 'users',
+        entityId: user.id,
+        after: { username: user.username, role: user.role, department_id: user.department_id },
+        description: `Account created with role ${user.role}`,
+      });
+    }
     return user;
   }
 
@@ -301,7 +364,7 @@ export class UsersService {
    * BadRequestException when the edit would leave an EMPLOYEE with no
    * department. Assumes the caller is ADMIN; the controller enforces that.
    */
-  async update(id: string, dto: UpdateUserDto) {
+  async update(id: string, dto: UpdateUserDto, actor?: JwtPayload) {
     const existing = await this.ensureExists(id);
     const departmentId =
       dto.departmentId !== undefined
@@ -399,15 +462,42 @@ export class UsersService {
       select: USER_SELECT,
     });
 
+    if (actor && updatedUser) {
+      const tracked = ['role', 'department_id', 'is_active', 'can_access_career_hr'] as const;
+      const before: Record<string, unknown> = {};
+      const after: Record<string, unknown> = {};
+      for (const key of tracked) {
+        const was = (existing as Record<string, unknown>)[key];
+        const now = (updatedUser as Record<string, unknown>)[key];
+        if (was !== now) {
+          before[key] = was ?? null;
+          after[key] = now ?? null;
+        }
+      }
+      if (Object.keys(after).length > 0) {
+        await writeAudit(this.prisma, {
+          userId: actor.sub,
+          action: 'role' in after ? 'USER_ROLE_CHANGED' : 'USER_UPDATED',
+          entity: 'users',
+          entityId: id,
+          before,
+          after,
+          description: 'role' in after ? `Role changed to ${String(after.role)}` : 'Account settings changed',
+        });
+      }
+    }
+
     return this.toUserResponse(updatedUser);
   }
 
-  async remove(id: string) {
-    await this.ensureExists(id);
+  async remove(id: string, actor?: JwtPayload) {
+    const target = await this.ensureExists(id);
 
-    await this.prisma.users.update({
-      where: { id },
-      data: { deleted_at: new Date() },
+    await this.prisma.$transaction(async (tx) => {
+      await tx.users.update({ where: { id }, data: { deleted_at: new Date() } });
+      if (actor) {
+        await writeAudit(tx, { userId: actor.sub, action: 'USER_DELETED', entity: 'users', entityId: id, before: { role: target.role, department_id: target.department_id }, description: 'Account removed' });
+      }
     });
 
     return { message: 'User deleted successfully' };
@@ -453,9 +543,9 @@ export class UsersService {
 
     await this.validateRoleConstraints(target.role, target.department_id);
 
-    await this.prisma.users.update({
-      where: { id },
-      data: { is_active: true, pending_approval: false },
+    await this.prisma.$transaction(async (tx) => {
+      await tx.users.update({ where: { id }, data: { is_active: true, pending_approval: false } });
+      await writeAudit(tx, { userId: user.sub, action: 'USER_APPROVED', entity: 'users', entityId: id, before: { pending_approval: true }, after: { is_active: true, pending_approval: false, role: target.role }, description: 'Registration approved' });
     });
 
     return { message: 'User approved successfully' };
@@ -475,9 +565,9 @@ export class UsersService {
       }
     }
 
-    await this.prisma.users.update({
-      where: { id },
-      data: { is_active: false, pending_approval: false },
+    await this.prisma.$transaction(async (tx) => {
+      await tx.users.update({ where: { id }, data: { is_active: false, pending_approval: false } });
+      await writeAudit(tx, { userId: user.sub, action: 'USER_REJECTED', entity: 'users', entityId: id, before: { pending_approval: true }, after: { is_active: false, pending_approval: false }, description: 'Registration rejected' });
     });
 
     return { message: 'User rejected successfully' };
@@ -538,13 +628,21 @@ export class UsersService {
       }),
     ]);
 
+    await writeAudit(this.prisma, {
+      userId: userOrNewPassword.sub,
+      action: 'USER_PASSWORD_RESET',
+      entity: 'users',
+      entityId: id,
+      description: 'A temporary password was issued',
+    });
+
     return {
       message: 'Temporary password generated. Share with user securely.',
       tempPassword,
     };
   }
 
-  async adminResetPassword(id: string, newPassword: string) {
+  async adminResetPassword(id: string, newPassword: string, actor?: JwtPayload) {
     await this.ensureExists(id);
 
     const passwordHash = await bcrypt.hash(newPassword, this.BCRYPT_ROUNDS);
@@ -554,6 +652,9 @@ export class UsersService {
       data: { password_hash: passwordHash, password_changed_at: new Date() },
     });
 
+    if (actor) {
+      await writeAudit(this.prisma, { userId: actor.sub, action: 'USER_PASSWORD_RESET', entity: 'users', entityId: id, description: 'Password set by an administrator' });
+    }
     return { message: 'Password reset successfully' };
   }
 
@@ -567,6 +668,7 @@ export class UsersService {
         is_active: true,
         pending_approval: true,
         deleted_at: true,
+        can_access_career_hr: true,
       },
     });
 
@@ -609,6 +711,8 @@ export class UsersService {
       departmentIds,
       department: departmentName,
       canAccessCareerHR: user.can_access_career_hr ?? false,
+      personnelNumber: user.personnel_number ?? null,
+      reportingToId: user.reporting_to_id ?? null,
       createdAt: user.created_at,
     };
   }

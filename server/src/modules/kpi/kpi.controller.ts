@@ -18,7 +18,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { JwtPayload } from '../../common/types/jwt-payload.type';
 
 import { CreateKpiDto } from './dto/create-kpi.dto';
-import { ChangeKpiStatusDto, UpdateKpiDto } from './dto/update-kpi.dto';
+import { ChangeKpiStatusDto, ReassignKpiOwnerDto, UpdateKpiDto } from './dto/update-kpi.dto';
 import {
   CreateKpiMessageDto,
   CreateKpiRevisionDto,
@@ -27,6 +27,7 @@ import {
 } from './dto/kpi-progress.dto';
 import {
   AllocationQueryDto,
+  KpiAnalyticsQueryDto,
   KpiFilterDto,
   PsScoreQueryDto,
   ScoreSearchDto,
@@ -104,6 +105,13 @@ export class KpiController {
   }
 
   /** Define or assign a KPI. The status comes from the caller's role. */
+  /** Register analytics inside the caller's visibility. Declared above `:id`. */
+  @Get('analytics')
+  @Roles(...INTERNAL_ROLES)
+  analytics(@Query() query: KpiAnalyticsQueryDto, @CurrentUser() user: JwtPayload) {
+    return this.service.analytics(query, user);
+  }
+
   @Post()
   @Roles(...INTERNAL_ROLES)
   create(@Body() dto: CreateKpiDto, @CurrentUser() user: JwtPayload) {
@@ -147,6 +155,17 @@ export class KpiController {
   }
 
   /** Quick approve: PENDING_APPROVAL to PUBLISHED. */
+  /** Hand an individual KPI to another owner; the change is audited. */
+  @Patch(':id/owner')
+  @Roles(...KPI_AUTHORITY_ROLES)
+  reassignOwner(
+    @Param('id') id: string,
+    @Body() dto: ReassignKpiOwnerDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.reassignOwner(id, dto.owner_user_id, user);
+  }
+
   @Post(':id/approve')
   @Roles(...KPI_AUTHORITY_ROLES)
   approve(@Param('id') id: string, @CurrentUser() user: JwtPayload) {

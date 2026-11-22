@@ -24,6 +24,8 @@ import { RndReportHistory } from '@/components/rnd/report-history';
 import { RndReportFormDialog } from '@/components/rnd/report-form-dialog';
 import { RndReportDetailsSheet } from '@/components/rnd/report-details-sheet';
 import { RndTeamPanel } from '@/components/rnd/rnd-team-panel';
+import { ExperimentsPanel } from '@/components/rnd/experiments-panel';
+import { useSearchParams } from 'next/navigation';
 
 const OVERSIGHT_ROLES = ['MD', 'EA', 'PA'];
 
@@ -50,7 +52,8 @@ export function RndClient() {
   const createMutation = useCreateRndReport();
   const updateMutation = useUpdateRndReport();
 
-  const [tab, setTab] = useState<'history' | 'team'>('history');
+  const deepLinked = useSearchParams()?.get('experiment');
+  const [tab, setTab] = useState<'history' | 'experiments' | 'team'>(deepLinked ? 'experiments' : 'history');
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<RndReport | null>(null);
   const [detailsId, setDetailsId] = useState<string | null>(null);
@@ -148,7 +151,7 @@ export function RndClient() {
         </div>
       </div>
 
-      {isOversight ? (
+      {(
         <div
           className="flex w-fit items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-sm"
           role="tablist"
@@ -157,8 +160,9 @@ export function RndClient() {
           {(
             [
               ['history', 'Research History'],
-              ['team', 'R&D Team'],
-            ] as const
+              ['experiments', 'Experiments'],
+              ...(isOversight ? [['team', 'R&D Team']] : []),
+            ] as [typeof tab, string][]
           ).map(([key, label]) => (
             <button
               key={key}
@@ -176,10 +180,12 @@ export function RndClient() {
             </button>
           ))}
         </div>
-      ) : null}
+      )}
 
       {tab === 'team' && isOversight ? (
         <RndTeamPanel />
+      ) : tab === 'experiments' ? (
+        <ExperimentsPanel />
       ) : (
         <>
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">

@@ -15,6 +15,9 @@ import { AttachmentsModule } from './modules/attachments/attachments.module';
 import { TransfersModule } from './modules/transfers/transfers.module'
 import { SelfActionsModule } from './modules/self-actions/self-actions.module'
 import { ScoringModule } from './modules/scoring/scoring.module'
+import { EmployeesModule } from './modules/employees/employees.module';
+import { AuditModule } from './modules/audit/audit.module';
+import { ReportsModule } from './modules/reports/reports.module';
 import { HodScoreModule } from './modules/hod-score/hod-score.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { ProfileModule } from './modules/profile/profile.module';
@@ -50,6 +53,9 @@ import { KpiModule } from './modules/kpi/kpi.module';
     SelfActionsModule,
     RequestsModule,
     ScoringModule,
+    EmployeesModule,
+    AuditModule,
+    ReportsModule,
     HodScoreModule,
     DashboardModule,
     ProfileModule,

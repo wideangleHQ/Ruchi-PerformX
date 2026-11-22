@@ -5,6 +5,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
+import { writeAudit } from '../../common/helpers/audit.helper';
 import { TaskLifecycleService } from './task-lifecycle.service';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
@@ -177,14 +178,14 @@ export class TasksService {
     });
 
     if (!task) throw new NotFoundException('Task not found');
-    this.assertAccess(task, user);
+    await this.assertAccess(task, user);
     task.task_attachments = await this.attachmentsService.decorateTaskAttachments(task.task_attachments);
     return task;
   }
 
   async update(id: string, dto: UpdateTaskDto, user: JwtPayload) {
     const task = await this.getTaskOrFail(id);
-    this.assertAccess(task, user);
+    await this.assertAccess(task, user);
 
     if (user.role === role_enum.EMPLOYEE) {
       throw new ForbiddenException('Employees are not authorized to update tasks');
@@ -203,10 +204,39 @@ export class TasksService {
       delete updateData.assignedToId;
     }
 
-    return this.prisma.tasks.update({
-      where: { id },
-      data: updateData,
-      include: this.taskInclude(),
+    const before: Record<string, unknown> = {};
+    const after: Record<string, unknown> = {};
+    const compare = (key: string, was: unknown, now: unknown) => {
+      const text = (v: unknown) => (v instanceof Date ? v.toISOString() : String(v ?? ''));
+      if (now !== undefined && text(was) !== text(now)) {
+        before[key] = was ?? null;
+        after[key] = now;
+      }
+    };
+    compare('title', task.title, dto.title);
+    compare('description', task.description, dto.description);
+    compare('priority', task.priority, dto.priority);
+    compare('due_date', task.due_date, updateData.due_date);
+    compare('assigned_to_id', task.assigned_to_id, dto.assignedToId);
+
+    return this.prisma.$transaction(async (tx) => {
+      const row = await tx.tasks.update({
+        where: { id },
+        data: updateData,
+        include: this.taskInclude(),
+      });
+      if (Object.keys(after).length > 0) {
+        await writeAudit(tx, {
+          userId: user.sub,
+          action: Object.keys(after).length === 1 && 'assigned_to_id' in after ? 'TASK_REASSIGNED' : 'TASK_UPDATED',
+          entity: 'tasks',
+          entityId: id,
+          before,
+          after,
+          description: `Changed ${Object.keys(after).join(', ').replace(/_/g, ' ')}`,
+        });
+      }
+      return row;
     });
   }
 
@@ -286,19 +316,30 @@ export class TasksService {
 
     const timestamps = this.resolveTimestamps(toStatus);
 
-    const updated = await this.prisma.tasks.update({
-      where: { id },
-      data: { status: toStatus, ...timestamps },
-    });
-
-    await this.prisma.task_status_logs.create({
-      data: {
-        task_id: id,
-        from_status: task.status,
-        to_status: toStatus,
-        changed_by_id: user.sub,
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const row = await tx.tasks.update({
+        where: { id },
+        data: { status: toStatus, ...timestamps },
+      });
+      await tx.task_status_logs.create({
+        data: {
+          task_id: id,
+          from_status: task.status,
+          to_status: toStatus,
+          changed_by_id: user.sub,
+          reason: reason ?? null,
+        },
+      });
+      await writeAudit(tx, {
+        userId: user.sub,
+        action: 'TASK_STATUS_CHANGED',
+        entity: 'tasks',
+        entityId: id,
+        before: { status: task.status },
+        after: { status: toStatus },
         reason: reason ?? null,
-      },
+      });
+      return row;
     });
 
     await this.sendTransitionNotification(updated, task.status ?? task_status_enum.CREATED, toStatus, user, task.assigned_by_id);
@@ -609,6 +650,7 @@ export class TasksService {
         full_name: true,
         email: true,
         role: true,
+        personnel_number: true,
         department_id: true,
         departments: { select: { id: true, name: true } },
       },
@@ -617,6 +659,7 @@ export class TasksService {
 
     return users.map((assignee) => ({
       id: assignee.id,
+      personnelNumber: assignee.personnel_number,
       username: assignee.username,
       fullName: assignee.full_name,
       email: assignee.email,
@@ -710,8 +753,32 @@ export class TasksService {
     if (filters.departmentId) {
       where.task_departments = { some: { department_id: filters.departmentId } };
     }
+    if (filters.ownerDepartmentId) where.department_id = filters.ownerDepartmentId;
+    else if (filters.ownerDepartmentIds?.length) where.department_id = { in: filters.ownerDepartmentIds };
+    if (filters.createdFrom || filters.createdTo) {
+      where.created_at = {
+        ...(filters.createdFrom && { gte: new Date(filters.createdFrom) }),
+        ...(filters.createdTo && { lt: new Date(filters.createdTo) }),
+      };
+    }
+    if (filters.state) {
+      const done = [
+        task_status_enum.COMPLETED,
+        task_status_enum.REVIEWED,
+        task_status_enum.CLOSED,
+        task_status_enum.HOD_VERIFIED,
+      ];
+      if (filters.state === 'completed') where.status = { in: done };
+      else {
+        where.status = { notIn: [...done, task_status_enum.REJECTED] };
+        // Overdue and pending split on the same instant, so they never overlap.
+        const now = new Date();
+        const due = filters.dueBefore || filters.dueAfter ? where.due_date ?? {} : {};
+        where.due_date = filters.state === 'overdue' ? { ...due, lt: now } : { ...due, gte: now };
+      }
+    }
     if (filters.dueBefore || filters.dueAfter) {
-      where.due_date = {};
+      where.due_date = { ...(where.due_date ?? {}) };
       if (filters.dueBefore) where.due_date.lt = new Date(filters.dueBefore);
       if (filters.dueAfter) where.due_date.gt = new Date(filters.dueAfter);
     }

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ProjectForm } from '@/components/projects/ProjectForm';
+import { ProjectWizard } from '@/components/projects/ProjectWizard';
 import { ArrowLeft } from 'lucide-react';
 
 export default function NewProjectPage() {
@@ -18,12 +18,12 @@ export default function NewProjectPage() {
 
         <h1 className="text-3xl font-bold text-gray-900">Create New Project</h1>
         <p className="mt-2 text-gray-600">
-          Name it, say what it is for and when it is due. Everything else can wait for the project page.
+          Seven short steps: basics, team, milestones, tasks, budget and resources, risks, then review.
         </p>
       </div>
 
-      <div className="max-w-3xl">
-        <ProjectForm />
+      <div className="max-w-4xl">
+        <ProjectWizard />
       </div>
     </div>
   );

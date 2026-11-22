@@ -64,7 +64,6 @@ export default function EmployeeAssetsPage() {
             employeeId={userId}
             assets={data.assets}
             handovers={data.handovers}
-            directory={directory}
           />
         </>
       ) : null}

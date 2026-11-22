@@ -8,6 +8,7 @@ import {
   Delete,
   Param,
   Query,
+  ParseUUIDPipe,
   Body,
   UseGuards,
 } from '@nestjs/common';
@@ -49,8 +50,15 @@ export class UsersController {
   // already had it, so this widens nothing that was closed.
   @Get()
   @Roles(role_enum.MD, role_enum.ADMIN, role_enum.HOD, role_enum.EA, role_enum.PA, role_enum.PURCHASE_HEAD, role_enum.EMPLOYEE, role_enum.HR)
-  async findAll(@Query('active') active?: string) {
-    return this.usersService.findAll(active === 'true');
+  async findAll(
+    @CurrentUser() user: JwtPayload,
+    @Query('active') active?: string,
+    @Query('q') q?: string,
+    @Query('limit') limit?: string,
+    @Query('department_id', new ParseUUIDPipe({ optional: true })) departmentId?: string,
+  ) {
+    const cap = Math.min(Math.max(Number(limit) || 0, 0), 50);
+    return this.usersService.findAll(user, active === 'true', q, cap || undefined, departmentId);
   }
 
   @Get('assignable')
@@ -65,8 +73,8 @@ export class UsersController {
 
   @Get('department/:departmentId')
   @Roles(role_enum.MD, role_enum.HOD, role_enum.ADMIN, role_enum.EA, role_enum.PA, role_enum.PURCHASE_HEAD)
-  findByDepartment(@Param('departmentId') departmentId: string) {
-    return this.usersService.findByDepartment(departmentId);
+  findByDepartment(@Param('departmentId') departmentId: string, @CurrentUser() user: JwtPayload) {
+    return this.usersService.findByDepartment(departmentId, user);
   }
 
   // Both literal routes below sit above `@Get(':id')` because Nest matches in
@@ -93,20 +101,20 @@ export class UsersController {
 
   @Post()
   @Roles(role_enum.ADMIN)
-  create(@Body() dto: CreateUserDto) {
-    return this.usersService.create(dto);
+  create(@Body() dto: CreateUserDto, @CurrentUser() user: JwtPayload) {
+    return this.usersService.create(dto, user);
   }
 
   @Patch(':id')
   @Roles(role_enum.ADMIN)
-  update(@Param('id') id: string, @Body() dto: UpdateUserDto) {
-    return this.usersService.update(id, dto);
+  update(@Param('id') id: string, @Body() dto: UpdateUserDto, @CurrentUser() user: JwtPayload) {
+    return this.usersService.update(id, dto, user);
   }
 
   @Delete(':id')
   @Roles(role_enum.ADMIN)
-  remove(@Param('id') id: string) {
-    return this.usersService.remove(id);
+  remove(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
+    return this.usersService.remove(id, user);
   }
 
   // ─── APPROVAL WORKFLOW ────────────────────────────────────────────────────────
@@ -136,7 +144,8 @@ export class UsersController {
   adminResetPassword(
     @Param('id') id: string,
     @Body('newPassword') newPassword: string,
+    @CurrentUser() user: JwtPayload,
   ) {
-    return this.usersService.adminResetPassword(id, newPassword);
+    return this.usersService.adminResetPassword(id, newPassword, user);
   }
 }

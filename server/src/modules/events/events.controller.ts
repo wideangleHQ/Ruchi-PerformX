@@ -24,6 +24,15 @@ import { CreateEventDto } from './dto/create-event.dto';
 import { CreateExpenseDto } from './dto/create-expense.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { UpdateExpenseDto } from './dto/update-expense.dto';
+import { EventPlanService } from './event-plan.service';
+import {
+  DecideEventPlanDto,
+  EventBudgetLineDto,
+  EventDocumentDto,
+  SubmitEventPlanDto,
+  UpdateEventBudgetLineDto,
+  UpdateEventPlanDto,
+} from './dto/event-plan.dto';
 
 // Every role except VENDOR. Events are internal, and an empty @Roles list means
 // any authenticated user, which includes a vendor holding a portal token.
@@ -47,7 +56,10 @@ const INTERNAL_ROLES: role_enum[] = [
 @Controller('events')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class EventsController {
-  constructor(private readonly service: EventsService) {}
+  constructor(
+    private readonly service: EventsService,
+    private readonly plans: EventPlanService,
+  ) {}
 
   @Get()
   @Roles(...INTERNAL_ROLES)
@@ -143,5 +155,82 @@ export class EventsController {
     @CurrentUser() user: JwtPayload,
   ) {
     return this.service.removeExpense(id, expenseId, user);
+  }
+
+  // ---- budget plan and approval. The MD decides; everything else is the creator, a coordinator or the MD.
+
+  @Get(':id/plan')
+  @Roles(...INTERNAL_ROLES)
+  plan(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
+    return this.plans.get(id, user);
+  }
+
+  @Post(':id/plan')
+  @Roles(...INTERNAL_ROLES)
+  startPlan(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
+    return this.plans.start(id, user);
+  }
+
+  @Patch(':id/plan')
+  @Roles(...INTERNAL_ROLES)
+  updatePlan(@Param('id') id: string, @Body() dto: UpdateEventPlanDto, @CurrentUser() user: JwtPayload) {
+    return this.plans.update(id, dto, user);
+  }
+
+  @Post(':id/plan/lines')
+  @Roles(...INTERNAL_ROLES)
+  addLine(@Param('id') id: string, @Body() dto: EventBudgetLineDto, @CurrentUser() user: JwtPayload) {
+    return this.plans.addLine(id, dto, user);
+  }
+
+  @Patch(':id/plan/lines/:lineId')
+  @Roles(...INTERNAL_ROLES)
+  updateLine(@Param('id') id: string, @Param('lineId') lineId: string, @Body() dto: UpdateEventBudgetLineDto, @CurrentUser() user: JwtPayload) {
+    return this.plans.updateLine(id, lineId, dto, user);
+  }
+
+  @Delete(':id/plan/lines/:lineId')
+  @Roles(...INTERNAL_ROLES)
+  removeLine(@Param('id') id: string, @Param('lineId') lineId: string, @CurrentUser() user: JwtPayload) {
+    return this.plans.removeLine(id, lineId, user);
+  }
+
+  @Post(':id/plan/submit')
+  @Roles(...INTERNAL_ROLES)
+  submit(@Param('id') id: string, @Body() dto: SubmitEventPlanDto, @CurrentUser() user: JwtPayload) {
+    return this.plans.submit(id, dto, user);
+  }
+
+  @Post(':id/plan/decision')
+  @Roles(role_enum.MD)
+  decide(@Param('id') id: string, @Body() dto: DecideEventPlanDto, @CurrentUser() user: JwtPayload) {
+    return this.plans.decide(id, dto, user);
+  }
+
+  // ---- bills, quotations and other supporting files
+
+  @Get(':id/documents')
+  @Roles(...INTERNAL_ROLES)
+  documents(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
+    return this.plans.listDocuments(id, user);
+  }
+
+  /** multipart/form-data: `file`, `kind` (BILL, QUOTATION, PROPOSAL, OTHER) and an optional `note`. */
+  @Post(':id/documents')
+  @Roles(...INTERNAL_ROLES)
+  @UseInterceptors(FileInterceptor('file'))
+  addDocument(
+    @Param('id') id: string,
+    @Body() dto: EventDocumentDto,
+    @UploadedReceipt() file: UploadedFile | undefined,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.plans.addDocument(id, file, dto.kind, dto.note, user);
+  }
+
+  @Delete(':id/documents/:documentId')
+  @Roles(...INTERNAL_ROLES)
+  removeDocument(@Param('id') id: string, @Param('documentId') documentId: string, @CurrentUser() user: JwtPayload) {
+    return this.plans.removeDocument(id, documentId, user);
   }
 }

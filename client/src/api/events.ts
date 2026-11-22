@@ -84,6 +84,7 @@ export const eventsApi = {
     name: string;
     eventDate: string;
     venue?: string;
+    objectives?: string;
     budgetEstimated?: Money;
     coordinatorIds?: string[];
   }): Promise<EventDetail> => {

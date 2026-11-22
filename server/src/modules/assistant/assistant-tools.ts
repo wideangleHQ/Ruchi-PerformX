@@ -556,7 +556,7 @@ export const ASSISTANT_TOOLS: AssistantTool[] = [
       'Find people by looking through the active employee list: name, role, department. Use to resolve a name the user mentioned into an id before another tool, or to answer "who is the HOD of Engineering".',
     input_schema: NO_ARGS,
     roles: ALL_INTERNAL, // GET /users
-    run: (_a, _user, d) => d.users.findAll(true),
+    run: (_a, user, d) => d.users.findAll(user, true),
   },
   {
     name: 'department_members',
@@ -564,7 +564,7 @@ export const ASSISTANT_TOOLS: AssistantTool[] = [
       'Everybody in one department. Use for "who is on the design team" or to get a head count before a per-person calculation.',
     input_schema: obj({ department_id: ID }, ['department_id']),
     roles: ALL_INTERNAL, // GET /users/department/:id
-    run: (a, _user, d) => d.users.findByDepartment(str(a.department_id) ?? ''),
+    run: (a, user, d) => d.users.findByDepartment(str(a.department_id) ?? '', user),
   },
   {
     name: 'departments',

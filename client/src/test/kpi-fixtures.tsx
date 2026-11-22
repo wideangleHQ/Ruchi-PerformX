@@ -51,6 +51,9 @@ export function makeDetail(overrides: Partial<KpiDetail> = {}): KpiDetail {
     contributions: [],
     updates: [],
     revisions: [],
+    history: [],
+    gap: null,
+    data_source: 'MANUAL',
     ...overrides,
   } as KpiDetail;
 }

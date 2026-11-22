@@ -82,13 +82,38 @@ describe('KpiFormDialog', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalled());
   });
 
-  it('reads the allocation of the chosen owner, not the logged-in user', async () => {
-    open(true);
-    const owner = screen.getByText('Owner *').parentElement!.querySelector('select')!;
-    await waitFor(() => expect(owner.options.length).toBeGreaterThan(1));
-    await userEvent.selectOptions(owner, owner.options[1].value);
+  it('searches employees by code and submits the chosen UUID, not the label', async () => {
+    const onSubmit = open(true);
+    get.mockImplementation(async (url, config) => {
+      if (url === '/users') {
+        const q = (config?.params as { q?: string })?.q;
+        return {
+          data: q === 'EMP-7'
+            ? [{ id: 'uuid-7', fullName: 'Asha Rao', personnelNumber: 'EMP-7', department: 'Sales', reportingToName: 'Meera' }]
+            : [],
+        };
+      }
+      if (url === '/users/uuid-7') return { data: { id: 'uuid-7', fullName: 'Asha Rao' } };
+      return { data: { user_id: 'x', permitted: 100, allocated: 0, remaining: 100, kpis: [] } };
+    });
+    await userEvent.click(screen.getByPlaceholderText('Myself'));
+    await userEvent.keyboard('EMP-7');
+    const option = await screen.findByText('Asha Rao (EMP-7)');
+    expect(screen.getByText('Sales - Reports to Meera')).toBeInTheDocument();
+    await userEvent.click(option);
     await waitFor(() =>
-      expect(get.mock.calls.some(([url]) => String(url).startsWith('/kpis/allocation/') && url !== '/kpis/allocation/user-1')).toBe(true),
+      expect(get.mock.calls.some(([url]) => url === '/kpis/allocation/uuid-7')).toBe(true),
     );
+    await userEvent.type(screen.getByPlaceholderText('Monthly Sales Revenue'), 'Team KPI');
+    await userEvent.click(screen.getByRole('button', { name: 'Publish' }));
+    expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ owner_user_id: 'uuid-7' }));
+  });
+
+  it('waits for a pause before searching, one request for one burst of typing', async () => {
+    open(true);
+    await userEvent.click(screen.getByPlaceholderText('Myself'));
+    get.mockClear();
+    await userEvent.keyboard('asha');
+    await waitFor(() => expect(get.mock.calls.filter(([url]) => url === '/users')).toHaveLength(1));
   });
 });

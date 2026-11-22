@@ -6,10 +6,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus, X } from 'lucide-react';
 import type { Project, UpdateProjectPayload } from '@/api/projects';
 import { useRndMembership } from '@/hooks/useRnd';
-import { useDepartmentOptions, useUserOptions } from '@/components/pickers';
+import { useDepartmentOptions } from '@/components/pickers';
 import { updateProjectSchema, type UpdateProjectFormData } from '@/lib/projectValidation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { EmployeePicker } from '@/components/EmployeePicker';
 
 const priorities = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'] as const;
 
@@ -63,7 +64,6 @@ export function ProjectEditForm({
   onCancel: () => void;
 }) {
   const departments = useDepartmentOptions();
-  const users = useUserOptions();
   const { data: rnd } = useRndMembership();
   const [tags, setTags] = useState<string[]>(project.tags ?? []);
   const [tagInput, setTagInput] = useState('');
@@ -184,16 +184,7 @@ export function ProjectEditForm({
           </Field>
 
           <Field label="Co-Lead" wide>
-            <select {...form.register('co_lead_id')} className={selectClass}>
-              <option value="">No co-lead</option>
-              {users
-                .filter((person) => person.id !== project.lead_id)
-                .map((person) => (
-                  <option key={person.id} value={person.id}>
-                    {person.fullName}
-                  </option>
-                ))}
-            </select>
+            <EmployeePicker value={form.watch('co_lead_id') ?? ''} onChange={(id) => form.setValue('co_lead_id', id, { shouldDirty: true })} excludeIds={[project.lead_id]} pinned={{ id: '', label: 'No co-lead' }} />
           </Field>
 
           <Field label="Tags" wide>

@@ -1,8 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { usersApi } from '@/api/users';
 import type {
   ChecklistItem,
   Milestone,
@@ -17,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { KpiRows } from '@/components/projects/KpisPanel';
 import { Chip, daysUntil, fmtDate, userName } from '@/components/projects/ProjectMeta';
 import { CheckCircle2, Circle, Plus, X } from 'lucide-react';
+import { EmployeePicker } from '@/components/EmployeePicker';
 
 const roles: ProjectMemberRole[] = ['MEMBER', 'OBSERVER', 'CO_LEAD', 'PROJECT_LEAD'];
 
@@ -52,12 +51,6 @@ export function OverviewPanel({
   const addMember = useAddProjectMember(project.id);
   const removeMember = useRemoveProjectMember(project.id);
   const addCriterion = useCreateSuccessCriterion(project.id);
-
-  const { data: users = [] } = useQuery({
-    queryKey: ['users', { active: true }],
-    queryFn: () => usersApi.getUsers({ active: true }),
-    enabled: canManage,
-  });
 
   const overdueItems = checklist.filter((item) => !item.is_done && (daysUntil(item.due_date) ?? 1) < 0);
   const overdueMilestones = milestones.filter(
@@ -186,18 +179,7 @@ export function OverviewPanel({
 
           {canManage && (
             <div className="mt-4 space-y-2 border-t border-slate-200 pt-4">
-              <select
-                value={memberId}
-                onChange={(event) => setMemberId(event.target.value)}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-              >
-                <option value="">Select a person</option>
-                {users.map((user) => (
-                  <option key={user.id} value={user.id}>
-                    {user.fullName}
-                  </option>
-                ))}
-              </select>
+              <EmployeePicker value={memberId} onChange={setMemberId} excludeIds={(project.members ?? []).map((m) => m.user_id)} />
               <select
                 value={memberRole}
                 onChange={(event) => setMemberRole(event.target.value as ProjectMemberRole)}

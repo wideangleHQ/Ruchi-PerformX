@@ -139,7 +139,32 @@ export interface KpiMeasurement {
   score: number | null;
 }
 
+/** One row of the audit log for a KPI: who changed what, old against new. */
+export interface KpiHistoryEntry {
+  id: string;
+  action: string;
+  at: string | null;
+  by: KpiUser | null;
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+}
+
+/** The register's computed columns. Every figure is typed in by a person. */
+export interface KpiRegisterMeasured extends KpiMeasurement {
+  gap: number | null;
+  last_update_at: string | null;
+  data_source: 'MANUAL';
+}
+
+export interface KpiRegisterRow extends Kpi {
+  department_name: string | null;
+  measured: KpiRegisterMeasured | null;
+}
+
 export interface KpiDetail extends Kpi, KpiMeasurement {
+  gap: number | null;
+  data_source: 'MANUAL';
+  history: KpiHistoryEntry[];
   milestones: KpiMilestone[];
   contributions: KpiContribution[];
   updates: KpiUpdate[];
@@ -177,6 +202,13 @@ export interface PsScore {
 
 export interface KpiFilters {
   view?: 'own' | 'others';
+  q?: string;
+  mode?: KpiMode;
+  fy?: number;
+  from?: string;
+  to?: string;
+  sort?: 'name' | 'weight' | 'period' | 'updated';
+  order?: 'asc' | 'desc';
   page?: number;
   limit?: number;
   scope?: KpiScope;
@@ -346,10 +378,17 @@ export const kpiApi = {
     return response.data;
   },
 
-  getKpis: async (filters: KpiFilters): Promise<Page<Kpi>> => {
-    const response = await axiosClient.get<Page<Kpi>>('/kpis', {
+  getKpis: async (filters: KpiFilters): Promise<Page<KpiRegisterRow>> => {
+    const response = await axiosClient.get<Page<KpiRegisterRow>>('/kpis', {
       params: {
         view: filters.view,
+        q: filters.q,
+        mode: filters.mode,
+        fy: filters.fy,
+        from: filters.from,
+        to: filters.to,
+        sort: filters.sort,
+        order: filters.order,
         page: filters.page,
         limit: filters.limit,
         scope: filters.scope,
@@ -398,6 +437,12 @@ export const kpiApi = {
   },
 
   /** POST /kpis/:id/approve - quick approve, PENDING_APPROVAL to PUBLISHED. */
+  getAnalytics: async (params: KpiAnalyticsFilters): Promise<KpiAnalytics> =>
+    (await axiosClient.get<KpiAnalytics>('/kpis/analytics', { params })).data,
+
+  reassignOwner: async (id: string, ownerUserId: string): Promise<Kpi> =>
+    (await axiosClient.patch<Kpi>(`/kpis/${id}/owner`, { owner_user_id: ownerUserId })).data,
+
   approveKpi: async (id: string): Promise<Kpi> => {
     const response = await axiosClient.post<Kpi>(`/kpis/${id}/approve`);
     return response.data;
@@ -459,3 +504,46 @@ export const kpiApi = {
     return response.data;
   },
 };
+
+export interface KpiAnalyticsFilters {
+  fy?: number;
+  from?: string;
+  to?: string;
+  month?: number;
+  department_id?: string;
+  owner_user_id?: string;
+  mode?: KpiMode;
+}
+
+export interface KpiSummary {
+  count: number;
+  measured: number;
+  meeting: number;
+  below: number;
+  /** Mean over measured KPIs only; null when none has a value yet. */
+  averageAchievement: number | null;
+}
+
+export interface KpiAnalyticsRow {
+  id: string;
+  name: string;
+  department: string | null;
+  owner: { id: string; name: string | null } | null;
+  target: number | null;
+  actual: number | null;
+  gap: number | null;
+  unitSymbol: string | null;
+  achievement: number | null;
+  periodEnd: string;
+}
+
+export interface KpiAnalytics {
+  filters: { fy: number; financialYears: number[]; month: number | null };
+  overview: KpiSummary & { active: number; notMeasured: number };
+  byDepartment: (KpiSummary & { id: string | null; name: string })[];
+  byOwner: (KpiSummary & { id: string; name: string })[];
+  top: KpiAnalyticsRow[];
+  attention: KpiAnalyticsRow[];
+  trend: { label: string; measured: number; averageAchievement: number | null }[];
+  remarks: { id: string; kpiId: string; kpi: string | null; remarks: string; at: string; by: string | null }[];
+}

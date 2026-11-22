@@ -12,7 +12,7 @@ import {
 } from '@/hooks/useVendors';
 import { VendorAccessGate } from '@/components/vendors/VendorAccessGate';
 import { ACCESS_LEVELS, formatDate, label } from '@/components/vendors/VendorChips';
-import { useUserOptions } from '@/components/pickers';
+import { EmployeePicker } from '@/components/EmployeePicker';
 
 const selectClass =
   'h-8 rounded-lg border border-input bg-white px-3 text-sm text-slate-700 outline-none';
@@ -24,7 +24,6 @@ function AccessManagement() {
   const { data: grants = [], isLoading, isError } = useVendorAccessGrants();
   const grant = useGrantVendorAccess();
   const revoke = useRevokeVendorAccess();
-  const users = useUserOptions();
 
   return (
     <div className="space-y-6">
@@ -49,18 +48,7 @@ function AccessManagement() {
         <div className="flex flex-wrap items-end gap-3">
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-600">Employee</label>
-            <select
-              value={userId}
-              onChange={(event) => setUserId(event.target.value)}
-              className={selectClass}
-            >
-              <option value="">Select an employee</option>
-              {users.map((user) => (
-                <option key={user.id} value={user.id}>
-                  {user.fullName} ({user.role})
-                </option>
-              ))}
-            </select>
+            <EmployeePicker value={userId} onChange={setUserId} placeholder="Select an employee" />
           </div>
 
           <div>

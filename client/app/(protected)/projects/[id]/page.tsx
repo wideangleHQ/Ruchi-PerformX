@@ -26,12 +26,15 @@ import { KpisPanel } from '@/components/projects/KpisPanel';
 import { MessagesPanel } from '@/components/projects/MessagesPanel';
 import { OutcomesPanel } from '@/components/projects/OutcomesPanel';
 import { ActivityPanel } from '@/components/projects/ActivityPanel';
+import { PlanningPanel } from '@/components/projects/PlanningPanel';
+import { RecordHistory } from '@/components/audit/AuditList';
 import { ArrowLeft, FileCheck, Pencil } from 'lucide-react';
 
 const panels = [
   { key: 'overview', label: 'Overview' },
   { key: 'checklist', label: 'Checklist' },
   { key: 'milestones', label: 'Milestones' },
+  { key: 'planning', label: 'Budget & Resources' },
   { key: 'kpis', label: 'KPIs' },
   { key: 'messages', label: 'Messages' },
   { key: 'outcomes', label: 'Try / Failure / Outcome' },
@@ -222,7 +225,14 @@ export default function ProjectDetailPage() {
         />
       )}
 
-      {panel === 'activity' && <ActivityPanel entries={activity} isLoading={activityLoading} />}
+      {panel === 'planning' && <PlanningPanel projectId={projectId} />}
+
+      {panel === 'activity' && (
+        <div className="space-y-6">
+          <ActivityPanel entries={activity} isLoading={activityLoading} />
+          <RecordHistory entity="projects" entityId={projectId} title="Planning and budget history" />
+        </div>
+      )}
     </div>
   );
 }

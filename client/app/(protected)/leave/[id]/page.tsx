@@ -12,6 +12,7 @@ import { HrCancelDialog } from '@/components/leave/HrCancelDialog';
 import { LeaveStatusChip } from '@/components/leave/LeaveStatusChip';
 import { isLeaveHr } from '@/components/leave/access';
 import { formatLeaveDate } from '@/lib/leaveValidation';
+import { RecordHistory } from '@/components/audit/AuditList';
 
 export default function LeaveDetailPage() {
   const params = useParams();
@@ -129,6 +130,8 @@ export default function LeaveDetailPage() {
       </div>
 
       <HrCancelDialog application={hrCancelOpen ? application : null} onClose={() => setHrCancelOpen(false)} />
+
+      <RecordHistory entity="leave" entityId={application.id} />
     </div>
   );
 }

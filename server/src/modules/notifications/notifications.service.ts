@@ -203,6 +203,8 @@ export class NotificationsService {
         message: row.message,
         isRead: row.is_read ?? false,
         taskId: row.task_id ?? undefined,
+        entityType: row.entity_type ?? undefined,
+        entityId: row.entity_id ?? undefined,
         createdAt: row.created_at,
       })),
       total,

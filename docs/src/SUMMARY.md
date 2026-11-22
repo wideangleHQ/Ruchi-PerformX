@@ -27,12 +27,17 @@
 - [Leave management](p2_leave.md)
 - [Projects](p2_projects.md)
 - [KPIs and the PS Score](p2_kpi.md)
+- [Reports, exports and the audit trail](p2_reports_audit.md)
 - [R&D and company assets](p2_rnd_and_assets.md)
 - [Home dashboard: birthdays, holidays, polls](p2_dashboard_social.md)
 - [Vendor management](p2_vendors.md)
 - [Notification engine rebuild](p2_notifications.md)
 - [CareerX and VMS integration](p2_integration.md)
 - [The PerformX Assistant](p2_assistant.md)
+
+# Phase 3
+
+- [Enterprise workflows](p3_workflows.md)
 
 ---
 

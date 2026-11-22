@@ -1,1158 +1,1379 @@
-# Graph Report - Ruchi-PerformX  (2026-10-06)
+# Graph Report - Ruchi PerformX  (2026-11-22)
 
 ## Corpus Check
-- 802 files · ~2,156,893 words
+- 967 files · ~2,024,410 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 6446 nodes · 12542 edges · 569 communities (387 shown, 182 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 228 edges (avg confidence: 0.8)
+- 7722 nodes · 20621 edges · 340 communities (285 shown, 55 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 265 edges (avg confidence: 0.78)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `c8360931`
+- Built from commit: `db43c8df`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- [[_COMMUNITY_Community 0|Community 0]]
-- [[_COMMUNITY_Community 1|Community 1]]
-- [[_COMMUNITY_Community 2|Community 2]]
-- [[_COMMUNITY_Community 3|Community 3]]
-- [[_COMMUNITY_Community 4|Community 4]]
-- [[_COMMUNITY_Community 5|Community 5]]
-- [[_COMMUNITY_Community 6|Community 6]]
-- [[_COMMUNITY_Community 7|Community 7]]
-- [[_COMMUNITY_Community 8|Community 8]]
-- [[_COMMUNITY_Community 9|Community 9]]
-- [[_COMMUNITY_Community 10|Community 10]]
-- [[_COMMUNITY_Community 11|Community 11]]
-- [[_COMMUNITY_Community 12|Community 12]]
-- [[_COMMUNITY_Community 13|Community 13]]
-- [[_COMMUNITY_Community 14|Community 14]]
-- [[_COMMUNITY_Community 15|Community 15]]
-- [[_COMMUNITY_Community 16|Community 16]]
-- [[_COMMUNITY_Community 17|Community 17]]
-- [[_COMMUNITY_Community 18|Community 18]]
-- [[_COMMUNITY_Community 19|Community 19]]
-- [[_COMMUNITY_Community 20|Community 20]]
-- [[_COMMUNITY_Community 21|Community 21]]
-- [[_COMMUNITY_Community 22|Community 22]]
-- [[_COMMUNITY_Community 23|Community 23]]
-- [[_COMMUNITY_Community 24|Community 24]]
-- [[_COMMUNITY_Community 25|Community 25]]
-- [[_COMMUNITY_Community 26|Community 26]]
-- [[_COMMUNITY_Community 27|Community 27]]
-- [[_COMMUNITY_Community 28|Community 28]]
-- [[_COMMUNITY_Community 29|Community 29]]
-- [[_COMMUNITY_Community 30|Community 30]]
-- [[_COMMUNITY_Community 31|Community 31]]
-- [[_COMMUNITY_Community 32|Community 32]]
-- [[_COMMUNITY_Community 33|Community 33]]
-- [[_COMMUNITY_Community 34|Community 34]]
-- [[_COMMUNITY_Community 35|Community 35]]
-- [[_COMMUNITY_Community 36|Community 36]]
-- [[_COMMUNITY_Community 37|Community 37]]
-- [[_COMMUNITY_Community 38|Community 38]]
-- [[_COMMUNITY_Community 39|Community 39]]
-- [[_COMMUNITY_Community 40|Community 40]]
-- [[_COMMUNITY_Community 41|Community 41]]
-- [[_COMMUNITY_Community 42|Community 42]]
-- [[_COMMUNITY_Community 43|Community 43]]
-- [[_COMMUNITY_Community 44|Community 44]]
-- [[_COMMUNITY_Community 45|Community 45]]
-- [[_COMMUNITY_Community 46|Community 46]]
-- [[_COMMUNITY_Community 47|Community 47]]
-- [[_COMMUNITY_Community 48|Community 48]]
-- [[_COMMUNITY_Community 49|Community 49]]
-- [[_COMMUNITY_Community 50|Community 50]]
-- [[_COMMUNITY_Community 51|Community 51]]
-- [[_COMMUNITY_Community 52|Community 52]]
-- [[_COMMUNITY_Community 53|Community 53]]
-- [[_COMMUNITY_Community 54|Community 54]]
-- [[_COMMUNITY_Community 55|Community 55]]
-- [[_COMMUNITY_Community 56|Community 56]]
-- [[_COMMUNITY_Community 57|Community 57]]
-- [[_COMMUNITY_Community 58|Community 58]]
-- [[_COMMUNITY_Community 59|Community 59]]
-- [[_COMMUNITY_Community 60|Community 60]]
-- [[_COMMUNITY_Community 61|Community 61]]
-- [[_COMMUNITY_Community 62|Community 62]]
-- [[_COMMUNITY_Community 63|Community 63]]
-- [[_COMMUNITY_Community 64|Community 64]]
-- [[_COMMUNITY_Community 65|Community 65]]
-- [[_COMMUNITY_Community 66|Community 66]]
-- [[_COMMUNITY_Community 67|Community 67]]
-- [[_COMMUNITY_Community 68|Community 68]]
-- [[_COMMUNITY_Community 69|Community 69]]
-- [[_COMMUNITY_Community 70|Community 70]]
-- [[_COMMUNITY_Community 71|Community 71]]
-- [[_COMMUNITY_Community 72|Community 72]]
-- [[_COMMUNITY_Community 73|Community 73]]
-- [[_COMMUNITY_Community 74|Community 74]]
-- [[_COMMUNITY_Community 75|Community 75]]
-- [[_COMMUNITY_Community 76|Community 76]]
-- [[_COMMUNITY_Community 77|Community 77]]
-- [[_COMMUNITY_Community 78|Community 78]]
-- [[_COMMUNITY_Community 79|Community 79]]
-- [[_COMMUNITY_Community 80|Community 80]]
-- [[_COMMUNITY_Community 81|Community 81]]
-- [[_COMMUNITY_Community 82|Community 82]]
-- [[_COMMUNITY_Community 83|Community 83]]
-- [[_COMMUNITY_Community 84|Community 84]]
-- [[_COMMUNITY_Community 85|Community 85]]
-- [[_COMMUNITY_Community 86|Community 86]]
-- [[_COMMUNITY_Community 87|Community 87]]
-- [[_COMMUNITY_Community 88|Community 88]]
-- [[_COMMUNITY_Community 89|Community 89]]
-- [[_COMMUNITY_Community 90|Community 90]]
-- [[_COMMUNITY_Community 91|Community 91]]
-- [[_COMMUNITY_Community 92|Community 92]]
-- [[_COMMUNITY_Community 93|Community 93]]
-- [[_COMMUNITY_Community 94|Community 94]]
-- [[_COMMUNITY_Community 95|Community 95]]
-- [[_COMMUNITY_Community 96|Community 96]]
-- [[_COMMUNITY_Community 97|Community 97]]
-- [[_COMMUNITY_Community 98|Community 98]]
-- [[_COMMUNITY_Community 99|Community 99]]
-- [[_COMMUNITY_Community 100|Community 100]]
-- [[_COMMUNITY_Community 101|Community 101]]
-- [[_COMMUNITY_Community 102|Community 102]]
-- [[_COMMUNITY_Community 103|Community 103]]
-- [[_COMMUNITY_Community 104|Community 104]]
-- [[_COMMUNITY_Community 105|Community 105]]
-- [[_COMMUNITY_Community 106|Community 106]]
-- [[_COMMUNITY_Community 107|Community 107]]
-- [[_COMMUNITY_Community 108|Community 108]]
-- [[_COMMUNITY_Community 109|Community 109]]
-- [[_COMMUNITY_Community 110|Community 110]]
-- [[_COMMUNITY_Community 111|Community 111]]
-- [[_COMMUNITY_Community 112|Community 112]]
-- [[_COMMUNITY_Community 113|Community 113]]
-- [[_COMMUNITY_Community 114|Community 114]]
-- [[_COMMUNITY_Community 115|Community 115]]
-- [[_COMMUNITY_Community 116|Community 116]]
-- [[_COMMUNITY_Community 117|Community 117]]
-- [[_COMMUNITY_Community 118|Community 118]]
-- [[_COMMUNITY_Community 119|Community 119]]
-- [[_COMMUNITY_Community 120|Community 120]]
-- [[_COMMUNITY_Community 121|Community 121]]
-- [[_COMMUNITY_Community 122|Community 122]]
-- [[_COMMUNITY_Community 123|Community 123]]
-- [[_COMMUNITY_Community 124|Community 124]]
-- [[_COMMUNITY_Community 125|Community 125]]
-- [[_COMMUNITY_Community 126|Community 126]]
-- [[_COMMUNITY_Community 127|Community 127]]
-- [[_COMMUNITY_Community 128|Community 128]]
-- [[_COMMUNITY_Community 129|Community 129]]
-- [[_COMMUNITY_Community 130|Community 130]]
-- [[_COMMUNITY_Community 131|Community 131]]
-- [[_COMMUNITY_Community 132|Community 132]]
-- [[_COMMUNITY_Community 133|Community 133]]
-- [[_COMMUNITY_Community 134|Community 134]]
-- [[_COMMUNITY_Community 135|Community 135]]
-- [[_COMMUNITY_Community 136|Community 136]]
-- [[_COMMUNITY_Community 137|Community 137]]
-- [[_COMMUNITY_Community 138|Community 138]]
-- [[_COMMUNITY_Community 139|Community 139]]
-- [[_COMMUNITY_Community 140|Community 140]]
-- [[_COMMUNITY_Community 141|Community 141]]
-- [[_COMMUNITY_Community 142|Community 142]]
-- [[_COMMUNITY_Community 143|Community 143]]
-- [[_COMMUNITY_Community 144|Community 144]]
-- [[_COMMUNITY_Community 145|Community 145]]
-- [[_COMMUNITY_Community 146|Community 146]]
-- [[_COMMUNITY_Community 147|Community 147]]
-- [[_COMMUNITY_Community 148|Community 148]]
-- [[_COMMUNITY_Community 149|Community 149]]
-- [[_COMMUNITY_Community 150|Community 150]]
-- [[_COMMUNITY_Community 151|Community 151]]
-- [[_COMMUNITY_Community 152|Community 152]]
-- [[_COMMUNITY_Community 153|Community 153]]
-- [[_COMMUNITY_Community 154|Community 154]]
-- [[_COMMUNITY_Community 155|Community 155]]
-- [[_COMMUNITY_Community 156|Community 156]]
-- [[_COMMUNITY_Community 157|Community 157]]
-- [[_COMMUNITY_Community 158|Community 158]]
-- [[_COMMUNITY_Community 159|Community 159]]
-- [[_COMMUNITY_Community 160|Community 160]]
-- [[_COMMUNITY_Community 161|Community 161]]
-- [[_COMMUNITY_Community 162|Community 162]]
-- [[_COMMUNITY_Community 163|Community 163]]
-- [[_COMMUNITY_Community 164|Community 164]]
-- [[_COMMUNITY_Community 165|Community 165]]
-- [[_COMMUNITY_Community 166|Community 166]]
-- [[_COMMUNITY_Community 167|Community 167]]
-- [[_COMMUNITY_Community 168|Community 168]]
-- [[_COMMUNITY_Community 169|Community 169]]
-- [[_COMMUNITY_Community 170|Community 170]]
-- [[_COMMUNITY_Community 171|Community 171]]
-- [[_COMMUNITY_Community 172|Community 172]]
-- [[_COMMUNITY_Community 173|Community 173]]
-- [[_COMMUNITY_Community 174|Community 174]]
-- [[_COMMUNITY_Community 175|Community 175]]
-- [[_COMMUNITY_Community 176|Community 176]]
-- [[_COMMUNITY_Community 177|Community 177]]
-- [[_COMMUNITY_Community 178|Community 178]]
-- [[_COMMUNITY_Community 179|Community 179]]
-- [[_COMMUNITY_Community 180|Community 180]]
-- [[_COMMUNITY_Community 181|Community 181]]
-- [[_COMMUNITY_Community 182|Community 182]]
-- [[_COMMUNITY_Community 183|Community 183]]
-- [[_COMMUNITY_Community 184|Community 184]]
-- [[_COMMUNITY_Community 185|Community 185]]
-- [[_COMMUNITY_Community 186|Community 186]]
-- [[_COMMUNITY_Community 187|Community 187]]
-- [[_COMMUNITY_Community 188|Community 188]]
-- [[_COMMUNITY_Community 189|Community 189]]
-- [[_COMMUNITY_Community 190|Community 190]]
-- [[_COMMUNITY_Community 191|Community 191]]
-- [[_COMMUNITY_Community 192|Community 192]]
-- [[_COMMUNITY_Community 193|Community 193]]
-- [[_COMMUNITY_Community 194|Community 194]]
-- [[_COMMUNITY_Community 195|Community 195]]
-- [[_COMMUNITY_Community 196|Community 196]]
-- [[_COMMUNITY_Community 197|Community 197]]
-- [[_COMMUNITY_Community 198|Community 198]]
-- [[_COMMUNITY_Community 199|Community 199]]
-- [[_COMMUNITY_Community 200|Community 200]]
-- [[_COMMUNITY_Community 202|Community 202]]
-- [[_COMMUNITY_Community 203|Community 203]]
-- [[_COMMUNITY_Community 204|Community 204]]
-- [[_COMMUNITY_Community 205|Community 205]]
-- [[_COMMUNITY_Community 206|Community 206]]
-- [[_COMMUNITY_Community 207|Community 207]]
-- [[_COMMUNITY_Community 208|Community 208]]
-- [[_COMMUNITY_Community 209|Community 209]]
-- [[_COMMUNITY_Community 210|Community 210]]
-- [[_COMMUNITY_Community 211|Community 211]]
-- [[_COMMUNITY_Community 212|Community 212]]
-- [[_COMMUNITY_Community 213|Community 213]]
-- [[_COMMUNITY_Community 214|Community 214]]
-- [[_COMMUNITY_Community 215|Community 215]]
-- [[_COMMUNITY_Community 216|Community 216]]
-- [[_COMMUNITY_Community 219|Community 219]]
-- [[_COMMUNITY_Community 220|Community 220]]
-- [[_COMMUNITY_Community 221|Community 221]]
-- [[_COMMUNITY_Community 222|Community 222]]
-- [[_COMMUNITY_Community 224|Community 224]]
-- [[_COMMUNITY_Community 225|Community 225]]
-- [[_COMMUNITY_Community 226|Community 226]]
-- [[_COMMUNITY_Community 227|Community 227]]
-- [[_COMMUNITY_Community 228|Community 228]]
-- [[_COMMUNITY_Community 230|Community 230]]
-- [[_COMMUNITY_Community 231|Community 231]]
-- [[_COMMUNITY_Community 232|Community 232]]
-- [[_COMMUNITY_Community 233|Community 233]]
-- [[_COMMUNITY_Community 234|Community 234]]
-- [[_COMMUNITY_Community 235|Community 235]]
-- [[_COMMUNITY_Community 236|Community 236]]
-- [[_COMMUNITY_Community 237|Community 237]]
-- [[_COMMUNITY_Community 238|Community 238]]
-- [[_COMMUNITY_Community 239|Community 239]]
-- [[_COMMUNITY_Community 240|Community 240]]
-- [[_COMMUNITY_Community 241|Community 241]]
-- [[_COMMUNITY_Community 242|Community 242]]
-- [[_COMMUNITY_Community 243|Community 243]]
-- [[_COMMUNITY_Community 244|Community 244]]
-- [[_COMMUNITY_Community 245|Community 245]]
-- [[_COMMUNITY_Community 246|Community 246]]
-- [[_COMMUNITY_Community 247|Community 247]]
-- [[_COMMUNITY_Community 248|Community 248]]
-- [[_COMMUNITY_Community 251|Community 251]]
-- [[_COMMUNITY_Community 253|Community 253]]
-- [[_COMMUNITY_Community 254|Community 254]]
-- [[_COMMUNITY_Community 255|Community 255]]
-- [[_COMMUNITY_Community 256|Community 256]]
-- [[_COMMUNITY_Community 257|Community 257]]
-- [[_COMMUNITY_Community 258|Community 258]]
-- [[_COMMUNITY_Community 259|Community 259]]
-- [[_COMMUNITY_Community 260|Community 260]]
-- [[_COMMUNITY_Community 261|Community 261]]
-- [[_COMMUNITY_Community 262|Community 262]]
-- [[_COMMUNITY_Community 263|Community 263]]
-- [[_COMMUNITY_Community 264|Community 264]]
-- [[_COMMUNITY_Community 265|Community 265]]
-- [[_COMMUNITY_Community 266|Community 266]]
-- [[_COMMUNITY_Community 267|Community 267]]
-- [[_COMMUNITY_Community 268|Community 268]]
-- [[_COMMUNITY_Community 269|Community 269]]
-- [[_COMMUNITY_Community 270|Community 270]]
-- [[_COMMUNITY_Community 271|Community 271]]
-- [[_COMMUNITY_Community 272|Community 272]]
-- [[_COMMUNITY_Community 273|Community 273]]
-- [[_COMMUNITY_Community 274|Community 274]]
-- [[_COMMUNITY_Community 275|Community 275]]
-- [[_COMMUNITY_Community 276|Community 276]]
-- [[_COMMUNITY_Community 277|Community 277]]
-- [[_COMMUNITY_Community 278|Community 278]]
-- [[_COMMUNITY_Community 279|Community 279]]
-- [[_COMMUNITY_Community 280|Community 280]]
-- [[_COMMUNITY_Community 281|Community 281]]
-- [[_COMMUNITY_Community 282|Community 282]]
-- [[_COMMUNITY_Community 283|Community 283]]
-- [[_COMMUNITY_Community 288|Community 288]]
-- [[_COMMUNITY_Community 289|Community 289]]
-- [[_COMMUNITY_Community 290|Community 290]]
-- [[_COMMUNITY_Community 291|Community 291]]
-- [[_COMMUNITY_Community 294|Community 294]]
-- [[_COMMUNITY_Community 295|Community 295]]
-- [[_COMMUNITY_Community 296|Community 296]]
-- [[_COMMUNITY_Community 297|Community 297]]
-- [[_COMMUNITY_Community 298|Community 298]]
-- [[_COMMUNITY_Community 299|Community 299]]
-- [[_COMMUNITY_Community 300|Community 300]]
-- [[_COMMUNITY_Community 301|Community 301]]
-- [[_COMMUNITY_Community 302|Community 302]]
-- [[_COMMUNITY_Community 304|Community 304]]
-- [[_COMMUNITY_Community 306|Community 306]]
-- [[_COMMUNITY_Community 307|Community 307]]
-- [[_COMMUNITY_Community 308|Community 308]]
-- [[_COMMUNITY_Community 309|Community 309]]
-- [[_COMMUNITY_Community 310|Community 310]]
-- [[_COMMUNITY_Community 311|Community 311]]
-- [[_COMMUNITY_Community 312|Community 312]]
-- [[_COMMUNITY_Community 326|Community 326]]
-- [[_COMMUNITY_Community 353|Community 353]]
-- [[_COMMUNITY_Community 354|Community 354]]
-- [[_COMMUNITY_Community 355|Community 355]]
-- [[_COMMUNITY_Community 360|Community 360]]
-- [[_COMMUNITY_Community 361|Community 361]]
-- [[_COMMUNITY_Community 362|Community 362]]
-- [[_COMMUNITY_Community 364|Community 364]]
-- [[_COMMUNITY_Community 365|Community 365]]
-- [[_COMMUNITY_Community 366|Community 366]]
-- [[_COMMUNITY_Community 367|Community 367]]
-- [[_COMMUNITY_Community 369|Community 369]]
-- [[_COMMUNITY_Community 370|Community 370]]
-- [[_COMMUNITY_Community 372|Community 372]]
-- [[_COMMUNITY_Community 373|Community 373]]
-- [[_COMMUNITY_Community 374|Community 374]]
-- [[_COMMUNITY_Community 375|Community 375]]
-- [[_COMMUNITY_Community 376|Community 376]]
-- [[_COMMUNITY_Community 377|Community 377]]
-- [[_COMMUNITY_Community 378|Community 378]]
-- [[_COMMUNITY_Community 379|Community 379]]
-- [[_COMMUNITY_Community 380|Community 380]]
-- [[_COMMUNITY_Community 381|Community 381]]
-- [[_COMMUNITY_Community 382|Community 382]]
-- [[_COMMUNITY_Community 383|Community 383]]
-- [[_COMMUNITY_Community 384|Community 384]]
-- [[_COMMUNITY_Community 385|Community 385]]
-- [[_COMMUNITY_Community 386|Community 386]]
-- [[_COMMUNITY_Community 387|Community 387]]
-- [[_COMMUNITY_Community 388|Community 388]]
-- [[_COMMUNITY_Community 389|Community 389]]
-- [[_COMMUNITY_Community 390|Community 390]]
-- [[_COMMUNITY_Community 391|Community 391]]
-- [[_COMMUNITY_Community 392|Community 392]]
-- [[_COMMUNITY_Community 393|Community 393]]
-- [[_COMMUNITY_Community 394|Community 394]]
-- [[_COMMUNITY_Community 395|Community 395]]
-- [[_COMMUNITY_Community 396|Community 396]]
-- [[_COMMUNITY_Community 397|Community 397]]
-- [[_COMMUNITY_Community 398|Community 398]]
-- [[_COMMUNITY_Community 399|Community 399]]
-- [[_COMMUNITY_Community 400|Community 400]]
-- [[_COMMUNITY_Community 401|Community 401]]
-- [[_COMMUNITY_Community 402|Community 402]]
-- [[_COMMUNITY_Community 405|Community 405]]
-- [[_COMMUNITY_Community 406|Community 406]]
-- [[_COMMUNITY_Community 407|Community 407]]
-- [[_COMMUNITY_Community 408|Community 408]]
-- [[_COMMUNITY_Community 410|Community 410]]
-- [[_COMMUNITY_Community 411|Community 411]]
-- [[_COMMUNITY_Community 412|Community 412]]
-- [[_COMMUNITY_Community 413|Community 413]]
-- [[_COMMUNITY_Community 414|Community 414]]
-- [[_COMMUNITY_Community 415|Community 415]]
-- [[_COMMUNITY_Community 416|Community 416]]
-- [[_COMMUNITY_Community 417|Community 417]]
-- [[_COMMUNITY_Community 418|Community 418]]
-- [[_COMMUNITY_Community 419|Community 419]]
-- [[_COMMUNITY_Community 420|Community 420]]
-- [[_COMMUNITY_Community 421|Community 421]]
-- [[_COMMUNITY_Community 422|Community 422]]
-- [[_COMMUNITY_Community 441|Community 441]]
-- [[_COMMUNITY_Community 442|Community 442]]
-- [[_COMMUNITY_Community 443|Community 443]]
-- [[_COMMUNITY_Community 444|Community 444]]
-- [[_COMMUNITY_Community 445|Community 445]]
-- [[_COMMUNITY_Community 446|Community 446]]
+- project-execution.service.ts
+- DepartmentScopeService
+- TasksController
+- kpi.ts
+- useProjects.ts
+- TasksService
+- EventsService
+- .resolveDepartmentScope
+- CameraDialog.tsx
+- useAuth
+- VendorChips.tsx
+- RequestsService
+- ReportFilterDto
+- scoring.ts
+- CommentsService
+- self-actions.service.ts
+- leave.ts
+- kpi-score-tab.tsx
+- Decision log
+- PaginatedResponse
+- app.module.ts
+- searcher-09f2665d.js
+- AttachmentsService
+- experiments-panel.tsx
+- types.ts
+- LeaveService
+- writeAudit
+- EmployeeSearchDto
+- rnd-experiments.service.ts
+- visitor-request.service.ts
+- highlight-abc7f01d.js
+- TransfersService
+- client.ts
+- project-planning.service.ts
+- asset-table.tsx
+- self-actions-client.tsx
+- react
+- dependencies
+- assistant-tools.ts
+- kpi.service.ts
+- access.service.ts
+- supabaseUrlFromEnv
+- pass.types.ts
+- AuthenticatedUser
+- appointment.controller.ts
+- ManagementAnalytics.tsx
+- visitor.api.ts
+- VisitorRequestResponseDto
+- cn
+- kpi-register.tsx
+- kpi-detail-sheet.tsx
+- dependencies
+- visitor-request.controller.ts
+- visit.api.ts
+- SUMMARY.md
+- visitor.controller.ts
+- AppointmentsScreen.tsx
+- attachments.service.ts
+- ProjectExecutionService
+- profile.controller.ts
+- VisitorRecord
+- visitor.service.ts
+- VendorWorkService
+- ReportsScreen.tsx
+- visit.service.ts
+- page.tsx
+- tasks.service.ts
+- access.types.ts
+- RequestDetailsDialog.tsx
+- CheckOutDialog.tsx
+- AuditScreen.tsx
+- zod
+- compilerOptions
+- PassController
+- HodScoreService
+- socket.io
+- VisitorService
+- DashboardScreen.tsx
+- EmployeeRequestScreen.tsx
+- ProjectsService
+- asset-lifecycle.service.ts
+- ReportQueryDto
+- devDependencies
+- HolidaysService
+- appointment.service.ts
+- ProjectMeta.tsx
+- VendorWorkForms.tsx
+- Vendor management
+- NotificationsGateway
+- PassServiceImpl
+- compilerOptions
+- page.tsx
+- API reference
+- QuickEntryCard.tsx
+- page.tsx
+- IAppointmentRepository
+- VisitService
+- rnd-client.tsx
+- KpiController
+- Roles
+- ClosureReport.tsx
+- reports.service.ts
+- scoring.service.ts
+- SearchVisitDto
+- DashboardController
+- PollsSection.tsx
+- Performance optimization roadmap
+- devDependencies
+- PassRepositoryImpl
+- PassResponseDto
+- AssetLifecycleService
+- AuditList.tsx
+- Projects
+- components.json
+- ScoringService
+- UpdateVisitorDto
+- ProjectExecutionController
+- AccessScreen.tsx
+- NotificationsController
+- VisitorRepository
+- TaskFilterDto
+- AssetLifecycleController
+- projects.service.ts
+- AuthService
+- SelfActionsController
+- project-collab.controller.ts
+- page.tsx
+- CurrentUser
+- SelfActionsService
+- KPIs and the PS Score
+- DbClient
+- Backend
+- CreateVisitDto
+- SearchVisitorDto
+- admin.ts
+- vendor-work.service.ts
+- VendorPortalService
+- The PerformX Assistant
+- escalation.module.ts
+- api-contract.spec.ts
+- EmployeeSharingController
+- AttachmentsController
+- JwtPayload
+- employees.service.ts
+- Public
+- VendorProfileTabs.tsx
+- CreateVisitorDto
+- New tables
+- leave-balance.spec.ts
+- ReportsService
+- ProjectsController
+- EventPlanService
+- CreateTaskDto
+- Known gaps and dead code
+- .chat
+- jwt.strategy.ts
+- .create
+- OutcomesPanel.tsx
+- Everything just can do
+- UX audit backlog
+- Leave management
+- employees.ts
+- CreateUserDto
+- EmailService
+- SearchAppointmentDto
+- normalizePhoneNumber
+- AuditQueryDto
+- Auth and roles
+- Notifications and realtime
+- CreateLeaveAdjustmentDto
+- auth.controller.ts
+- CreateLeaveTypeDto
+- vendorPortal.ts
+- page.tsx
+- PollsService
+- Data model
+- ScoreQueryDto
+- useToast.ts
+- RegisterDto
+- Self actions
+- Architecture
+- p1_requests_and_transfers.md
+- Notification engine rebuild
+- report-scope.helper.ts
+- EmployeesController
+- UpdateChecklistItemDto
+- UpdateProjectDto
+- page.tsx
+- package.json
+- EmployeeSelector.tsx
+- Local setup
+- HolidaysController
+- Tasks
+- Phase 3: enterprise workflows
+- CreatePollDto
+- VisitorImageResponseDto
+- Visitor management
+- Phase 2 plan and sequencing
+- asset-crypto.ts
+- CreateLeaveApplicationDto
+- UpdateLeaveBalanceDto
+- Working rules
+- HOD scoring
+- VendorAccessService
+- Home dashboard: birthdays, holidays, polls, analytics
+- Company assets
+- ProjectCollabController
+- ProjectClosureService
+- prisma.service.ts
+- kpi-units.ts
+- CreateClosureReportDto
+- task-access-audit.spec.ts
+- InternalApiGuard
+- upsert_leave_balances_2026.js
+- class-validator
+- VisitorDetailsDialog
+- kpi.service.spec.ts
+- Start here
+- kpi.controller.ts
+- CreateKpiDto
+- .submit
+- Employee scoring
+- scripts
+- layout.tsx
+- VerifyOtpDto
+- redis.service.spec.ts
+- AssistantPanel.tsx
+- attachment-signing.spec.ts
+- CreateRequestDto
+- CheckInCard.tsx
+- CareerX
+- internal-employees.service.ts
+- Reports, exports and the audit trail
+- Innovation and R&D
+- vercel.json
+- jwt-payload.type.ts
+- leave.controller.ts
+- RecordKpiUpdateDto
+- Visitor management
+- vitest.config.ts
+- react-dom
+- ioredis
+- compressorjs.d.ts
+- email.module.ts
+- task-status.enum.ts
+- appointment-response.dto.ts
+- VisitHistoryResponseDto
+- @nestjs/common
+- @nestjs/core
+- VisitsScreen.tsx
+- @nestjs/jwt
+- @nestjs/passport
+- @nestjs/platform-express
+- @nestjs/schedule
+- openai
+- prisma
+- @prisma/adapter-pg
+- @supabase/supabase-js
+- VmsModule
+- PrismaService
+- proxy.ts
+- get_depts.ts
+- pg-query.js
+- query.ts
+- task-priority.enum.ts
+- verify.ts
+- useVendors.ts
+- RequestsModule
+- DashboardModule
+- ProjectFilterDto
+- UpdateKpiDto
+- update-api.js
+- update-api2.js
+- update-dialog.js
+- update-typo.js
+- task-category.enum.ts
+- page.tsx
+- jwt-auth.guard.spec.ts
+- InternalModule
+- task-lifecycle.service.ts
+- EventsModule
+- vendors.service.ts
+- events.controller.ts
+- ReportsModule
+- seed-leave-types.ts
+- seed-holidays.ts
+- AdminLayout
+- Layout
+- Layout
+- Layout
+- Layout
+- Layout
+- Layout
+- Layout
+- Layout
+- SettingsPage
+- Layout
+- Layout
+- TransfersPage
+- EmployeeExpiredPage
+- EmployeeUnauthorizedPage
+- next-env.d.ts
+- next.config.mjs
+- postcss.config.mjs
+- kpi.module.ts
+- auth.module.ts
 
 ## God Nodes (most connected - your core abstractions)
-1. `JwtPayload` - 214 edges
-2. `react` - 139 edges
-3. `lucide-react` - 126 edges
-4. `CurrentUser` - 113 edges
-5. `class-validator` - 108 edges
-6. `Roles()` - 99 edges
-7. `PrismaService` - 96 edges
-8. `useAuth()` - 59 edges
-9. `Input()` - 53 edges
-10. `PaginatedResponse` - 53 edges
+1. `JwtPayload` - 756 edges
+2. `CurrentUser` - 359 edges
+3. `Roles()` - 308 edges
+4. `PrismaService` - 249 edges
+5. `react` - 138 edges
+6. `useAuth()` - 138 edges
+7. `Decision log` - 125 edges
+8. `lucide-react` - 121 edges
+9. `class-validator` - 108 edges
+10. `Button()` - 104 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `m()` --calls--> `Error()`  [INFERRED]
   docs/book/highlight-abc7f01d.js → client/app/(protected)/error.tsx
+- `renderPdf()` --indirect_call--> `shown()`  [INFERRED]
+  server/src/modules/reports/report-files.ts → client/src/components/filters/filters.test.tsx
+- `ExperimentSheet()` --indirect_call--> `d()`  [INFERRED]
+  client/src/components/rnd/experiments-panel.tsx → server/src/modules/events/budget.spec.ts
 - `formatSearchResult()` --calls--> `escapeHtml()`  [INFERRED]
   docs/book/searcher-09f2665d.js → server/src/modules/email/email.service.ts
-- `onSubmit()` --calls--> `prepareAttachmentFiles()`  [INFERRED]
-  client/src/components/tasks/TaskForm.tsx → client/src/lib/attachmentUpload.ts
-- `globalKeyHandler()` --calls--> `mdbook_something_else_has_focus()`  [INFERRED]
-  docs/book/searcher-09f2665d.js → docs/book/book-c22b7243.js
-- `e()` --calls--> `t()`  [INFERRED]
-  docs/book/mark-09e88c2c.min.js → docs/book/highlight-abc7f01d.js
+- `walk()` --indirect_call--> `entry()`  [INFERRED]
+  server/src/common/api-contract.spec.ts → client/src/components/reports/reports.test.tsx
 
-## Communities (569 total, 182 thin omitted)
+## Import Cycles
+- None detected.
 
-### Community 0 - "Community 0"
-Cohesion: 0.02
-Nodes (51): GrantVendorAccessDto, UpdateChecklistItemDto, class-validator, CreateClosureReportDto, CreateSuccessCriterionDto, AddCoordinatorDto, AddProjectMemberDto, AddTeamMemberDto (+43 more)
+## Communities (340 total, 55 thin omitted)
 
-### Community 1 - "Community 1"
+### Community 0 - "project-execution.service.ts"
 Cohesion: 0.04
-Nodes (37): bootstrap(), bootstrap(), bootstrap(), bootstrap(), AppModule, Module, DepartmentQueryHelper, DepartmentScopeService (+29 more)
+Nodes (53): CHECKLIST_PRIORITIES, CreateChecklistItemDto, IsDateString, IsIn, IsInt, IsNotEmpty, IsOptional, IsString (+45 more)
 
-### Community 2 - "Community 2"
+### Community 1 - "DepartmentScopeService"
 Cohesion: 0.03
-Nodes (28): AccessCodeInput(), CheckOutDialog(), CompanyLogo(), ExportDialog(), NumericKeypad(), PageContainer(), PageContent(), PermissionSlipDocument() (+20 more)
+Nodes (56): scrub(), DepartmentQueryHelper, DepartmentScopeService, Injectable, DepartmentScope, AUDIT_MODULES, AuditService, Injectable (+48 more)
 
-### Community 3 - "Community 3"
+### Community 3 - "TasksController"
+Cohesion: 0.12
+Nodes (12): TasksController, Body, Controller, Delete, Get, Param, Patch, Post (+4 more)
+
+### Community 4 - "kpi.ts"
+Cohesion: 0.05
+Nodes (45): ChangeKpiStatusPayload, CreateKpiMessagePayload, KpiAllocation, KpiAnalytics, KpiAnalyticsFilters, KpiAnalyticsRow, kpiApi, KpiContribution (+37 more)
+
+### Community 5 - "useProjects.ts"
 Cohesion: 0.07
-Nodes (40): CurrentUser, Roles(), JwtAuthGuard, Injectable, vmsJwtService, RolesGuard, Injectable, Role (+32 more)
+Nodes (47): ChecklistItem, ChecklistItemPayload, ClosureReport, CreateProjectPayload, KpiPayload, Milestone, MilestonePayload, MilestoneStatus (+39 more)
 
-### Community 4 - "Community 4"
-Cohesion: 0.03
-Nodes (26): AppointmentDialog(), CameraSettingsCard(), DateRangePicker(), EmployeeRequestScreen(), GeneralSettingsCard(), useDepartmentOptions(), PreferredSchedule(), PrinterSettingsCard() (+18 more)
+### Community 7 - "EventsService"
+Cohesion: 0.21
+Nodes (3): EventsService, serialiseEvent(), Injectable
 
-### Community 5 - "Community 5"
-Cohesion: 0.05
-Nodes (51): ProjectClosurePage(), useAddProjectMember(), useCloseProject(), useCreateChecklistItem(), useCreateKpi(), useCreateMilestone(), useCreateOutcome(), useCreateProject() (+43 more)
+### Community 8 - ".resolveDepartmentScope"
+Cohesion: 0.14
+Nodes (6): gapOf(), KpiService, monthWindow(), num(), toDateOnly(), Injectable
 
-### Community 6 - "Community 6"
-Cohesion: 0.04
-Nodes (36): ArrayNotEmpty, ArrayUnique, CreateTaskDto, IsArray, IsBoolean, IsDateString, IsEnum, IsNotEmpty (+28 more)
+### Community 9 - "CameraDialog.tsx"
+Cohesion: 0.11
+Nodes (14): CameraDialog(), CameraDialogProps, CameraPreview(), CameraPreviewProps, CameraToolbar(), CapturedImagePreview(), CapturedImagePreviewProps, PermissionDenied() (+6 more)
 
-### Community 7 - "Community 7"
+### Community 10 - "useAuth"
 Cohesion: 0.06
-Nodes (12): decryptSecret(), encryptSecret(), loadAssetKey(), AssetsModule, AssetsService, budgetVariance(), EventsService, serialiseEvent() (+4 more)
+Nodes (48): Page(), AdminPage(), CareerPage(), IncentivesPage(), ProtectedLayout(), MONTH_NAMES, ROLES, ScoresDashboardPage() (+40 more)
 
-### Community 8 - "Community 8"
-Cohesion: 0.08
-Nodes (29): acceptsActual(), acceptsProgress(), acceptsReview(), allocation(), canActOnDepartment(), fitsAllocation(), isAuthority(), isCountable() (+21 more)
+### Community 11 - "VendorChips.tsx"
+Cohesion: 0.15
+Nodes (21): AccessManagement(), Deadlines(), flag(), when(), ACCESS_LEVELS, DeliverableStatusChip(), deliverableStatusTone, DocumentStatusChip() (+13 more)
 
-### Community 9 - "Community 9"
-Cohesion: 0.05
-Nodes (36): Button(), buttonVariants, DialogContent, DialogHeader(), TabsContent, TabsList, TabsTrigger, UserTableProps (+28 more)
+### Community 12 - "RequestsService"
+Cohesion: 0.17
+Nodes (6): IsOptional, IsString, IsUUID, UpdateRequestStatusDto, RequestsService, Injectable
 
-### Community 10 - "Community 10"
-Cohesion: 0.06
-Nodes (45): Page(), AdminPage(), AnalyticsPage(), CareerPage(), IncentivesPage(), ProtectedLayout(), ScoringPage(), NewTaskPage() (+37 more)
-
-### Community 11 - "Community 11"
-Cohesion: 0.06
-Nodes (39): AccessManagement(), useUserOptions(), EditVendor(), useAddVendorNote(), useCreateAssignment(), useCreateContract(), useCreateDeliverable(), useCreateDocument() (+31 more)
-
-### Community 12 - "Community 12"
-Cohesion: 0.05
-Nodes (35): CreateNotificationDto, IsEnum, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength, CreateRequestDto (+27 more)
-
-### Community 13 - "Community 13"
+### Community 13 - "ReportFilterDto"
 Cohesion: 0.08
 Nodes (41): ApiQuery, ReportController, ApiBearerAuth, ApiOperation, ApiResponse, ApiTags, Controller, Get (+33 more)
 
-### Community 14 - "Community 14"
+### Community 14 - "scoring.ts"
 Cohesion: 0.05
-Nodes (29): AdminPage(), AnalyticsPage(), rateAnswer(), Page(), AssistantPanel(), useAuth(), useDepartmentScoreTrend(), useMyScore() (+21 more)
+Nodes (53): allowedRoles, AnalyticsPage(), monthNames, allowedRoles, BreakdownRow(), componentIcons, formatScore(), HodScorePage() (+45 more)
 
-### Community 15 - "Community 15"
-Cohesion: 0.05
-Nodes (37): CommentsController, Body, Controller, Delete, Get, HttpCode, Param, Patch (+29 more)
-
-### Community 16 - "Community 16"
-Cohesion: 0.06
-Nodes (34): ChangeStatusDto, IsEnum, IsNotEmpty, CreateSelfActionCommentDto, IsNotEmpty, IsOptional, IsString, IsUUID (+26 more)
-
-### Community 17 - "Community 17"
+### Community 15 - "CommentsService"
 Cohesion: 0.07
-Nodes (36): leaveTypeName(), remainingDays(), toDays(), startEdit(), useAllLeaveBalances(), useApplyLeave(), useApproveLeave(), useCancelMyLeave() (+28 more)
+Nodes (27): CommentsController, Body, Controller, Delete, Get, HttpCode, Param, Patch (+19 more)
 
-### Community 18 - "Community 18"
-Cohesion: 0.03
-Nodes (10): AppointmentCalendar(), AppointmentFilters(), NavItem(), HolidayBanner(), useAppointments(), useEmployees(), useKpiScores(), useKpiUnits() (+2 more)
+### Community 16 - "self-actions.service.ts"
+Cohesion: 0.04
+Nodes (40): ChangeStatusDto, IsEnum, IsNotEmpty, CreateSelfActionCommentDto, IsNotEmpty, IsOptional, IsString, IsUUID (+32 more)
 
-### Community 19 - "Community 19"
-Cohesion: 0.05
-Nodes (28): exportTodayVisitors(), AppointmentStatusBadge(), AuditStatusBadge(), DashboardScreen(), EmployeeReportChart(), PermissionSlipStatusBadge(), ReportSummaryCards(), ReportTable() (+20 more)
+### Community 17 - "leave.ts"
+Cohesion: 0.04
+Nodes (98): LeaveBalancesPage(), startEdit(), FY_MONTHS, LeaveReportsPage(), MONTHS, LeaveTypesPage(), ApplyLeavePage(), LeaveApprovalsPage() (+90 more)
 
-### Community 20 - "Community 20"
-Cohesion: 0.07
-Nodes (28): AuditModule, Module, Inject, AuditEvent, AuditFilterDto, ApiPropertyOptional, IsDateString, IsEnum (+20 more)
+### Community 18 - "kpi-score-tab.tsx"
+Cohesion: 0.19
+Nodes (10): ScoreFilters, EMPTY, KpiScoreTab(), MONTHS, ratio(), ScoreBreakdown(), thisYear, YEARS (+2 more)
 
-### Community 21 - "Community 21"
-Cohesion: 0.09
-Nodes (39): CommonModule, Global, Module, AttachmentsModule, Module, AuthModule, Module, CommentsModule (+31 more)
+### Community 19 - "Decision log"
+Cohesion: 0.02
+Nodes (125): 2026-08-16 A 29 February birthday shows on 28 February, 2026-08-16 A holiday date held by both tiers resolves to the common row, 2026-08-16 A member's checklist PATCH is a different DTO, not a filtered one, 2026-08-16 A month with no stored score is drawn, an empty history is not, 2026-08-16 An observer cannot read the project message thread, 2026-08-16 An R&D member's research thread is the categories they have written in, 2026-08-16 Asset secrets are AES-256-GCM with the auth tag on the ciphertext, 2026-08-16 Asset visibility is one method that returns a Prisma where clause (+117 more)
 
-### Community 22 - "Community 22"
+### Community 20 - "PaginatedResponse"
 Cohesion: 0.06
-Nodes (38): fetch_with_timeout(), get_saved_theme(), get_theme(), handle_crate_list_update(), hideSidebar(), mdbook_something_else_has_focus(), playground_text(), resize() (+30 more)
+Nodes (39): AuditModule, Module, AuditController, ApiBearerAuth, ApiOperation, ApiTags, Controller, Get (+31 more)
 
-### Community 23 - "Community 23"
-Cohesion: 0.09
-Nodes (16): UploadedFile, AttachmentsController, Controller, Delete, Get, Param, Post, UploadedFiles (+8 more)
+### Community 21 - "app.module.ts"
+Cohesion: 0.08
+Nodes (35): CommonModule, Global, Module, AssetsModule, Module, AssistantModule, Module, AttachmentsModule (+27 more)
 
-### Community 24 - "Community 24"
-Cohesion: 0.06
-Nodes (4): AuthService, bcrypt, bcrypt, UsersService
+### Community 22 - "searcher-09f2665d.js"
+Cohesion: 0.22
+Nodes (19): doSearch(), doSearchOrMarkFromUrl(), formatSearchMetric(), formatSearchResult(), globalKeyHandler(), hasFocus(), init(), initSearchInteractions() (+11 more)
 
-### Community 25 - "Community 25"
-Cohesion: 0.07
-Nodes (23): NotificationsPage(), adminApi, AuditLog, analyticsApi, AnalyticsData, axiosClient, dashboardApi, Incentive (+15 more)
+### Community 24 - "experiments-panel.tsx"
+Cohesion: 0.04
+Nodes (88): NewProjectPage(), usersApi, assetLifecycleApi, AssetLifecycleView, AssetRequest, AssetTimelineEntry, BudgetLine, EventApproval (+80 more)
 
-### Community 26 - "Community 26"
-Cohesion: 0.09
-Nodes (8): countLeaveDays(), datesBetween(), financialYearOf(), monthRange(), parseDateOnly(), remainingDays(), toDateKey(), LeaveService
+### Community 25 - "types.ts"
+Cohesion: 0.04
+Nodes (68): actionToneStyles, criticalActionConfig, DashboardPage(), kpiConfig, statusStyles, NotificationsPage(), formatDate(), label() (+60 more)
 
-### Community 27 - "Community 27"
-Cohesion: 0.09
-Nodes (12): Body, Controller, Delete, Get, Param, Patch, Post, Query (+4 more)
+### Community 26 - "LeaveService"
+Cohesion: 0.12
+Nodes (7): financialYearOf(), monthRange(), parseDateOnly(), remainingDays(), toDateKey(), LeaveService, Injectable
 
-### Community 28 - "Community 28"
+### Community 27 - "writeAudit"
+Cohesion: 0.16
+Nodes (3): writeAudit(), Injectable, UsersService
+
+### Community 28 - "EmployeeSearchDto"
 Cohesion: 0.07
 Nodes (37): ApiBearerAuth(), ApiOkResponse(), ApiOperation(), ApiTags(), EmployeeController, noopSwaggerDecorator(), SwaggerDecorator, Controller (+29 more)
 
-### Community 29 - "Community 29"
+### Community 29 - "rnd-experiments.service.ts"
 Cohesion: 0.06
-Nodes (27): class-transformer, CheckInDto, CheckOutDto, CreateHolidayDto, CreateTaskDto, CreateUserDto, CreateVisitDto, CreateVisitorDto (+19 more)
+Nodes (52): CreateExperimentDto, ExperimentDocumentDto, ExperimentListQueryDto, ExperimentMembersDto, ExperimentUpdateDto, MoveStageDto, ReviewExperimentDto, ArrayUnique (+44 more)
 
-### Community 30 - "Community 30"
-Cohesion: 0.07
-Nodes (29): CreateVisitorRequestDto, ApiProperty, ApiPropertyOptional, Exclude, Expose, IsDate, IsOptional, IsString (+21 more)
-
-### Community 31 - "Community 31"
-Cohesion: 0.08
-Nodes (20): a(), b(), c(), d(), e(), I(), l(), m() (+12 more)
-
-### Community 32 - "Community 32"
-Cohesion: 0.09
-Nodes (20): JwtPayload, Get, CreateTransferDto, IsNotEmpty, IsOptional, IsString, IsUUID, TransferActionDto (+12 more)
-
-### Community 33 - "Community 33"
-Cohesion: 0.07
-Nodes (12): ApiBearerAuth(), ApiBody(), ApiCreatedResponse(), ApiOkResponse(), ApiOperation(), ApiParam(), ApiTags(), noopSwaggerDecorator() (+4 more)
-
-### Community 34 - "Community 34"
-Cohesion: 0.07
-Nodes (7): VisitorRepositoryImpl, VisitorRequestService, extractPhoneDigits(), maskPhoneNumber(), normalizePhoneNumber(), isOptionalMobileNumber(), isValidMobileNumber()
-
-### Community 35 - "Community 35"
-Cohesion: 0.07
-Nodes (24): canViewEmployeeAssets(), configuredUrl(), launchCareerX(), copySecret(), deleteAsset(), errorMessage(), toggleShown(), CareerPage() (+16 more)
-
-### Community 36 - "Community 36"
-Cohesion: 0.08
-Nodes (32): SelfAction, SelfActionFilters, SelfActionPriority, selfActionsApi, SelfActionStatus, Department, EditSelfActionDialog(), Props (+24 more)
-
-### Community 37 - "Community 37"
-Cohesion: 0.08
-Nodes (26): LoginPage(), normalizeDepartments(), SignupFormData, SignupPage(), signupSchema, PageState, TODO: add a dedicated resend-otp endpoint when available, Input() (+18 more)
-
-### Community 38 - "Community 38"
+### Community 30 - "visitor-request.service.ts"
 Cohesion: 0.05
-Nodes (36): axios, @base-ui/react, dependencies, axios, @base-ui/react, clsx, compressorjs, @hookform/resolvers (+28 more)
+Nodes (41): CreateVisitorRequestDto, ApiProperty, ApiPropertyOptional, Exclude, Expose, IsDate, IsOptional, IsString (+33 more)
 
-### Community 39 - "Community 39"
-Cohesion: 0.07
-Nodes (19): assistantClient(), resolveProvider(), set(), AssistantController, AssistantService, isVmsScoped(), NOW(), as() (+11 more)
+### Community 31 - "highlight-abc7f01d.js"
+Cohesion: 0.10
+Nodes (20): Error(), a(), b(), c(), d(), e(), I(), l() (+12 more)
 
-### Community 40 - "Community 40"
-Cohesion: 0.07
-Nodes (33): AdminDashboardData, ApiError, EmployeeDashboardData, ForgotPasswordRequest, HODDashboardData, JwtUser, LoginRequest, LoginResponse (+25 more)
+### Community 32 - "TransfersService"
+Cohesion: 0.10
+Nodes (18): CreateTransferDto, IsNotEmpty, IsOptional, IsString, IsUUID, TransferActionDto, IsOptional, IsString (+10 more)
 
-### Community 41 - "Community 41"
+### Community 33 - "client.ts"
+Cohesion: 0.04
+Nodes (59): axiosClient, RAW_API_URL, Kpi, KpiDetail, KpiRegisterRow, analytics, get, staff (+51 more)
+
+### Community 34 - "project-planning.service.ts"
+Cohesion: 0.08
+Nodes (41): BudgetLineDto, ProjectDocumentDto, ResourceDto, RiskDto, IsDateString, IsDecimal, IsIn, IsNotEmpty (+33 more)
+
+### Community 35 - "asset-table.tsx"
+Cohesion: 0.08
+Nodes (40): EmployeeAssetsPage(), AssetsPage(), Tab, Badge(), badgeVariants, ASSET_TYPES, AssetHandover, assetsApi (+32 more)
+
+### Community 36 - "self-actions-client.tsx"
+Cohesion: 0.05
+Nodes (48): SelfActionsPage(), SelfAction, SelfActionAttachment, SelfActionComment, SelfActionFilters, selfActionsApi, SelfActionStatus, Attachment (+40 more)
+
+### Community 37 - "react"
+Cohesion: 0.03
+Nodes (84): handleSubmit(), GENERAL_REQUEST_TYPES, PRIORITIES, RequestsPage(), TasksPage(), ForgotPasswordSuccessPage(), LoginPage(), RegisterSuccessPage() (+76 more)
+
+### Community 38 - "dependencies"
+Cohesion: 0.06
+Nodes (31): axios, @base-ui/react, class-variance-authority, dependencies, axios, @base-ui/react, class-variance-authority, clsx (+23 more)
+
+### Community 39 - "assistant-tools.ts"
+Cohesion: 0.06
+Nodes (39): assistantClient(), AssistantEnv, AssistantProvider, resolveProvider(), set(), AssistantEvent, AssistantService, Msg (+31 more)
+
+### Community 40 - "kpi.service.ts"
+Cohesion: 0.10
+Nodes (40): acceptsActual(), acceptsProgress(), acceptsReview(), ALLOCATING_STATUSES, allocation(), canActOnDepartment(), fitsAllocation(), isAuthority() (+32 more)
+
+### Community 41 - "access.service.ts"
+Cohesion: 0.10
+Nodes (23): VmsJwtPayload, AccessModule, Module, AccessController, Body, Controller, Inject, Post (+15 more)
+
+### Community 42 - "supabaseUrlFromEnv"
+Cohesion: 0.36
+Nodes (7): clean(), original, urlFrom(), supabaseBucketFromEnv(), supabaseKeyFromEnv(), supabaseUrlFromEnv(), Inject
+
+### Community 43 - "pass.types.ts"
 Cohesion: 0.09
-Nodes (25): VMS_JWT_EXPIRES_IN, VMS_JWT_SECRET, VmsJwtPayload, AccessModule, Module, AccessController, Body, Controller (+17 more)
+Nodes (28): ReceptionPermissionSlipsPage(), generatePermissionSlip(), getPermissionSlips(), reprintPermissionSlip(), PermissionSlipDocument(), PermissionSlipDocumentProps, PermissionSlipFilters(), PermissionSlipFiltersProps (+20 more)
 
-### Community 42 - "Community 42"
+### Community 44 - "AuthenticatedUser"
 Cohesion: 0.11
-Nodes (6): AttachmentsService, clean(), urlFrom(), supabaseBucketFromEnv(), supabaseKeyFromEnv(), supabaseUrlFromEnv()
-
-### Community 43 - "Community 43"
-Cohesion: 0.1
-Nodes (29): generatePermissionSlip(), getPermissionSlips(), reprintPermissionSlip(), PermissionSlipDocument(), PermissionSlipDocumentProps, PermissionSlipFilters(), PermissionSlipFiltersProps, PermissionSlipsScreen() (+21 more)
-
-### Community 44 - "Community 44"
-Cohesion: 0.12
 Nodes (22): AuthenticatedUser, DashboardSummaryDto, ApiProperty, Exclude, Expose, RecentVisitorDto, RecentVisitorHostDto, RecentVisitorPersonDto (+14 more)
 
-### Community 45 - "Community 45"
-Cohesion: 0.12
-Nodes (21): ApiBearerAuth(), ApiBody(), ApiCreatedResponse(), ApiOkResponse(), ApiOperation(), ApiParam(), ApiTags(), AppointmentController (+13 more)
-
-### Community 47 - "Community 47"
-Cohesion: 0.1
-Nodes (26): Checkbox(), Textarea(), createVisitor(), deriveProfileImage(), getVisitor(), getVisitors(), searchVisitors(), uploadVisitorPhoto() (+18 more)
-
-### Community 48 - "Community 48"
-Cohesion: 0.14
-Nodes (6): VisitorRequestDbClient, VisitorRequestRecord, VisitorRequestRepository, Inject, Injectable, VisitorRequestService
-
-### Community 49 - "Community 49"
-Cohesion: 0.15
-Nodes (23): Badge(), badgeVariants, Label(), SelectContent, SelectItem, SelectTrigger, Skeleton(), Table() (+15 more)
-
-### Community 50 - "Community 50"
-Cohesion: 0.1
-Nodes (27): GENERAL_REQUEST_TYPES, PRIORITIES, RequestsPage(), formatDate(), label(), statusIcons, TaskDetailPage(), TasksPage() (+19 more)
-
-### Community 51 - "Community 51"
-Cohesion: 0.11
-Nodes (25): useApproveKpi(), useChangeKpiStatus(), useCreateKpi(), useKpi(), useKpiMessages(), useKpis(), useMyPsScore(), usePostKpiMessage() (+17 more)
-
-### Community 52 - "Community 52"
-Cohesion: 0.06
-Nodes (35): @nestjs/common, @nestjs/config, @nestjs/core, @nestjs/jwt, @nestjs/passport, @nestjs/platform-express, @nestjs/platform-socket.io, @nestjs/schedule (+27 more)
-
-### Community 53 - "Community 53"
+### Community 45 - "appointment.controller.ts"
 Cohesion: 0.19
-Nodes (22): ApiResponse, ApiBearerAuth(), ApiBody(), ApiCreatedResponse(), ApiOkResponse(), ApiOperation(), ApiParam(), ApiTags() (+14 more)
+Nodes (20): ApiBearerAuth(), ApiBody(), ApiCreatedResponse(), ApiOkResponse(), ApiOperation(), ApiParam(), ApiTags(), AppointmentController (+12 more)
 
-### Community 54 - "Community 54"
-Cohesion: 0.11
-Nodes (21): checkIn(), createVisit(), getEmployees(), EmployeeSelector(), EmployeeSelectorProps, PurposeField(), PurposeFieldProps, QuickEntryCard() (+13 more)
+### Community 46 - "ManagementAnalytics.tsx"
+Cohesion: 0.10
+Nodes (32): AnalyticsFilters, DashboardAnalytics, dashboardAnalyticsApi, TaskTally, Bars(), ENTITY_KIND, ManagementAnalytics(), rate() (+24 more)
 
-### Community 55 - "Community 55"
-Cohesion: 0.07
-Nodes (27): SearchVisitorRequestDto, ApiPropertyOptional, Exclude, Expose, IsDateString, IsEnum, IsInt, IsOptional (+19 more)
+### Community 47 - "visitor.api.ts"
+Cohesion: 0.24
+Nodes (12): createVisitor(), deriveProfileImage(), getVisitor(), getVisitors(), searchVisitors(), useCreateVisitor(), useVisitor(), CreateVisitorRequest (+4 more)
 
-### Community 56 - "Community 56"
-Cohesion: 0.15
-Nodes (23): Put, ApiBearerAuth(), ApiBody(), ApiCreatedResponse(), ApiOkResponse(), ApiOperation(), ApiParam(), ApiTags() (+15 more)
+### Community 48 - "VisitorRequestResponseDto"
+Cohesion: 0.06
+Nodes (38): SearchVisitorRequestDto, ApiPropertyOptional, Exclude, Expose, IsDateString, IsEnum, IsInt, IsOptional (+30 more)
 
-### Community 57 - "Community 57"
-Cohesion: 0.12
-Nodes (22): createAppointment(), getAppointments(), updateAppointment(), AppointmentCalendar(), AppointmentCalendarProps, AppointmentDialog(), AppointmentFilters(), AppointmentFiltersProps (+14 more)
-
-### Community 58 - "Community 58"
-Cohesion: 0.08
-Nodes (17): ApiExcludeController, RedisService, Injectable, DepartmentsController, Body, Controller, Get, Param (+9 more)
-
-### Community 59 - "Community 59"
-Cohesion: 0.12
-Nodes (5): MemberTickChecklistDto, toMemberTick(), computeProgress(), deriveHealth(), ProjectExecutionService
-
-### Community 60 - "Community 60"
-Cohesion: 0.12
-Nodes (18): ProfileResponseDto, IsEmail, IsOptional, IsString, MaxLength, MinLength, UpdateProfileDto, ProfileController (+10 more)
-
-### Community 61 - "Community 61"
-Cohesion: 0.14
-Nodes (9): VisitorExistsCriteria, VisitorLookupOptions, VisitorRecord, VisitorSortBy, VisitorSortOrder, SEARCHABLE_STRING_FIELDS, Injectable, VisitorRepositoryImpl (+1 more)
-
-### Community 62 - "Community 62"
-Cohesion: 0.15
-Nodes (19): VisitorImageSource, VisitorImageType, VisitorStatus, VisitorSortBy, VisitorSortOrder, ApiProperty(), ApiPropertyOptional(), ClassType (+11 more)
-
-### Community 64 - "Community 64"
-Cohesion: 0.16
-Nodes (18): exportReport(), getReports(), EmployeeReportChart(), ExportDialog(), ExportDialogProps, ReportsScreen(), ReportSummaryCards(), ReportSummaryCardsProps (+10 more)
-
-### Community 65 - "Community 65"
-Cohesion: 0.13
-Nodes (15): ApiProperty(), ApiPropertyOptional(), ClassType, PartialType(), Exclude, Expose, UpdateVisitDto, VisitBranchNotResolvedException (+7 more)
-
-### Community 66 - "Community 66"
-Cohesion: 0.1
-Nodes (13): class-variance-authority, class-variance-authority, canApproveUsers(), useApproveUser(), useDecision(), usePendingUsers(), useRejectUser(), useCreateHoliday() (+5 more)
-
-### Community 67 - "Community 67"
-Cohesion: 0.1
-Nodes (17): next, socket.io-client, ErrorBoundary(), disconnectSocket(), getSocket(), initializeSocket(), initAuth(), jwtToUser() (+9 more)
-
-### Community 68 - "Community 68"
-Cohesion: 0.12
-Nodes (17): verifyAccess(), useAccessCode(), UseAccessCodeProps, useVerifyAccess(), AccessStore, AccessSubmitHandler, AccessType, VerifyAccessRequest (+9 more)
-
-### Community 69 - "Community 69"
+### Community 49 - "cn"
 Cohesion: 0.17
-Nodes (18): getRequests(), updateRequest(), RequestDetailsDialog(), RequestDetailsDialogProps, RequestFilters(), RequestFiltersProps, RequestsScreen(), RequestStatusBadge() (+10 more)
+Nodes (20): Checkbox(), Label(), Skeleton(), Table(), TableBody(), TableCaption(), TableCell(), TableFooter() (+12 more)
 
-### Community 70 - "Community 70"
+### Community 50 - "kpi-register.tsx"
+Cohesion: 0.11
+Nodes (32): KpiFilters, KpiStatus, Field, FilterBar(), label(), get, Harness(), statusLabel() (+24 more)
+
+### Community 51 - "kpi-detail-sheet.tsx"
+Cohesion: 0.11
+Nodes (35): KpisPage(), CreateKpiPayload, CreateKpiRevisionPayload, RecordKpiUpdatePayload, UpdateKpiPayload, AUTHORITY_ROLES, scoreBand(), errorMessage() (+27 more)
+
+### Community 52 - "dependencies"
+Cohesion: 0.09
+Nodes (23): bcrypt, @nestjs/config, @nestjs/platform-socket.io, @nestjs/swagger, @nestjs/throttler, @nestjs/websockets, pdf-lib, pg (+15 more)
+
+### Community 53 - "visitor-request.controller.ts"
 Cohesion: 0.15
-Nodes (17): checkOutVisitor(), getVisitorsInside(), CheckOutDialog(), CheckOutDialogProps, CheckOutScreen(), VisitDurationCard(), VisitDurationCardProps, VisitorsInsideTable() (+9 more)
+Nodes (26): ApiResponse, ApiBearerAuth(), ApiBody(), ApiCreatedResponse(), ApiOkResponse(), ApiOperation(), ApiParam(), ApiTags() (+18 more)
 
-### Community 71 - "Community 71"
+### Community 54 - "visit.api.ts"
+Cohesion: 0.36
+Nodes (8): checkIn(), createVisit(), useCheckIn(), useCreateVisit(), CheckInRequest, CreateVisitRequest, Employee, Visit
+
+### Community 55 - "SUMMARY.md"
+Cohesion: 0.18
+Nodes (9): If you are asked to unify the two engines, Incentives, Scoring, CareerX and VMS integration, R&D and company assets, Phase 1 (shipped), Phase 2 (to build), Phase 3 (+1 more)
+
+### Community 56 - "visitor.controller.ts"
 Cohesion: 0.15
-Nodes (19): getAuditLogs(), AuditDetailsDialog(), AuditDetailsDialogProps, AuditFilters(), AuditFiltersProps, AuditScreen(), AuditStatusBadge(), AuditStatusBadgeProps (+11 more)
+Nodes (23): ApiBearerAuth(), ApiBody(), ApiCreatedResponse(), ApiOkResponse(), ApiOperation(), ApiParam(), ApiTags(), noopSwaggerDecorator() (+15 more)
 
-### Community 72 - "Community 72"
+### Community 57 - "AppointmentsScreen.tsx"
+Cohesion: 0.09
+Nodes (27): ReceptionAppointmentsPage(), createAppointment(), getAppointments(), updateAppointment(), AppointmentCalendar(), AppointmentCalendarProps, AppointmentDialog(), AppointmentFilters() (+19 more)
+
+### Community 58 - "attachments.service.ts"
+Cohesion: 0.07
+Nodes (19): RedisService, Injectable, ToolDeps, ASSISTANT_ROLES, AttachmentRecord, DOCUMENT_EXTENSIONS, DOCUMENT_MIME_TYPES, IMAGE_EXTENSIONS (+11 more)
+
+### Community 59 - "ProjectExecutionService"
+Cohesion: 0.17
+Nodes (6): computeProgress(), isChecklistOverdue(), isMilestoneOverdue(), ProjectExecutionService, ProjectMembership, Injectable
+
+### Community 60 - "profile.controller.ts"
+Cohesion: 0.11
+Nodes (19): ProfileResponseDto, IsDateString, IsEmail, IsOptional, IsString, MaxLength, MinLength, UpdateProfileDto (+11 more)
+
+### Community 61 - "VisitorRecord"
 Cohesion: 0.16
-Nodes (14): getSettings(), updateSettings(), CameraSettingsCard(), GeneralSettingsCard(), PrinterSettingsCard(), ReceptionSettingsCard(), SecuritySettingsCard(), SettingsScreen() (+6 more)
+Nodes (5): VisitorLookupOptions, VisitorRecord, Injectable, VisitorRepositoryImpl, VisitorServiceContract
 
-### Community 73 - "Community 73"
+### Community 62 - "visitor.service.ts"
+Cohesion: 0.14
+Nodes (16): multer, multer, VisitorImageSource, VisitorImageType, VisitorStatus, VisitorSortBy, VisitorSortOrder, ApiProperty() (+8 more)
+
+### Community 63 - "VendorWorkService"
+Cohesion: 0.05
+Nodes (25): IsString, VendorWorkQueryDto, Body, Controller, Delete, Get, Param, Patch (+17 more)
+
+### Community 64 - "ReportsScreen.tsx"
+Cohesion: 0.12
+Nodes (21): VMSReportsPage(), exportReport(), getReports(), EmployeeReportChart(), ExportDialog(), ExportDialogProps, ReportFilters(), ReportFiltersProps (+13 more)
+
+### Community 65 - "visit.service.ts"
+Cohesion: 0.06
+Nodes (44): VisitStatus, CheckInDto, ApiProperty, ApiPropertyOptional, Exclude, Expose, IsDateString, IsUUID (+36 more)
+
+### Community 66 - "page.tsx"
+Cohesion: 0.22
+Nodes (15): countdown(), formatDate(), HolidaySection(), HolidaysPage(), readError(), CreateHolidayInput, Holiday, holidaysApi (+7 more)
+
+### Community 67 - "tasks.service.ts"
+Cohesion: 0.08
+Nodes (23): PaginationQueryDto, IsInt, IsOptional, Max, Min, Type, paginate(), REQUEST_TYPES (+15 more)
+
+### Community 68 - "access.types.ts"
+Cohesion: 0.10
+Nodes (20): Layout(), zustand, verifyAccess(), useAccessCode(), UseAccessCodeProps, useVerifyAccess(), AccessStore, AccessSubmitHandler (+12 more)
+
+### Community 69 - "RequestDetailsDialog.tsx"
+Cohesion: 0.11
+Nodes (30): ReceptionRequestsPage(), approveRequest(), createVisitFromRequest(), getRequests(), rejectRequest(), updateRequest(), handleApprove(), handleCreateVisit() (+22 more)
+
+### Community 70 - "CheckOutDialog.tsx"
+Cohesion: 0.13
+Nodes (18): ReceptionCheckOutPage(), checkOutVisitor(), getVisitorsInside(), CheckOutDialog(), CheckOutDialogProps, CheckOutScreen(), VisitDurationCard(), VisitDurationCardProps (+10 more)
+
+### Community 71 - "AuditScreen.tsx"
+Cohesion: 0.13
+Nodes (20): ReceptionAuditPage(), getAuditLogs(), AuditDetailsDialog(), AuditDetailsDialogProps, AuditFilters(), AuditFiltersProps, AuditScreen(), AuditStatusBadge() (+12 more)
+
+### Community 72 - "zod"
+Cohesion: 0.11
+Nodes (19): ReceptionSettingsPage(), getSettings(), updateSettings(), CameraSettingsCard(), GeneralSettingsCard(), PrinterSettingsCard(), ReceptionSettingsCard(), SaveSettingsDialog() (+11 more)
+
+### Community 73 - "compilerOptions"
 Cohesion: 0.07
 Nodes (27): compilerOptions, allowJs, esModuleInterop, incremental, isolatedModules, jsx, lib, module (+19 more)
 
-### Community 74 - "Community 74"
-Cohesion: 0.12
-Nodes (15): PassController, ApiBearerAuth, ApiOperation, ApiResponse, ApiTags, Body, Controller, Get (+7 more)
+### Community 74 - "PassController"
+Cohesion: 0.19
+Nodes (14): PassController, ApiBearerAuth, ApiOperation, ApiResponse, ApiTags, Body, Controller, Get (+6 more)
 
-### Community 76 - "Community 76"
-Cohesion: 0.1
-Nodes (3): NotificationsGateway, socket.io, socket.io
+### Community 75 - "HodScoreService"
+Cohesion: 0.06
+Nodes (40): HodScoreQueryDto, IsInt, IsOptional, Max, Min, Type, CompanyScoreResponse, DepartmentScoreResponse (+32 more)
 
-### Community 77 - "Community 77"
-Cohesion: 0.18
+### Community 77 - "VisitorService"
+Cohesion: 0.21
 Nodes (4): VisitorDbClient, VisitorSearchParams, Injectable, VisitorService
 
-### Community 78 - "Community 78"
+### Community 78 - "DashboardScreen.tsx"
 Cohesion: 0.13
-Nodes (14): getDashboardSummary(), exportTodayVisitors(), DashboardScreen(), StatisticsCard(), StatisticsCardProps, SummaryCard(), SummaryCardProps, useDashboardSummary() (+6 more)
+Nodes (15): ReceptionDashboardPage(), getDashboardSummary(), exportTodayVisitors(), DashboardScreen(), StatisticsCard(), StatisticsCardProps, SummaryCard(), SummaryCardProps (+7 more)
 
-### Community 79 - "Community 79"
-Cohesion: 0.15
-Nodes (13): RequestSuccessCard, createEmployeeVisitorRequest(), EmployeeInfoCard, EmployeeRequestScreen(), RequestSuccessCardProps, VisitorRequestForm(), useCreateEmployeeRequest(), employeeRequestSchema (+5 more)
+### Community 79 - "EmployeeRequestScreen.tsx"
+Cohesion: 0.12
+Nodes (19): EmployeeRequestPage(), RequestSuccessCard, SuccessPage(), createEmployeeVisitorRequest(), EmployeeInfoCard, EmployeeRequestScreen(), PreferredSchedule(), PurposeField() (+11 more)
 
-### Community 83 - "Community 83"
-Cohesion: 0.08
-Nodes (23): devDependencies, postcss, tailwindcss, @tailwindcss/postcss, @types/node, @types/react, @types/react-dom, typescript (+15 more)
-
-### Community 84 - "Community 84"
-Cohesion: 0.18
-Nodes (4): holidayDateKey(), mergeEffectiveCalendar(), HolidaysService, todayUtc()
-
-### Community 85 - "Community 85"
-Cohesion: 0.2
-Nodes (14): SwaggerDecorator, CreateAppointmentDto, ApiProperty, ApiPropertyOptional, IsDateString, IsNotEmpty, IsOptional, IsString (+6 more)
-
-### Community 88 - "Community 88"
+### Community 80 - "ProjectsService"
 Cohesion: 0.16
-Nodes (9): ApiBearerAuth(), ApiBody(), ApiCreatedResponse(), ApiOkResponse(), ApiOperation(), ApiParam(), ApiTags(), noopSwaggerDecorator() (+1 more)
+Nodes (5): describeDate(), LEADERSHIP, ProjectsService, Injectable, Guard
 
-### Community 89 - "Community 89"
-Cohesion: 0.13
-Nodes (6): ConnectedSocket, MessageBody, NotificationsGateway, SubscribeMessage, WebSocketGateway, WebSocketServer
+### Community 81 - "asset-lifecycle.service.ts"
+Cohesion: 0.17
+Nodes (29): INTERNAL_ROLES, AVAILABILITIES, Availability, CONDITIONS, LIFECYCLE_TYPES, REQUEST_KINDS, RequestKind, SETTABLE_AVAILABILITIES (+21 more)
 
-### Community 90 - "Community 90"
+### Community 82 - "ReportQueryDto"
+Cohesion: 0.09
+Nodes (24): REPORT_TYPES, ReportExportQueryDto, ReportQueryDto, ReportType, IsDateString, IsEnum, IsIn, IsInt (+16 more)
+
+### Community 83 - "devDependencies"
+Cohesion: 0.08
+Nodes (25): devDependencies, jsdom, postcss, tailwindcss, @tailwindcss/postcss, @testing-library/jest-dom, @testing-library/react, @testing-library/user-event (+17 more)
+
+### Community 84 - "HolidaysService"
+Cohesion: 0.07
+Nodes (26): CreateHolidayDto, IsBoolean, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, MaxLength (+18 more)
+
+### Community 85 - "appointment.service.ts"
+Cohesion: 0.17
+Nodes (13): CreateAppointmentDto, ApiProperty, ApiPropertyOptional, IsDateString, IsNotEmpty, IsOptional, IsString, IsUUID (+5 more)
+
+### Community 86 - "ProjectMeta.tsx"
 Cohesion: 0.15
+Nodes (25): healths, priorities, ProjectsPage(), statuses, toggle(), Project, ProjectFilters, columns (+17 more)
+
+### Community 87 - "VendorWorkForms.tsx"
+Cohesion: 0.12
+Nodes (28): VendorWorkDialog(), WorkField, AssignmentForm(), ContractForm(), DeliverableForm(), DocumentForm(), FormProps, option() (+20 more)
+
+### Community 88 - "Vendor management"
+Cohesion: 0.06
+Nodes (32): 10. Deliverables, 11. Vendor documents, 12. Communication and notes, 13. Vendor performance, 14. Vendor review, 15. Vendor status, 16. Vendor overview page, 17. Vendor directory (+24 more)
+
+### Community 89 - "NotificationsGateway"
+Cohesion: 0.09
+Nodes (9): ConnectedSocket, MessageBody, NotificationsGateway, employee, md, vendor, SubscribeMessage, WebSocketGateway (+1 more)
+
+### Community 90 - "PassServiceImpl"
+Cohesion: 0.16
 Nodes (4): PassRepository, PassServiceImpl, Inject, Injectable
 
-### Community 91 - "Community 91"
+### Community 91 - "compilerOptions"
 Cohesion: 0.09
 Nodes (21): dist, node, src/**/*.ts, compilerOptions, emitDecoratorMetadata, esModuleInterop, exactOptionalPropertyTypes, experimentalDecorators (+13 more)
 
-### Community 92 - "Community 92"
-Cohesion: 0.15
-Nodes (12): formatDate(), formatMoney(), useAddCoordinator(), useBudgetReport(), useCreateEvent(), useCreateExpense(), useDeleteEvent(), useDeleteExpense() (+4 more)
+### Community 92 - "page.tsx"
+Cohesion: 0.14
+Nodes (28): EventBudgetPage(), EventDetailPage(), EventsPage(), BudgetReport, EventCoordinator, EventDetail, EventExpense, EventRecord (+20 more)
 
-### Community 93 - "Community 93"
-Cohesion: 0.11
-Nodes (10): useCreateSelfAction(), useSelfActions(), useUpdateSelfAction(), applyFilters(), errorMessage(), handleCreate(), handleEdit(), parseFilters() (+2 more)
+### Community 93 - "API reference"
+Cohesion: 0.06
+Nodes (31): API reference, Assistant, Attachments, Auth, Comments, Company assets, Dashboard and profile, Departments (+23 more)
 
-### Community 94 - "Community 94"
-Cohesion: 0.1
-Nodes (10): CheckInCard(), PurposeField(), onCheckIn(), onNext(), VisitorSearch(), VisitSummary(), useCheckIn(), useCreateVisit() (+2 more)
+### Community 94 - "QuickEntryCard.tsx"
+Cohesion: 0.17
+Nodes (11): useVisitors(), PurposeField(), PurposeFieldProps, onCheckIn(), onNext(), QuickEntryCard(), VisitSummary(), VisitSummaryProps (+3 more)
 
-### Community 96 - "Community 96"
-Cohesion: 0.15
+### Community 95 - "page.tsx"
+Cohesion: 0.14
+Nodes (22): ProjectClosurePage(), EditProjectPage(), PanelKey, panels, ProjectDetailPage(), statuses, ProjectStatus, MessagesPanel() (+14 more)
+
+### Community 96 - "IAppointmentRepository"
+Cohesion: 0.16
 Nodes (4): IAppointmentRepository, AppointmentService, Inject, Injectable
 
-### Community 97 - "Community 97"
-Cohesion: 0.25
-Nodes (4): VisitLookupOptions, VisitSearchParams, Injectable, VisitRepositoryImpl
+### Community 97 - "VisitService"
+Cohesion: 0.10
+Nodes (9): VisitDbClient, VisitLookupOptions, VisitQueryRecord, VisitRecord, Injectable, VisitRepositoryImpl, VisitServiceContract, Injectable (+1 more)
 
-### Community 98 - "Community 98"
-Cohesion: 0.15
-Nodes (14): useAddRndTeamMember(), useCreateRndReport(), useRemoveRndTeamMember(), useRndCategories(), useRndReport(), useRndReports(), useRndTeam(), useUpdateRndReport() (+6 more)
+### Community 98 - "rnd-client.tsx"
+Cohesion: 0.11
+Nodes (30): RndPage(), CreateRndReportPayload, rndApi, RndReport, RndTeamMember, RndUser, UpdateRndReportPayload, Props (+22 more)
 
-### Community 102 - "Community 102"
-Cohesion: 0.14
-Nodes (9): ApiBearerAuth(), ApiBody(), ApiCreatedResponse(), ApiOkResponse(), ApiOperation(), ApiParam(), ApiTags(), AppointmentController (+1 more)
-
-### Community 103 - "Community 103"
+### Community 99 - "KpiController"
 Cohesion: 0.17
-Nodes (5): aggregateByPeriod(), buildScoreTrend(), trendPeriods(), ScoringService, toStoredRow()
+Nodes (10): KpiController, Body, Controller, Get, Param, Patch, Post, Put (+2 more)
 
-### Community 104 - "Community 104"
-Cohesion: 0.1
-Nodes (17): Get, Query, SearchVisitDto, ApiPropertyOptional, Exclude, Expose, IsDateString, IsEnum (+9 more)
+### Community 100 - "Roles"
+Cohesion: 0.09
+Nodes (21): Roles(), LeaveController, Body, Controller, Get, Param, Patch, Post (+13 more)
 
-### Community 105 - "Community 105"
-Cohesion: 0.22
+### Community 101 - "ClosureReport.tsx"
+Cohesion: 0.10
+Nodes (25): ClosureReportPayload, ProjectKpi, ClosureReport(), fields, onSubmit(), readOnlyFields, kpiChip, KpiRows() (+17 more)
+
+### Community 102 - "reports.service.ts"
+Cohesion: 0.14
+Nodes (26): shown(), Period, Cell, cellText(), ColumnKind, defuse(), fit(), isoDate() (+18 more)
+
+### Community 103 - "scoring.service.ts"
+Cohesion: 0.12
+Nodes (30): AtScoreResult, calculateEmployeeAtScore(), calculateHodAtScore(), calculateProjectScore(), calculateSelfActionScore(), calculateTaskScore(), clamp(), ComponentBreakdown (+22 more)
+
+### Community 104 - "SearchVisitDto"
+Cohesion: 0.08
+Nodes (24): Body, Controller, Get, Param, Post, Query, UseGuards, UsePipes (+16 more)
+
+### Community 105 - "DashboardController"
+Cohesion: 0.21
 Nodes (12): DashboardController, ApiBearerAuth, ApiOperation, ApiResponse, ApiTags, Controller, Get, Inject (+4 more)
 
-### Community 106 - "Community 106"
-Cohesion: 0.13
-Nodes (8): defaultClosesAt(), reset(), submit(), useClosePoll(), useCreatePoll(), useDeletePoll(), usePolls(), useVotePoll()
-
-### Community 107 - "Community 107"
+### Community 106 - "PollsSection.tsx"
 Cohesion: 0.12
-Nodes (4): DepartmentsController, DepartmentsService, CreateDepartmentDto, UpdateDepartmentDto
+Nodes (23): FilterKey, filters, PollsArchivePage(), CreatePollPayload, Poll, PollOptionResult, pollsApi, closingLabel() (+15 more)
 
-### Community 108 - "Community 108"
-Cohesion: 0.11
-Nodes (19): @nestjs/cli, devDependencies, @nestjs/cli, ts-node, tsx, @types/bcrypt, @types/multer, @types/node (+11 more)
+### Community 107 - "Performance optimization roadmap"
+Cohesion: 0.08
+Nodes (26): Attachment signed URLs were generated sequentially — fixed in Phase 1, Current findings, Current vs. target, `DepartmentScopeService` was request-scoped — changed in Phase 4, Final performance review, Four endpoints had no pagination — fixed in Phase 2, Implementation principles, Monthly scoring looped per employee, sequentially, with duplicate queries — fixed in Phase 4 (+18 more)
 
-### Community 109 - "Community 109"
-Cohesion: 0.3
-Nodes (6): PaginationMeta, PassDbClient, PassRecord, PassSearchParams, PassRepositoryImpl, Injectable
+### Community 108 - "devDependencies"
+Cohesion: 0.10
+Nodes (21): @nestjs/cli, devDependencies, @nestjs/cli, ts-node, tsx, @types/bcrypt, @types/multer, @types/node (+13 more)
 
-### Community 110 - "Community 110"
-Cohesion: 0.15
-Nodes (14): GeneratePassDto, ApiProperty, Exclude, Expose, IsNotEmpty, IsUUID, ReprintPassDto, ApiPropertyOptional (+6 more)
+### Community 109 - "PassRepositoryImpl"
+Cohesion: 0.35
+Nodes (5): PassDbClient, PassRecord, PassSearchParams, PassRepositoryImpl, Injectable
 
-### Community 111 - "Community 111"
-Cohesion: 0.11
-Nodes (7): CameraPreview(), CameraToolbar(), CapturedImagePreview(), PermissionDenied(), useCamera(), useCapture(), compressImage()
+### Community 110 - "PassResponseDto"
+Cohesion: 0.09
+Nodes (24): GeneratePassDto, ApiProperty, Exclude, Expose, IsNotEmpty, IsUUID, PassEmployeeDto, PassResponseDto (+16 more)
 
-### Community 114 - "Community 114"
+### Community 111 - "AssetLifecycleService"
+Cohesion: 0.18
+Nodes (7): isFinal(), maintenanceBlocker(), requestBlocker(), AssetLifecycleService, day(), Injectable, registerDto
+
+### Community 112 - "AuditList.tsx"
+Cohesion: 0.12
+Nodes (21): auditApi, AuditEntry, AuditPage, AuditParams, ReportColumn, ReportFormat, ReportPage, ReportParams (+13 more)
+
+### Community 113 - "Projects"
+Cohesion: 0.08
+Nodes (25): Activity log, Checklist and progress, Closure report, Dashboard, Database structure, Deadlines, Endpoints, Event management (+17 more)
+
+### Community 114 - "components.json"
 Cohesion: 0.11
 Nodes (17): aliases, components, hooks, lib, ui, utils, iconLibrary, rsc (+9 more)
 
-### Community 115 - "Community 115"
-Cohesion: 0.15
-Nodes (7): ScoringCron, Cron, Injectable, ScoringModule, Module, ScoringService, Injectable
+### Community 115 - "ScoringService"
+Cohesion: 0.12
+Nodes (9): Optional, isDigitalMarketingDepartment(), isRestrictedFromDigitalMarketing(), visibleDepartments(), parse(), EmployeesService, Injectable, ScoringService (+1 more)
 
-### Community 116 - "Community 116"
-Cohesion: 0.11
-Nodes (13): ApiPropertyOptional, Exclude, Expose, IsBoolean, IsEmail, IsOptional, IsString, Matches (+5 more)
+### Community 116 - "UpdateVisitorDto"
+Cohesion: 0.12
+Nodes (12): ApiPropertyOptional, Exclude, Expose, IsBoolean, IsEmail, IsOptional, IsString, Matches (+4 more)
 
-### Community 118 - "Community 118"
-Cohesion: 0.21
-Nodes (9): AccessCodeInput(), AccessCodeInputProps, AccessScreen(), CompanyLogo(), CompanyLogoProps, NumericKeypad(), NumericKeypadProps, PageContent() (+1 more)
+### Community 117 - "ProjectExecutionController"
+Cohesion: 0.20
+Nodes (9): ProjectExecutionController, Body, Controller, Delete, Get, Param, Patch, Post (+1 more)
 
-### Community 119 - "Community 119"
+### Community 118 - "AccessScreen.tsx"
+Cohesion: 0.12
+Nodes (12): VMSPage(), SelectContent, SelectItem, SelectTrigger, AccessCodeInput(), AccessCodeInputProps, AccessScreen(), CompanyLogo() (+4 more)
+
+### Community 119 - "NotificationsController"
 Cohesion: 0.13
 Nodes (8): NotificationsController, Controller, Delete, Get, Param, Patch, Query, UseGuards
 
-### Community 121 - "Community 121"
-Cohesion: 0.24
-Nodes (4): VisitDbClient, VisitQueryRecord, VisitRecord, VisitServiceContract
+### Community 120 - "VisitorRepository"
+Cohesion: 0.07
+Nodes (3): VisitorRepository, VisitRepository, Inject
 
-### Community 122 - "Community 122"
-Cohesion: 0.21
-Nodes (12): VisitStatus, VisitSortBy, VisitSortOrder, VisitHistoryParams, VisitInsideVisitorsParams, VisitSortBy, VisitSortOrder, VisitTodayParams (+4 more)
+### Community 121 - "TaskFilterDto"
+Cohesion: 0.11
+Nodes (18): obj(), TaskFilterDto, ArrayMaxSize, IsArray, IsDateString, IsEnum, IsIn, IsInt (+10 more)
 
-### Community 126 - "Community 126"
-Cohesion: 0.2
-Nodes (3): attachUsers(), canWrite(), ProjectCollabService
+### Community 122 - "AssetLifecycleController"
+Cohesion: 0.16
+Nodes (12): AssetLifecycleController, Body, Controller, Delete, Get, Param, Patch, Post (+4 more)
 
-### Community 130 - "Community 130"
-Cohesion: 0.14
-Nodes (12): IsArray, IsBoolean, IsEnum, IsOptional, IsString, IsUUID, MaxLength, Transform (+4 more)
+### Community 123 - "projects.service.ts"
+Cohesion: 0.05
+Nodes (43): AddProjectMemberDto, INVITABLE_MEMBER_ROLES, PROJECT_MEMBER_ROLES, ProjectMemberRole, IsIn, IsOptional, IsUUID, CreateProjectDto (+35 more)
 
-### Community 131 - "Community 131"
-Cohesion: 0.33
-Nodes (3): AppointmentRepository, DbClient, Injectable
+### Community 125 - "SelfActionsController"
+Cohesion: 0.15
+Nodes (13): SelfActionsController, Body, Controller, Delete, Get, Param, Patch, Post (+5 more)
 
-### Community 132 - "Community 132"
-Cohesion: 0.3
-Nodes (10): AuditController, ApiBearerAuth, ApiOperation, ApiTags, Controller, Get, Param, Query (+2 more)
+### Community 126 - "project-collab.controller.ts"
+Cohesion: 0.15
+Nodes (13): CreateMessageDto, IsNotEmpty, IsString, MaxLength, CreateOutcomeDto, IsEnum, IsNotEmpty, IsString (+5 more)
 
-### Community 133 - "Community 133"
+### Community 127 - "page.tsx"
+Cohesion: 0.19
+Nodes (12): EditVendor(), Profile(), CreateVendor(), NewVendorPage(), Directory(), VendorFilters, VendorAccessGate(), useCreateVendor() (+4 more)
+
+### Community 128 - "CurrentUser"
+Cohesion: 0.11
+Nodes (19): CurrentUser, AuditController, Controller, Get, Query, UseGuards, Get, Query (+11 more)
+
+### Community 130 - "KPIs and the PS Score"
+Cohesion: 0.10
+Nodes (20): Achievement is not score, Changing a published target, Direction, Endpoints, Files, KPI chat, KPIs and the PS Score, Lifecycle (+12 more)
+
+### Community 131 - "DbClient"
+Cohesion: 0.16
+Nodes (5): Inject, AppointmentRepository, DbClient, Injectable, IAppointmentService
+
+### Community 132 - "Backend"
+Cohesion: 0.11
+Nodes (18): Audit, Backend, Code conventions, Controllers, Data fetching, Department scoping, DTOs, Forms (+10 more)
+
+### Community 133 - "CreateVisitDto"
 Cohesion: 0.13
 Nodes (15): CreateVisitDto, ApiProperty, ApiPropertyOptional, Exclude, Expose, IsDateString, IsInt, IsOptional (+7 more)
 
-### Community 134 - "Community 134"
+### Community 134 - "SearchVisitorDto"
 Cohesion: 0.13
 Nodes (15): SearchVisitorDto, ApiPropertyOptional, Exclude, Expose, IsEmail, IsEnum, IsInt, IsOptional (+7 more)
 
-### Community 135 - "Community 135"
-Cohesion: 0.14
-Nodes (6): updateVisitorPhoto(), date-fns, handleUpdatePhoto(), date-fns, useVisitor(), useVisitorHistory()
+### Community 135 - "admin.ts"
+Cohesion: 0.19
+Nodes (5): date-fns, adminApi, AuditLog, AuditLogsTableProps, date-fns
 
-### Community 136 - "Community 136"
-Cohesion: 0.22
-Nodes (6): VendorDeadlineCron, daysUntil(), deadlineFlag(), documentExpiryStatus(), onTimePercentage(), utcDay()
+### Community 136 - "vendor-work.service.ts"
+Cohesion: 0.04
+Nodes (70): ASSIGNMENT_ENTITY_TYPES, ASSIGNMENT_STATUSES, CreateVendorAssignmentDto, IsDateString, IsIn, IsOptional, IsString, IsUUID (+62 more)
 
-### Community 139 - "Community 139"
-Cohesion: 0.21
+### Community 137 - "VendorPortalService"
+Cohesion: 0.07
+Nodes (20): Body, Controller, Get, Param, Patch, UseGuards, VendorDeliverablesController, Body (+12 more)
+
+### Community 138 - "The PerformX Assistant"
+Cohesion: 0.11
+Nodes (19): A HOD is on the requested user list, Architecture, Attendance does not exist, Conversation design, Evaluation, How tier 2 stays safe, Interface, Model choice and cost (+11 more)
+
+### Community 139 - "escalation.module.ts"
+Cohesion: 0.17
 Nodes (7): EscalationCron, Cron, Injectable, EscalationModule, Module, EscalationService, Injectable
 
-### Community 140 - "Community 140"
-Cohesion: 0.38
-Nodes (12): group(), lastParamType(), normalisePath(), objectKeys(), readClientCalls(), readClientTypes(), readServerDtos(), readServerRoutes() (+4 more)
+### Community 140 - "api-contract.spec.ts"
+Cohesion: 0.18
+Nodes (20): entry(), CLIENT_API, ClientCall, FILE_FIELDS, group(), lastParamType(), normalisePath(), objectKeys() (+12 more)
 
-### Community 144 - "Community 144"
-Cohesion: 0.15
-Nodes (6): VisitBranchNotResolvedException, VisitHostEmployeeNotFoundException, VisitLockedException, VisitNotFoundException, VisitStateViolationException, VisitVisitorNotFoundException
+### Community 141 - "EmployeeSharingController"
+Cohesion: 0.14
+Nodes (12): EmployeeSharingController, Body, Controller, Delete, Get, Param, Patch, Post (+4 more)
 
-### Community 145 - "Community 145"
-Cohesion: 0.32
-Nodes (5): Public(), AuthController, Controller, Get, Param
+### Community 142 - "AttachmentsController"
+Cohesion: 0.24
+Nodes (9): AttachmentsController, Controller, Delete, Get, Param, Post, UploadedFiles, UseGuards (+1 more)
 
-### Community 146 - "Community 146"
-Cohesion: 0.15
-Nodes (12): ApiPropertyOptional, Exclude, Expose, IsDate, IsOptional, IsString, IsUUID, Matches (+4 more)
+### Community 143 - "JwtPayload"
+Cohesion: 0.07
+Nodes (26): asset(), JwtPayload, encryptSecret(), AssetsController, Body, Controller, Delete, Get (+18 more)
 
-### Community 147 - "Community 147"
+### Community 144 - "employees.service.ts"
+Cohesion: 0.16
+Nodes (16): EmployeeListQueryDto, EmployeeProfileQueryDto, IsEnum, IsIn, IsInt, IsOptional, IsString, IsUUID (+8 more)
+
+### Community 145 - "Public"
+Cohesion: 0.23
+Nodes (9): Public(), AuthController, Body, Controller, Get, HttpCode, Param, Post (+1 more)
+
+### Community 146 - "VendorProfileTabs.tsx"
+Cohesion: 0.14
+Nodes (11): TabsContent, TabsList, TabsTrigger, VendorAssignment, VendorContract, VendorDeliverable, VendorDocument, VendorNote (+3 more)
+
+### Community 147 - "CreateVisitorDto"
 Cohesion: 0.15
 Nodes (13): CreateVisitorDto, ApiProperty, ApiPropertyOptional, Exclude, Expose, IsBoolean, IsEmail, IsNotEmpty (+5 more)
 
-### Community 148 - "Community 148"
-Cohesion: 0.26
-Nodes (7): drawDebugLine(), mdbookEnableThresholdDebug(), MDBookSidebarScrollbox, reloadCurrentHeader(), updateCurrentHeader(), updateHeaderExpanded(), updateThreshold()
+### Community 148 - "New tables"
+Cohesion: 0.12
+Nodes (17): Changes to existing tables, Company assets, Dashboard social layer, Events, low priority, KPI and PS Score, Leave, New tables, `notifications` (+9 more)
 
-### Community 156 - "Community 156"
+### Community 149 - "leave-balance.spec.ts"
+Cohesion: 0.15
+Nodes (14): applyDouble(), failures(), FakeApplication, hrUser, makeDouble(), makeService(), MON, pendingApplication (+6 more)
+
+### Community 150 - "ReportsService"
+Cohesion: 0.29
+Nodes (5): col(), num(), pctOf(), ReportsService, Injectable
+
+### Community 151 - "ProjectsController"
+Cohesion: 0.16
+Nodes (10): ProjectsController, Body, Controller, Delete, Get, Param, Patch, Post (+2 more)
+
+### Community 152 - "EventPlanService"
 Cohesion: 0.17
-Nodes (8): AuthModule, JwtStrategy, dotenv, passport, passport-jwt, passport, passport-jwt, dotenv
+Nodes (6): DocumentEntity, EventPlanService, money(), Injectable, canEditBudget(), total()
 
-### Community 157 - "Community 157"
+### Community 153 - "CreateTaskDto"
+Cohesion: 0.12
+Nodes (13): CreateTaskDto, ArrayNotEmpty, ArrayUnique, IsArray, IsBoolean, IsDateString, IsEnum, IsNotEmpty (+5 more)
+
+### Community 154 - "Known gaps and dead code"
+Cohesion: 0.12
+Nodes (16): Duplicated Supabase key names, `is_finalized` is always true, Known gaps and dead code, Lifecycle timestamps are off by one stage, Loose scripts in version control, No database migrations, No incentives module, No tests, no linting, no CI (+8 more)
+
+### Community 155 - ".chat"
+Cohesion: 0.15
+Nodes (9): AssistantController, Body, Controller, Get, Param, Post, Query, Res (+1 more)
+
+### Community 156 - "jwt.strategy.ts"
+Cohesion: 0.18
+Nodes (8): dotenv, passport, passport-jwt, passport, passport-jwt, dotenv, JwtStrategy, Injectable
+
+### Community 157 - ".create"
 Cohesion: 0.17
-Nodes (3): exceljs, exceljs, DashboardServiceImpl
+Nodes (11): RequestsController, Body, Controller, Get, Param, Patch, Post, Query (+3 more)
 
-### Community 158 - "Community 158"
-Cohesion: 0.26
-Nodes (7): drawDebugLine(), mdbookEnableThresholdDebug(), MDBookSidebarScrollbox, reloadCurrentHeader(), updateCurrentHeader(), updateHeaderExpanded(), updateThreshold()
+### Community 158 - "OutcomesPanel.tsx"
+Cohesion: 0.16
+Nodes (12): ActivityLogEntry, OutcomeType, ProjectOutcome, actionChip, ActivityPanel(), entryKinds, kinds, OutcomesPanel() (+4 more)
 
-### Community 159 - "Community 159"
-Cohesion: 0.26
-Nodes (7): drawDebugLine(), mdbookEnableThresholdDebug(), MDBookSidebarScrollbox, reloadCurrentHeader(), updateCurrentHeader(), updateHeaderExpanded(), updateThreshold()
+### Community 159 - "Everything just can do"
+Cohesion: 0.13
+Nodes (14): Building, Checking, Contributing, Database, Docs, Everything just can do, Layout, Quick start (+6 more)
 
-### Community 160 - "Community 160"
-Cohesion: 0.26
-Nodes (7): drawDebugLine(), mdbookEnableThresholdDebug(), MDBookSidebarScrollbox, reloadCurrentHeader(), updateCurrentHeader(), updateHeaderExpanded(), updateThreshold()
+### Community 160 - "UX audit backlog"
+Cohesion: 0.14
+Nodes (13): Fixed in this change, Note on the fixed set, Open, accessibility, Open, blocking, Open, controls that lie, Open, screens that are permanently empty or wrong, Open, silent failures, Open, worth a decision rather than a fix (+5 more)
 
-### Community 161 - "Community 161"
-Cohesion: 0.26
-Nodes (7): drawDebugLine(), mdbookEnableThresholdDebug(), MDBookSidebarScrollbox, reloadCurrentHeader(), updateCurrentHeader(), updateHeaderExpanded(), updateThreshold()
+### Community 161 - "Leave management"
+Cohesion: 0.14
+Nodes (14): Approval routing, Balance deduction, Blockers to clear before writing code, Endpoints, Holiday calendar, Leave management, Notifications, Reports (+6 more)
 
-### Community 162 - "Community 162"
-Cohesion: 0.23
-Nodes (8): emptyForm, getErrorMessage(), ProfileFormState, ProfilePage(), profileApi, ProfileData, UpdateProfilePayload, Role
+### Community 162 - "employees.ts"
+Cohesion: 0.11
+Nodes (21): emptyForm, getErrorMessage(), ProfileFormState, ProfilePage(), EmployeeFilters, EmployeeOverview, EmployeePage, EmployeeProfile (+13 more)
 
-### Community 163 - "Community 163"
+### Community 163 - "CreateUserDto"
 Cohesion: 0.17
 Nodes (12): CreateUserDto, IsArray, IsBoolean, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString (+4 more)
 
-### Community 164 - "Community 164"
-Cohesion: 0.2
-Nodes (5): ForgotPasswordDto, IsEmail, IsNotEmpty, EmailService, Injectable
+### Community 164 - "EmailService"
+Cohesion: 0.19
+Nodes (7): resend, resend, EmailService, escapeHtml(), senderDomain(), Injectable, UNVERIFIABLE_SENDER_DOMAINS
 
-### Community 165 - "Community 165"
-Cohesion: 0.18
+### Community 165 - "SearchAppointmentDto"
+Cohesion: 0.17
 Nodes (10): SearchAppointmentDto, ApiPropertyOptional, IsDateString, IsEnum, IsNumber, IsOptional, IsString, IsUUID (+2 more)
 
-### Community 166 - "Community 166"
+### Community 166 - "normalizePhoneNumber"
 Cohesion: 0.26
 Nodes (7): isPassNumber(), normalizePassNumber(), extractPhoneDigits(), maskPhoneNumber(), normalizePhoneNumber(), isOptionalMobileNumber(), isValidMobileNumber()
 
-### Community 170 - "Community 170"
+### Community 167 - "AuditQueryDto"
+Cohesion: 0.14
+Nodes (14): AuditQueryDto, IsBoolean, IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID (+6 more)
+
+### Community 168 - "Auth and roles"
+Cohesion: 0.15
+Nodes (13): Auth and roles, How authorization is enforced, HR and VENDOR, KPI authority, Password reset, PerformX login, Phase 3 access rules, Roles (+5 more)
+
+### Community 169 - "Notifications and realtime"
+Cohesion: 0.15
+Nodes (13): Client wiring, Connection, CORS, Email, Endpoints, Events the server emits, Helper methods, How a notification gets created (+5 more)
+
+### Community 170 - "CreateLeaveAdjustmentDto"
+Cohesion: 0.15
+Nodes (12): CreateLeaveAdjustmentDto, IsDateString, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, IsUUID (+4 more)
+
+### Community 171 - "auth.controller.ts"
+Cohesion: 0.10
+Nodes (22): IsJWT, ChangePasswordDto, IsNotEmpty, IsString, MinLength, ForgotPasswordDto, IsEmail, IsNotEmpty (+14 more)
+
+### Community 172 - "CreateLeaveTypeDto"
+Cohesion: 0.26
+Nodes (10): CreateLeaveTypeDto, IsBoolean, IsNotEmpty, IsNumber, IsOptional, IsString, Max, MaxLength (+2 more)
+
+### Community 173 - "vendorPortal.ts"
+Cohesion: 0.13
+Nodes (24): fmt(), STATUS_ORDER, statusTone, VendorDashboardPage(), ACTIONS, fmt(), VendorTaskPage(), VENDOR_ACTIONS (+16 more)
+
+### Community 174 - "page.tsx"
+Cohesion: 0.24
+Nodes (9): Count(), CurrentWork(), HeaderFact(), StatusControl(), VendorStatus, RatingStars(), VENDOR_STATUSES, useSetVendorStatus() (+1 more)
+
+### Community 175 - "PollsService"
+Cohesion: 0.12
+Nodes (12): isOpen(), PollsController, Body, Controller, Delete, Get, Param, Patch (+4 more)
+
+### Community 176 - "Data model"
+Cohesion: 0.17
+Nodes (12): assistant_exchanges, Collaboration, Data model, Enum reference, Identity, Measurement, Naming, and why it is inconsistent, Notifications (+4 more)
+
+### Community 177 - "ScoreQueryDto"
+Cohesion: 0.15
+Nodes (21): ManagementScoresQueryDto, ScoreQueryDto, IsInt, IsOptional, Max, Min, Type, ScoreTrendQueryDto (+13 more)
+
+### Community 178 - "useToast.ts"
+Cohesion: 0.13
+Nodes (20): metadata, RootLayout(), ErrorBoundary(), ErrorBoundaryProps, QueryProvider(), SocketProvider(), Toaster(), tone (+12 more)
+
+### Community 179 - "RegisterDto"
+Cohesion: 0.15
+Nodes (12): RegisterDto, SELF_REGISTERABLE_ROLES, IsArray, IsEmail, IsIn, IsNotEmpty, IsOptional, IsString (+4 more)
+
+### Community 180 - "Self actions"
+Cohesion: 0.17
+Nodes (11): Audit trail, Comments and attachments, Departments, Endpoints, Export, Filtering, Indexes, Lifecycle (+3 more)
+
+### Community 181 - "Architecture"
 Cohesion: 0.18
-Nodes (5): VisitorRequestAccessDeniedException, VisitorRequestConversionException, VisitorRequestHostEmployeeNotFoundException, VisitorRequestInvalidStateException, VisitorRequestNotFoundException
+Nodes (11): Architecture, Client layout, Department scoping, How the client gets deployed, Module layout, `NEXT_PUBLIC_*` is compiled in, not read at runtime, Realtime, Request path (+3 more)
 
-### Community 171 - "Community 171"
-Cohesion: 0.29
-Nodes (5): LoginDto, IsNotEmpty, IsString, MaxLength, MinLength
+### Community 182 - "p1_requests_and_transfers.md"
+Cohesion: 0.18
+Nodes (10): Endpoints, Endpoints, Guards on reassignment, Idempotent approval, Requests, Requests and transfers, Transfers, Two shapes in one table (+2 more)
 
-### Community 172 - "Community 172"
+### Community 183 - "Notification engine rebuild"
+Cohesion: 0.18
+Nodes (11): Batching, Channel routing, Delivery, Email templates, Migrating existing callers, New notification types, Notification engine rebuild, Target shape (+3 more)
+
+### Community 184 - "report-scope.helper.ts"
+Cohesion: 0.24
+Nodes (7): day(), iso(), PeriodInput, resolvePeriod(), everyone, salesOnly, workingDays()
+
+### Community 185 - "EmployeesController"
 Cohesion: 0.27
-Nodes (7): Body, Controller, Param, Post, UseGuards, UsePipes, VisitController
+Nodes (6): EmployeesController, Controller, Get, Param, Query, UseGuards
 
-### Community 173 - "Community 173"
-Cohesion: 0.29
-Nodes (5): useSendVendorMessage(), useSubmitDeliverable(), useVendorDashboard(), useVendorTask(), useVendorTaskStatus()
+### Community 186 - "UpdateChecklistItemDto"
+Cohesion: 0.18
+Nodes (11): IsBoolean, IsDateString, IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID (+3 more)
 
-### Community 178 - "Community 178"
+### Community 187 - "UpdateProjectDto"
+Cohesion: 0.18
+Nodes (11): IsArray, IsBoolean, IsDateString, IsEnum, IsIn, IsNotEmpty, IsOptional, IsString (+3 more)
+
+### Community 188 - "page.tsx"
+Cohesion: 0.49
+Nodes (6): ApprovalsPage(), canApproveUsers(), useApproveUser(), useDecision(), usePendingUsers(), useRejectUser()
+
+### Community 189 - "package.json"
+Cohesion: 0.20
+Nodes (9): name, private, scripts, build, dev, lint, start, test (+1 more)
+
+### Community 190 - "EmployeeSelector.tsx"
 Cohesion: 0.27
-Nodes (5): metadata, ErrorBoundary(), ErrorBoundaryProps, QueryProvider(), queryClient
+Nodes (5): getEmployees(), EmployeeSelector(), EmployeeSelectorProps, Employee, useEmployees()
 
-### Community 179 - "Community 179"
-Cohesion: 0.2
-Nodes (9): RegisterDto, IsArray, IsEmail, IsEnum, IsNotEmpty, IsOptional, IsString, IsUUID (+1 more)
+### Community 191 - "Local setup"
+Cohesion: 0.22
+Nodes (9): Client, Client environment, Database, Local setup, Loose scripts in the server root, Prerequisites, Server, Server environment (+1 more)
 
-### Community 181 - "Community 181"
-Cohesion: 0.38
-Nodes (9): PassEmployeeDto, PassResponseDto, PassVisitorDto, ApiProperty, ApiPropertyOptional, Exclude, Expose, Transform (+1 more)
+### Community 192 - "HolidaysController"
+Cohesion: 0.15
+Nodes (10): HolidaysController, Body, Controller, Delete, Get, Param, Patch, Post (+2 more)
 
-### Community 184 - "Community 184"
-Cohesion: 0.33
-Nodes (6): ApiBearerAuth(), ApiOkResponse(), ApiOperation(), ApiTags(), EmployeeController, noopSwaggerDecorator()
+### Community 193 - "Tasks"
+Cohesion: 0.22
+Nodes (9): Adding a transition, Deletion, Endpoints, Naming collision in the enums directory, Notifications, Task types, Tasks, The state machine (+1 more)
 
-### Community 188 - "Community 188"
-Cohesion: 0.39
-Nodes (4): Body, HttpCode, Post, Res
+### Community 194 - "Phase 3: enterprise workflows"
+Cohesion: 0.22
+Nodes (9): Asset lifecycle, Audit and notifications, Documents, Event budget approval, Limits, Phase 3: enterprise workflows, Project planning, R&D experiments (+1 more)
 
-### Community 198 - "Community 198"
-Cohesion: 0.29
-Nodes (5): IsEmail, IsNotEmpty, IsString, Matches, VerifyResetOtpDto
+### Community 195 - "CreatePollDto"
+Cohesion: 0.22
+Nodes (8): CreatePollDto, ArrayMaxSize, ArrayMinSize, IsArray, IsDateString, IsString, MaxLength, MinLength
 
-### Community 199 - "Community 199"
+### Community 196 - "VisitorImageResponseDto"
+Cohesion: 0.42
+Nodes (9): ApiProperty, ApiPropertyOptional, Exclude, Expose, Transform, Type, VisitorImageResponseDto, VisitorResponseDto (+1 more)
+
+### Community 197 - "Visitor management"
 Cohesion: 0.25
-Nodes (8): CheckInDto, ApiProperty, ApiPropertyOptional, Exclude, Expose, IsDateString, IsUUID, Transform
+Nodes (8): Authentication, Client, Endpoints, Layout, Phase 2 relevance, The visit flow, Visitor management, Visitors and photos
 
-### Community 200 - "Community 200"
+### Community 198 - "Phase 2 plan and sequencing"
 Cohesion: 0.25
-Nodes (8): CheckOutDto, ApiProperty, ApiPropertyOptional, Exclude, Expose, IsDateString, IsUUID, Transform
+Nodes (8): Budget allocation, Decisions already made, Delivery risks, Dependency order, Open questions to settle before Week 1, Phase 2 plan and sequencing, Scope, Week by week
 
-### Community 202 - "Community 202"
-Cohesion: 0.33
-Nodes (3): getPageTitle(), ReceptionHeader(), ReceptionLayout()
+### Community 199 - "asset-crypto.ts"
+Cohesion: 0.32
+Nodes (5): decryptSecret(), loadAssetKey(), SealedSecret, KEY, OTHER_KEY
 
-### Community 203 - "Community 203"
+### Community 200 - "CreateLeaveApplicationDto"
+Cohesion: 0.25
+Nodes (7): CreateLeaveApplicationDto, IsDateString, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength
+
+### Community 202 - "UpdateLeaveBalanceDto"
+Cohesion: 0.25
+Nodes (7): IsNumber, IsOptional, IsString, Max, MaxLength, Min, UpdateLeaveBalanceDto
+
+### Community 203 - "Working rules"
 Cohesion: 0.29
-Nodes (3): AuditFilters(), AuditTable(), useAuditLogs()
+Nodes (6): Before you commit or push, Document it, graphify, Record the decision, Working rules, Write it the way a person would
 
-### Community 204 - "Community 204"
+### Community 204 - "HOD scoring"
+Cohesion: 0.29
+Nodes (7): Access control, Caching, Endpoints, HOD scoring, Status lists, The six components, Timezone
+
+### Community 205 - "VendorAccessService"
+Cohesion: 0.11
+Nodes (11): VendorAccessLevel, Body, Controller, Delete, Get, Param, Post, UseGuards (+3 more)
+
+### Community 206 - "Home dashboard: birthdays, holidays, polls, analytics"
+Cohesion: 0.29
+Nodes (7): A note on the visual bar, Birthday cards, Dashboard payload, Holidays, Home dashboard: birthdays, holidays, polls, analytics, Polls, Scoring and analytics
+
+### Community 207 - "Company assets"
+Cohesion: 0.29
+Nodes (7): Audit, Company assets, Endpoints, Handover, Screens, The one thing to get right, Visibility
+
+### Community 208 - "ProjectCollabController"
+Cohesion: 0.23
+Nodes (7): ProjectCollabController, Body, Controller, Get, Param, Post, UseGuards
+
+### Community 209 - "ProjectClosureService"
+Cohesion: 0.29
+Nodes (4): ProjectClosureService, ProjectsCore, Inject, Injectable
+
+### Community 210 - "prisma.service.ts"
+Cohesion: 0.03
+Nodes (75): AuditDb, AuditInput, attachUsers(), lookupUsers(), UserSummary, AssetRow, OFFICE_ROLES, CreateAssetDto (+67 more)
+
+### Community 211 - "kpi-units.ts"
 Cohesion: 0.43
-Nodes (5): createVisitor(), deriveProfileImage(), getVisitor(), getVisitors(), searchVisitors()
+Nodes (6): findUnit(), KPI_UNITS, KpiUnit, KpiUnitGroup, matches(), searchUnits()
 
-### Community 210 - "Community 210"
-Cohesion: 0.48
-Nodes (4): countByProject(), daysUntil(), deriveHealth(), ProjectDeadlineCron
-
-### Community 213 - "Community 213"
-Cohesion: 0.33
-Nodes (6): actionToneStyles, criticalActionConfig, DashboardPage(), kpiConfig, statusStyles, useDashboard()
-
-### Community 215 - "Community 215"
-Cohesion: 0.33
-Nodes (5): IsJWT, ResetPasswordDto, IsNotEmpty, IsString, Matches
-
-### Community 216 - "Community 216"
+### Community 212 - "CreateClosureReportDto"
 Cohesion: 0.29
-Nodes (6): CreateDepartmentDto, IsNotEmpty, IsOptional, IsString, MaxLength, Transform
+Nodes (6): CreateClosureReportDto, ArrayMaxSize, IsArray, IsNotEmpty, IsOptional, IsString
 
-### Community 220 - "Community 220"
+### Community 213 - "task-access-audit.spec.ts"
+Cohesion: 0.29
+Nodes (3): everyone, sales, task
+
+### Community 214 - "InternalApiGuard"
+Cohesion: 0.15
+Nodes (7): InternalApiGuard, Injectable, InternalDepartmentsController, ApiExcludeController, Controller, Get, UseGuards
+
+### Community 215 - "upsert_leave_balances_2026.js"
+Cohesion: 0.29
+Nodes (5): ExcelJS, fs, path, { PrismaClient }, { PrismaPg }
+
+### Community 216 - "class-validator"
+Cohesion: 0.05
+Nodes (37): class-transformer, class-validator, exceljs, exceljs, CreateHandoverDto, HandoverItemDto, ArrayMaxSize, ArrayNotEmpty (+29 more)
+
+### Community 217 - "VisitorDetailsDialog"
+Cohesion: 0.40
+Nodes (5): getVisitorHistory(), updateVisitorPhoto(), handleUpdatePhoto(), VisitorDetailsDialog(), useVisitorHistory()
+
+### Community 218 - "kpi.service.spec.ts"
+Cohesion: 0.22
+Nodes (5): build(), Created, ListQuery, ScoreQuery, withKpis()
+
+### Community 219 - "Start here"
 Cohesion: 0.33
-Nodes (5): AllocationQueryDto, KpiFilterDto, PsScoreQueryDto, ScoreSearchDto, UnitSearchDto
+Nodes (6): How to read the rest of this book, Phase status, Start here, The two repositories, Vocabulary, What the product does
 
-### Community 221 - "Community 221"
+### Community 220 - "kpi.controller.ts"
+Cohesion: 0.23
+Nodes (20): AllocationQueryDto, KpiAnalyticsQueryDto, KpiFilterDto, PsScoreQueryDto, ScoreSearchDto, IsDateString, IsEnum, IsIn (+12 more)
+
+### Community 221 - "CreateKpiDto"
+Cohesion: 0.12
+Nodes (27): CreateKpiDto, KpiContributionDto, KpiMilestoneDto, KpiScoringConfigDto, ThresholdBandDto, ArrayMaxSize, ArrayMinSize, IsArray (+19 more)
+
+### Community 222 - ".submit"
+Cohesion: 0.18
+Nodes (8): ProjectClosureController, Body, Controller, Get, Param, Patch, Post, UseGuards
+
+### Community 223 - "Employee scoring"
 Cohesion: 0.33
-Nodes (5): CreateKpiDto, KpiContributionDto, KpiMilestoneDto, KpiScoringConfigDto, ThresholdBandDto
+Nodes (6): Employee scoring, Endpoints, Other methods, The cron, The formula that is actually implemented, Where this disagrees with the spec
 
-### Community 224 - "Community 224"
-Cohesion: 0.33
-Nodes (5): scripts, build, dev, start, start:dev
+### Community 224 - "scripts"
+Cohesion: 0.25
+Nodes (7): scripts, build, dev, start, start:dev, test, test:watch
 
-### Community 225 - "Community 225"
-Cohesion: 0.4
-Nodes (3): metadata, VMSLayout(), VMSLayoutProps
+### Community 225 - "layout.tsx"
+Cohesion: 0.28
+Nodes (6): Layout(), metadata, next, VMSLayout(), VMSLayoutProps, next
 
-### Community 226 - "Community 226"
+### Community 226 - "VerifyOtpDto"
 Cohesion: 0.33
 Nodes (5): Length, IsEmail, IsNotEmpty, IsString, VerifyOtpDto
 
-### Community 227 - "Community 227"
+### Community 227 - "redis.service.spec.ts"
 Cohesion: 0.33
-Nodes (5): ApiProperty, ApiPropertyOptional, Exclude, Expose, VisitResponseDto
+Nodes (3): hoisted, importRedisService(), MockRedis
 
-### Community 232 - "Community 232"
-Cohesion: 0.6
-Nodes (3): holder(), nobody(), scopeFor()
+### Community 228 - "AssistantPanel.tsx"
+Cohesion: 0.15
+Nodes (16): ask(), AskOptions, AssistantEvent, AssistantTurn, rateAnswer(), AnswerText(), Block, blocksOf() (+8 more)
 
-### Community 237 - "Community 237"
-Cohesion: 0.4
-Nodes (4): SubmitDeliverableDto, VendorMessageDto, VendorTaskFilterDto, VendorTaskStatusDto
+### Community 229 - "attachment-signing.spec.ts"
+Cohesion: 0.33
+Nodes (3): attachment(), FakeAttachment, PrivateAttachmentsService
 
-### Community 238 - "Community 238"
-Cohesion: 0.4
-Nodes (4): LeaveApplicationFilterDto, LeaveBalanceFilterDto, LeaveCalendarQueryDto, MonthlyReportQueryDto
+### Community 230 - "CreateRequestDto"
+Cohesion: 0.33
+Nodes (6): CreateRequestDto, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID
 
-### Community 239 - "Community 239"
-Cohesion: 0.4
-Nodes (4): CreateKpiMessageDto, CreateKpiRevisionDto, RecordKpiUpdateDto, SetKpiContributionsDto
+### Community 231 - "CheckInCard.tsx"
+Cohesion: 0.50
+Nodes (4): VisitorTableProps, Visitor, CheckInCard(), CheckInCardProps
 
-### Community 240 - "Community 240"
-Cohesion: 0.4
-Nodes (4): EmployeeListResponseDto, EmployeeResponseDto, EmployeeSearchDto, PaginationMetaDto
+### Community 232 - "CareerX"
+Cohesion: 0.40
+Nodes (5): Aligning with the HR module, CareerX, Embedding as a tab, How the link works today, What has to be fixed first
 
-### Community 241 - "Community 241"
-Cohesion: 0.4
-Nodes (4): VendorDeliverableQueryDto, VendorDocumentQueryDto, VendorNoteQueryDto, VendorWorkQueryDto
+### Community 233 - "internal-employees.service.ts"
+Cohesion: 0.15
+Nodes (10): InternalEmployeesController, ApiExcludeController, Controller, Get, UseGuards, InternalEmployee, InternalEmployeesService, InternalUserRow (+2 more)
 
-### Community 244 - "Community 244"
-Cohesion: 0.4
+### Community 234 - "Reports, exports and the audit trail"
+Cohesion: 0.40
+Nodes (4): Audit trail, Reports, Reports, exports and the audit trail, Review states
+
+### Community 235 - "Innovation and R&D"
+Cohesion: 0.40
+Nodes (5): Build it as a variant of projects, Endpoints, Innovation and R&D, Rules, Screens
+
+### Community 236 - "vercel.json"
+Cohesion: 0.50
+Nodes (3): git, deploymentEnabled, installCommand
+
+### Community 237 - "jwt-payload.type.ts"
+Cohesion: 0.06
+Nodes (49): JwtAuthGuard, Injectable, vmsJwtService, EXTERNAL_ROLES, RolesGuard, guard, Injectable, UploadedFile (+41 more)
+
+### Community 238 - "leave.controller.ts"
+Cohesion: 0.16
+Nodes (22): ApproveLeaveDto, HrCancelLeaveDto, RejectLeaveDto, IsNotEmpty, IsOptional, IsString, MaxLength, LeaveApplicationFilterDto (+14 more)
+
+### Community 239 - "RecordKpiUpdateDto"
+Cohesion: 0.22
+Nodes (14): IsUrl, CreateKpiMessageDto, CreateKpiRevisionDto, RecordKpiUpdateDto, IsBoolean, IsDateString, IsInt, IsNotEmpty (+6 more)
+
+### Community 240 - "Visitor management"
+Cohesion: 0.50
+Nodes (4): Notify the host employee on check-in, Visit history on employee dashboards, Visitor management, What not to do
+
+### Community 244 - "compressorjs.d.ts"
+Cohesion: 0.40
 Nodes (3): Compressor, compressorjs, CompressorOptions
 
-### Community 245 - "Community 245"
-Cohesion: 0.4
+### Community 245 - "email.module.ts"
+Cohesion: 0.50
 Nodes (3): EmailModule, Global, Module
 
-### Community 246 - "Community 246"
-Cohesion: 0.4
+### Community 246 - "task-status.enum.ts"
+Cohesion: 0.40
 Nodes (4): ACTIVE_TASK_STATUSES, COMPLETED_TASK_STATUSES, TaskStatus, TERMINAL_TASK_STATUSES
 
-### Community 247 - "Community 247"
-Cohesion: 0.6
+### Community 247 - "appointment-response.dto.ts"
+Cohesion: 0.60
 Nodes (4): AppointmentResponseDto, PaginatedAppointmentResponseDto, PaginationMetaDto, ApiProperty
 
-### Community 248 - "Community 248"
-Cohesion: 0.4
+### Community 248 - "VisitHistoryResponseDto"
+Cohesion: 0.40
 Nodes (5): ApiProperty, ApiPropertyOptional, Exclude, Expose, VisitHistoryResponseDto
 
-### Community 260 - "Community 260"
-Cohesion: 0.5
-Nodes (3): ChatDto, ChatTurnDto, FeedbackDto
+### Community 275 - "PrismaService"
+Cohesion: 0.10
+Nodes (14): reflect-metadata, bootstrap(), bootstrap(), bootstrap(), bootstrap(), reflect-metadata, AppModule, Module (+6 more)
 
-### Community 261 - "Community 261"
-Cohesion: 0.5
-Nodes (3): PassEmployeeDto, PassResponseDto, PassVisitorDto
-
-### Community 262 - "Community 262"
-Cohesion: 0.5
-Nodes (3): ApproveLeaveDto, HrCancelLeaveDto, RejectLeaveDto
-
-### Community 264 - "Community 264"
-Cohesion: 0.5
-Nodes (3): RecentVisitorDto, RecentVisitorHostDto, RecentVisitorPersonDto
-
-### Community 266 - "Community 266"
-Cohesion: 0.5
-Nodes (3): AppointmentResponseDto, PaginatedAppointmentResponseDto, PaginationMetaDto
-
-### Community 269 - "Community 269"
-Cohesion: 0.5
-Nodes (3): DailyReportDto, DailyStatsDto, HourlyBreakdownDto
-
-### Community 270 - "Community 270"
-Cohesion: 0.5
-Nodes (3): EmployeeReportDto, EmployeeStatsDto, EmployeeVisitDto
-
-### Community 271 - "Community 271"
-Cohesion: 0.5
-Nodes (3): DailyTotalDto, MonthlyReportDto, MonthlyStatsDto
-
-### Community 272 - "Community 272"
-Cohesion: 0.5
-Nodes (3): VisitorHistoryDto, VisitorInfoDto, VisitTimelineDto
-
-### Community 273 - "Community 273"
-Cohesion: 0.5
-Nodes (3): AuditResponseDto, PaginatedAuditResponseDto, PaginationMetaDto
-
-### Community 280 - "Community 280"
-Cohesion: 0.5
-Nodes (3): AttachmentFilterDto, IsOptional, IsUUID
-
-### Community 281 - "Community 281"
-Cohesion: 0.5
-Nodes (3): IsNotEmpty, IsUUID, UploadAttachmentDto
-
-### Community 282 - "Community 282"
-Cohesion: 0.5
+### Community 282 - "task-priority.enum.ts"
+Cohesion: 0.50
 Nodes (3): PRIORITY_LABELS, PRIORITY_WEIGHT, TaskPriority
 
+### Community 287 - "useVendors.ts"
+Cohesion: 0.08
+Nodes (31): CreateAssignmentPayload, CreateContractPayload, CreateDeliverablePayload, CreateDocumentPayload, CreateReviewPayload, CreateVendorPayload, DeliverableStatus, UpdateVendorPayload (+23 more)
+
+### Community 295 - "ProjectFilterDto"
+Cohesion: 0.14
+Nodes (14): ProjectFilterDto, IsBoolean, IsDateString, IsEnum, IsIn, IsInt, IsOptional, IsString (+6 more)
+
+### Community 298 - "UpdateKpiDto"
+Cohesion: 0.19
+Nodes (14): ChangeKpiStatusDto, IsBoolean, IsDateString, IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString (+6 more)
+
+### Community 358 - "jwt-auth.guard.spec.ts"
+Cohesion: 0.22
+Nodes (7): VMS_JWT_EXPIRES_IN, VMS_JWT_SECRET, guard, mainJwt, mainToken, vmsJwt, vmsToken
+
+### Community 371 - "task-lifecycle.service.ts"
+Cohesion: 0.22
+Nodes (7): ASSISTANT_ROLES, TaskLifecycleService, Transition, TRANSITIONS, Injectable, AssignmentRow, vendorUser
+
+### Community 387 - "vendors.service.ts"
+Cohesion: 0.07
+Nodes (32): CreateVendorCategoryDto, IsNotEmpty, IsString, MaxLength, CreateVendorDto, IsArray, IsDateString, IsEmail (+24 more)
+
+### Community 389 - "events.controller.ts"
+Cohesion: 0.06
+Nodes (45): AddCoordinatorDto, IsNotEmpty, IsUUID, CreateEventDto, ArrayUnique, IsArray, IsDateString, IsDecimal (+37 more)
+
+### Community 425 - "seed-holidays.ts"
+Cohesion: 0.67
+Nodes (3): AUTHOR_ROLES, FIXED_DATE_HOLIDAYS, main()
+
+### Community 444 - "kpi.module.ts"
+Cohesion: 0.11
+Nodes (17): AuditModule, Module, DashboardModule, Module, EmployeesModule, Module, KpiModule, Module (+9 more)
+
+### Community 446 - "auth.module.ts"
+Cohesion: 0.16
+Nodes (20): AuthModule, Module, DocumentsModule, Module, NotificationsModule, Module, RndModule, Module (+12 more)
+
 ## Knowledge Gaps
-- **489 isolated node(s):** `Compressor`, `AppModule`, `PrismaModule`, `CommonModule`, `AssistantModule` (+484 more)
+- **1231 isolated node(s):** `allowedRoles`, `monthNames`, `Tab`, `statusStyles`, `actionToneStyles` (+1226 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **182 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **55 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `JwtPayload` connect `Community 32` to `Community 1`, `Community 130`, `Community 3`, `Community 6`, `Community 12`, `Community 15`, `Community 16`, `Community 145`, `Community 23`, `Community 27`, `Community 171`, `Community 172`, `Community 45`, `Community 53`, `Community 56`, `Community 60`, `Community 188`, `Community 85`, `Community 119`?**
-  _High betweenness centrality (0.057) - this node is a cross-community bridge._
-- **Why does `AuthProvider()` connect `Community 10` to `Community 145`, `Community 178`, `Community 36`?**
-  _High betweenness centrality (0.056) - this node is a cross-community bridge._
-- **Why does `CurrentUser` connect `Community 3` to `Community 32`, `Community 1`, `Community 6`, `Community 171`, `Community 12`, `Community 45`, `Community 60`, `Community 15`, `Community 16`, `Community 145`, `Community 172`, `Community 119`, `Community 85`, `Community 53`, `Community 23`, `Community 56`, `Community 27`, `Community 188`?**
-  _High betweenness centrality (0.021) - this node is a cross-community bridge._
-- **What connects `Compressor`, `AppModule`, `PrismaModule` to the rest of the system?**
-  _489 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.02 - nodes in this community are weakly interconnected._
-- **Should `Community 1` be split into smaller, more focused modules?**
-  _Cohesion score 0.04 - nodes in this community are weakly interconnected._
-- **Should `Community 2` be split into smaller, more focused modules?**
-  _Cohesion score 0.03 - nodes in this community are weakly interconnected._
+- **Why does `JwtPayload` connect `JwtPayload` to `project-execution.service.ts`, `DepartmentScopeService`, `TasksController`, `TasksService`, `EventsService`, `.resolveDepartmentScope`, `RequestsService`, `CommentsService`, `self-actions.service.ts`, `AttachmentsService`, `LeaveService`, `writeAudit`, `rnd-experiments.service.ts`, `TransfersService`, `project-planning.service.ts`, `assistant-tools.ts`, `kpi.service.ts`, `appointment.controller.ts`, `visitor-request.controller.ts`, `visitor.controller.ts`, `attachments.service.ts`, `ProjectExecutionService`, `profile.controller.ts`, `VendorWorkService`, `tasks.service.ts`, `AuditScreen.tsx`, `HodScoreService`, `ProjectsService`, `asset-lifecycle.service.ts`, `ReportQueryDto`, `HolidaysService`, `NotificationsGateway`, `KpiController`, `Roles`, `reports.service.ts`, `SearchVisitDto`, `AssetLifecycleService`, `ScoringService`, `ProjectExecutionController`, `NotificationsController`, `TaskFilterDto`, `AssetLifecycleController`, `projects.service.ts`, `SelfActionsController`, `project-collab.controller.ts`, `CurrentUser`, `SelfActionsService`, `vendor-work.service.ts`, `VendorPortalService`, `EmployeeSharingController`, `AttachmentsController`, `employees.service.ts`, `Public`, `leave-balance.spec.ts`, `ProjectsController`, `EventPlanService`, `CreateTaskDto`, `.chat`, `jwt.strategy.ts`, `.create`, `auth.controller.ts`, `PollsService`, `ScoreQueryDto`, `report-scope.helper.ts`, `EmployeesController`, `HolidaysController`, `VendorAccessService`, `ProjectCollabController`, `ProjectClosureService`, `prisma.service.ts`, `task-access-audit.spec.ts`, `class-validator`, `kpi.service.spec.ts`, `kpi.controller.ts`, `.submit`, `jwt-payload.type.ts`, `leave.controller.ts`, `PrismaService`, `task-lifecycle.service.ts`, `vendors.service.ts`, `events.controller.ts`?**
+  _High betweenness centrality (0.369) - this node is a cross-community bridge._
+- **Why does `react` connect `react` to `page.tsx`, `kpi.ts`, `useProjects.ts`, `CameraDialog.tsx`, `useAuth`, `VendorChips.tsx`, `scoring.ts`, `leave.ts`, `VendorProfileTabs.tsx`, `kpi-score-tab.tsx`, `types.ts`, `OutcomesPanel.tsx`, `asset-table.tsx`, `self-actions-client.tsx`, `dependencies`, `pass.types.ts`, `vendorPortal.ts`, `cn`, `useToast.ts`, `kpi-detail-sheet.tsx`, `AppointmentsScreen.tsx`, `page.tsx`, `EmployeeSelector.tsx`, `ReportsScreen.tsx`, `page.tsx`, `access.types.ts`, `RequestDetailsDialog.tsx`, `CheckOutDialog.tsx`, `AuditScreen.tsx`, `zod`, `EmployeeRequestScreen.tsx`, `ProjectMeta.tsx`, `page.tsx`, `QuickEntryCard.tsx`, `page.tsx`, `layout.tsx`, `rnd-client.tsx`, `AssistantPanel.tsx`, `ClosureReport.tsx`, `PollsSection.tsx`, `AccessScreen.tsx`, `page.tsx`?**
+  _High betweenness centrality (0.129) - this node is a cross-community bridge._
+- **Why does `emit()` connect `useToast.ts` to `assistant-tools.ts`?**
+  _High betweenness centrality (0.097) - this node is a cross-community bridge._
+- **Are the 4 inferred relationships involving `PrismaService` (e.g. with `bootstrap()` and `bootstrap()`) actually correct?**
+  _`PrismaService` has 4 INFERRED edges - model-reasoned connections that need verification._
+- **What connects `allowedRoles`, `monthNames`, `Tab` to the rest of the system?**
+  _1231 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `project-execution.service.ts` be split into smaller, more focused modules?**
+  _Cohesion score 0.03822843822843823 - nodes in this community are weakly interconnected._
+- **Should `DepartmentScopeService` be split into smaller, more focused modules?**
+  _Cohesion score 0.025308156307369524 - nodes in this community are weakly interconnected._

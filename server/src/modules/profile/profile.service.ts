@@ -1,3 +1,4 @@
+import { writeAudit } from '../../common/helpers/audit.helper';
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { ProfileResponseDto } from './dto/profile.dto';
@@ -84,7 +85,10 @@ export class ProfileService {
       updateData.date_of_birth = dto.dateOfBirth ? new Date(dto.dateOfBirth) : null;
     }
 
-    const updated = await this.prisma.users.update({
+    // Which fields moved, not what they became: names, numbers and birthdays are personal.
+    const changedFields = Object.keys(updateData);
+    const updated = await this.prisma.$transaction(async (tx) => {
+    const row = await tx.users.update({
       where: { id: userId },
       data: updateData,
       select: {
@@ -105,6 +109,11 @@ export class ProfileService {
           },
         },
       },
+    });
+    if (changedFields.length > 0) {
+      await writeAudit(tx, { userId, action: 'PROFILE_UPDATED', entity: 'users', entityId: userId, after: { fields: changedFields }, description: 'Own profile details changed' });
+    }
+    return row;
     });
 
     return this.mapProfile(updated);

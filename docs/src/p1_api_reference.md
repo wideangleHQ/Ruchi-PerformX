@@ -40,7 +40,18 @@ instead, which is why the client types them separately as `Assignee`.
 
 | Method | Path | Roles |
 | --- | --- | --- |
-| GET | `/users` | MD, ADMIN, HOD, EA, PA, PURCHASE_HEAD, EMPLOYEE, HR |
+| GET | `/dashboard/analytics` | MD, EA, PA, HOD. `fy`, `month`, `from`+`to` (a custom range replaces fy and month, at most two years), `department_id`, `employee_id` (must belong to that department, else 400), `status`, `priority`; a department or employee outside scope is 403, MD/EA/PA never see Digital Marketing |
+| GET | `/tasks` | Filters used by drilldowns: `state` (completed, open, overdue; the dashboard split), `ownerDepartmentId` and `ownerDepartmentIds` (the department a task sits in now), `createdFrom`, `createdTo` (exclusive), alongside `status`, `priority`, `assignedToId`. Scope is always applied on top |
+| GET | `/reports` | MD, EA, PA, HOD. The report types |
+| GET | `/reports/:type` | MD, EA, PA, HOD. Preview, one page. Types: `organization`, `employees`, `kpis`, `tasks`, `participation`, `leave`, `leave-balances`, `approvals`, `audit`. Shared filters `fy`, `month`, `from`+`to`, `department_id`, `employee_id`, `state`, `status`, `priority`, `kpi_status`, `mode`, `q`, `module`, `action`, `page`, `limit` (max 100) |
+| GET | `/reports/:type/export` | Same roles and filters plus `format` (`xlsx`, `pdf`, `csv`). At most 5000 rows; the export is audited |
+| GET | `/audit` | MD, EA, PA, HOD, EMPLOYEE. HOD sees actions by people in their departments, EMPLOYEE only their own, MD/EA/PA everyone except Digital Marketing. `q`, `module`, `entity`+`entity_id`, `action`, `user_id`, `department_id`, `from`, `to`, `sort`, `order`, `page`, `limit` (max 100). Read only; no route edits or deletes a row |
+| GET | `/audit/actions` | Same roles. The action names in the log |
+| GET | `/employees/summary` | MD, EA, PA, HOD. Counts inside the caller's scope |
+| GET | `/employees` | MD, EA, PA, HOD. `q`, `department_id`, `role`, `active`, `sort`, `order`, `page`, `limit` (max 50); scope applied before any filter |
+| GET | `/employees/me` | any internal role. The caller's own profile |
+| GET | `/employees/:id` | MD, EA, PA, HOD inside scope, or the caller's own id. Others get 403 |
+| GET | `/users` | MD, ADMIN, HOD, EA, PA, PURCHASE_HEAD, EMPLOYEE, HR. Optional `active`, `q` (name, username, email, personnel number), `department_id` (ANDed with the caller's scope) and `limit` (max 50). Rows carry `personnelNumber`, `reportingToId`, `reportingToName`. Narrowed to the caller's departments (MD, ADMIN, EA, PA, HR see everyone); an EMPLOYEE gets only id, name, role, department, code and manager. |
 | GET | `/users/assignable` | MD, HOD, EA, PA, DEPT_CONTROLLER, PURCHASE_HEAD |
 | GET | `/users/department/:departmentId` | MD, HOD, ADMIN, EA, PA, PURCHASE_HEAD |
 | GET | `/users/:id` | MD, HOD, ADMIN, EA, PA, PURCHASE_HEAD |
@@ -359,7 +370,7 @@ DEPARTMENT_CONTROLLER, PURCHASE_HEAD, HOD, EMPLOYEE, ADMIN, HR.
 | --- | --- | --- |
 | POST | `/leave/applications` | STAFF |
 | GET | `/leave/applications/pending` | HOD, HR, MD |
-| GET | `/leave/applications/mine` | STAFF |
+| GET | `/leave/applications/mine` | STAFF. Leave reads, reports and the calendar cover FY 2026-27 only; a `year` or out-of-FY month is ignored or refused. |
 | GET | `/leave/applications/:id` | STAFF, own or actionable |
 | PATCH | `/leave/applications/:id/cancel` | STAFF, own and `PENDING` only |
 | PATCH | `/leave/applications/:id/approve` | HOD, HR, MD |
@@ -500,10 +511,12 @@ Controller in their own departments.
 | GET | `/kpis/scores` | AUTHORITIES, within department scope |
 | GET | `/kpis/allocation/:userId` | internal, own or in reach |
 | POST | `/kpis` | internal; anyone else's KPI is AUTHORITIES in reach |
-| GET | `/kpis` | internal |
+| GET | `/kpis` | internal. `q`, `mode`, `fy`, `status`, `department_id`, `owner_user_id`, `sort` (name, weight, period, updated), `order`, `page`, `limit`. Each row carries `department_name` and `measured` (actual, achievement, gap, last_update_at, data_source) |
+| GET | `/kpis/analytics` | internal, inside the caller's visibility. `fy`, `month`, `department_id`, `owner_user_id`, `mode` |
 | GET | `/kpis/:id` | internal, within department scope |
 | PATCH | `/kpis/:id` | internal, creator or AUTHORITIES in reach |
 | PATCH | `/kpis/:id/status` | internal, narrowed per move |
+| PATCH | `/kpis/:id/owner` | AUTHORITIES in reach. Individual KPIs only; audited |
 | POST | `/kpis/:id/approve` | AUTHORITIES in reach, never the owner |
 | GET | `/kpis/:id/chat` | internal, whoever may read the KPI |
 | POST | `/kpis/:id/chat` | internal, whoever may read the KPI |
@@ -910,6 +923,13 @@ with the caller's own token, so `DepartmentScopeService` scopes it exactly as it
 scopes the UI. The tool catalog is filtered per caller before it reaches the
 model, which is why an out-of-scope question comes back as prose rather than a
 403.
+
+## Phase 3 workflow routes
+
+Experiments (`/rnd/experiments`), project planning (`/projects/:id/planning`),
+event budget plans (`/events/:id/plan`, `/events/:id/documents`) and asset
+lifecycle (`/assets/lifecycle`, `/assets/:id/lifecycle`) are listed with their
+rules in [Enterprise workflows](p3_workflows.md).
 
 ## VMS
 

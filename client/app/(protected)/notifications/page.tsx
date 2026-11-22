@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useNotifications, useMarkNotificationRead } from '@/hooks/useQueries';
+import { notificationHref } from '@/lib/notification-links';
 
 export default function NotificationsPage() {
   const { data: notificationsData, isLoading, isError } = useNotifications({ limit: 50 });
@@ -48,12 +49,15 @@ export default function NotificationsPage() {
                   </button>
                 )}
               </div>
-              {notification.taskId && (
+              {notificationHref(notification) && (
                 <Link
-                  href={`/tasks/${notification.taskId}`}
+                  href={notificationHref(notification) as string}
+                  onClick={() => {
+                    if (!notification.isRead) markRead.mutate(notification.id);
+                  }}
                   className="mt-3 inline-block text-sm font-medium text-blue-700 hover:underline"
                 >
-                  Open task
+                  Open
                 </Link>
               )}
             </li>

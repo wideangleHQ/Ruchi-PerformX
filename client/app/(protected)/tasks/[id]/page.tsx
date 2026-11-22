@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { TaskCommentSection } from '@/components/tasks/TaskCommentSection';
 import { ArrowLeft, CheckCircle2, Clock, AlertCircle, Pause, XCircle } from 'lucide-react';
 import { TaskStatus } from '@/api/types';
+import { RecordHistory } from '@/components/audit/AuditList';
 
 const statusIcons: Record<TaskStatus, ReactNode> = {
   CREATED: <Clock size={20} className="text-gray-500" />,
@@ -364,6 +365,8 @@ export default function TaskDetailPage() {
           </div>
         </div>
       </div>
+
+      <RecordHistory entity="tasks" entityId={task.id} />
     </div>
   );
 }

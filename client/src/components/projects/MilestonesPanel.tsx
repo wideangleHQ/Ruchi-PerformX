@@ -3,8 +3,6 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQuery } from '@tanstack/react-query';
-import { usersApi } from '@/api/users';
 import type { Milestone, MilestonePayload, MilestoneStatus } from '@/api/projects';
 import { useCreateMilestone, useDeleteMilestone, useUpdateMilestone } from '@/hooks/useProjects';
 import { compactPayload, milestoneSchema, type MilestoneFormData } from '@/lib/projectValidation';
@@ -12,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Chip, daysUntil, fmtDate, userName } from '@/components/projects/ProjectMeta';
 import { Plus, Trash2 } from 'lucide-react';
+import { EmployeePicker } from '@/components/EmployeePicker';
 
 const milestoneChip: Record<MilestoneStatus, string> = {
   PLANNED: 'bg-gray-100 text-gray-700',
@@ -38,12 +37,6 @@ export function MilestonesPanel({
   const createMilestone = useCreateMilestone(projectId);
   const updateMilestone = useUpdateMilestone(projectId);
   const deleteMilestone = useDeleteMilestone(projectId);
-
-  const { data: users = [] } = useQuery({
-    queryKey: ['users', { active: true }],
-    queryFn: () => usersApi.getUsers({ active: true }),
-    enabled: canManage,
-  });
 
   const form = useForm<MilestoneFormData>({
     resolver: zodResolver(milestoneSchema),
@@ -101,14 +94,7 @@ export function MilestonesPanel({
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-gray-600">Owner</label>
-              <select {...form.register('owner_id')} className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
-                <option value="">Unassigned</option>
-                {users.map((user) => (
-                  <option key={user.id} value={user.id}>
-                    {user.fullName}
-                  </option>
-                ))}
-              </select>
+              <EmployeePicker value={form.watch('owner_id') ?? ''} onChange={(id) => form.setValue('owner_id', id, { shouldDirty: true })} pinned={{ id: '', label: 'Unassigned' }} />
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-gray-600">Status</label>

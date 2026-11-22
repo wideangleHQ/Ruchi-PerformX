@@ -7,6 +7,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
+  IsUUID,
   Max,
   MaxLength,
   Min,
@@ -112,4 +113,10 @@ export class ChangeKpiStatusDto {
   @IsNotEmpty()
   @MaxLength(500)
   reason?: string;
+}
+
+/** Body of `PATCH /kpis/:id/owner`. */
+export class ReassignKpiOwnerDto {
+  @IsUUID()
+  owner_user_id!: string;
 }

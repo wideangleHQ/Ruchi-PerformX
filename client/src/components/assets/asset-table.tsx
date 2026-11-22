@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { Check, Copy, Eye, EyeOff, FileDown, Trash2 } from 'lucide-react';
 
 import type { CompanyAsset } from '@/api/assets';
@@ -99,7 +100,7 @@ export function AssetTable({ assets, canDelete = false, emptyMessage }: Props) {
           {assets.map((asset) => (
             <tr key={asset.id} className="align-middle">
               <td className="px-4 py-3 font-medium text-gray-900">
-                {asset.label}
+                <Link href={`/assets/${asset.id}`} className="hover:text-green-700 hover:underline">{asset.label}</Link>
                 {asset.notes ? <p className="text-xs font-normal text-gray-500">{asset.notes}</p> : null}
               </td>
               <td className="px-4 py-3">

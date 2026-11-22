@@ -34,6 +34,12 @@ beforeEach(() => {
   });
 });
 
+/** Types into a person picker and chooses the named result. */
+async function pickPerson(dialog: HTMLElement, label: string, name: string) {
+  await userEvent.type(within(dialog).getByLabelText(label), name.slice(0, 3));
+  await userEvent.click(await within(dialog).findByRole('button', { name: new RegExp(name) }));
+}
+
 const fetches = () => get.mock.calls.filter(([url]) => url === '/kpis/kpi-1').length;
 
 describe('buildRevisionPayload', () => {
@@ -204,11 +210,10 @@ describe('KpiDetailSheet allocation', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: /Edit allocation/ }));
     const dialog = screen.getByRole('dialog', { name: 'Edit shares' });
-    await within(dialog).findByRole('option', { name: 'Asha Employee' });
-    await userEvent.selectOptions(within(dialog).getByLabelText('Person 1'), 'user-2');
+    await pickPerson(dialog, 'Person 1', 'Asha Employee');
     await userEvent.type(within(dialog).getByLabelText('Share 1'), '60');
     await userEvent.click(within(dialog).getByRole('button', { name: /Add person/ }));
-    await userEvent.selectOptions(within(dialog).getByLabelText('Person 2'), 'user-3');
+    await pickPerson(dialog, 'Person 2', 'Ravi Employee');
     await userEvent.type(within(dialog).getByLabelText('Share 2'), '25');
     expect(within(dialog).getByText('Allocated: 85%')).toBeInTheDocument();
 
@@ -232,8 +237,7 @@ describe('KpiDetailSheet allocation', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: /Edit allocation/ }));
     const dialog = screen.getByRole('dialog', { name: 'Edit shares' });
-    await within(dialog).findByRole('option', { name: 'Asha Employee' });
-    await userEvent.selectOptions(within(dialog).getByLabelText('Person 1'), 'user-2');
+    await pickPerson(dialog, 'Person 1', 'Asha Employee');
     await userEvent.type(within(dialog).getByLabelText('Share 1'), '50');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save allocation' }));
 
@@ -246,8 +250,7 @@ describe('KpiDetailSheet allocation', () => {
 
     await userEvent.click(await screen.findByRole('button', { name: /Edit allocation/ }));
     const dialog = screen.getByRole('dialog', { name: 'Edit shares' });
-    await within(dialog).findByRole('option', { name: 'Asha Employee' });
-    await userEvent.selectOptions(within(dialog).getByLabelText('Person 1'), 'user-2');
+    await pickPerson(dialog, 'Person 1', 'Asha Employee');
     await userEvent.type(within(dialog).getByLabelText('Share 1'), '150');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save allocation' }));
 

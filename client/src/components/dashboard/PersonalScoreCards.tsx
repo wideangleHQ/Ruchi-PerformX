@@ -31,7 +31,7 @@ export function PersonalScoreCards() {
   const monthLabel = MONTH_NAMES[period.month - 1];
 
   return (
-    <section className="mb-6 space-y-4">
+    <section className="space-y-4">
       {/* Header and Period Selector */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
@@ -69,7 +69,7 @@ export function PersonalScoreCards() {
       </div>
 
       {/* The Two Side-by-Side Cards (rounded-2xl matching other dashboard cards) */}
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {/* Card 1: Action Tracker (AT) Score */}
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-green-200 hover:shadow-md">
           <div className="flex items-baseline justify-between">

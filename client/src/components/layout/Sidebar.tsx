@@ -10,7 +10,6 @@ import {
   ClipboardCheck,
   FileText,
   ArrowRightLeft,
-  Bell,
   Trophy,
   BarChart3,
   Users,
@@ -86,13 +85,13 @@ const navItems: NavItem[] = [
     // queue needs to be visible to them or nobody empties it.
     roles: ['MD', 'HOD', 'EA', 'PA'],
   },
-  { href: '/notifications', label: 'Notifications', icon: <Bell size={20} /> },
   {
     href: '/scores',
     label: 'Scores',
     icon: <BarChart3 size={20} />,
     roles: ['ADMIN', 'MD', 'EA', 'PA', 'DEPARTMENT_CONTROLLER', 'HOD'],
   },
+  { href: '/employees', label: 'Employees', icon: <Users size={20} />, roles: ['MD', 'EA', 'PA', 'HOD'] },
   { href: '/profile', label: 'Profile', icon: <UserCircle2 size={20} /> },
   { href: '/admin', label: 'Admin', icon: <Users size={20} />, roles: ['ADMIN'] },
 ];

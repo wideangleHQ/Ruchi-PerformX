@@ -222,3 +222,10 @@ it on the request path: conversation history is sent by the client.
 
 Several enums are declared and never used: `action_status_enum`,
 `otp_purpose_enum` (the code uses `OtpType` instead), and `UserStatus`.
+
+## Phase 3 tables
+
+Thirteen additive tables for experiments, project planning, event budget plans,
+asset lifecycle and shared documents are described in
+[Enterprise workflows](p3_workflows.md). They have no foreign keys and no
+Prisma relations, like the Phase 2 tables.

@@ -3,7 +3,8 @@
 import { useMemo, useState } from 'react';
 import { ArrowRightLeft } from 'lucide-react';
 
-import type { AssetHandover, AssetUser, CompanyAsset } from '@/api/assets';
+import type { AssetHandover, CompanyAsset } from '@/api/assets';
+import { EmployeePicker } from '@/components/EmployeePicker';
 import { useCreateHandovers } from '@/hooks/useAssets';
 import { useToast } from '@/hooks/useToast';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +14,6 @@ type Props = {
   employeeId: string;
   assets: CompanyAsset[];
   handovers: AssetHandover[];
-  directory: AssetUser[];
 };
 
 function Progress({ label, value, tone }: { label: string; value: number; tone: string }) {
@@ -30,7 +30,7 @@ function Progress({ label, value, tone }: { label: string; value: number; tone: 
  * the whole list is submitted once. Ownership does not move here: it moves when
  * the new owner confirms, which is what the counters above the table track.
  */
-export function HandoverPanel({ employeeId, assets, handovers, directory }: Props) {
+export function HandoverPanel({ employeeId, assets, handovers }: Props) {
   const createHandovers = useCreateHandovers();
   const toast = useToast();
   const [picks, setPicks] = useState<Record<string, string>>({});
@@ -44,7 +44,6 @@ export function HandoverPanel({ employeeId, assets, handovers, directory }: Prop
   const awaiting = pendingByAsset.size;
   const outstanding = assets.filter((asset) => !pendingByAsset.has(asset.id)).length;
 
-  const recipients = directory.filter((person) => person.id !== employeeId);
   const chosen = Object.entries(picks).filter(([, toUserId]) => toUserId);
 
   const submit = async () => {
@@ -96,20 +95,14 @@ export function HandoverPanel({ employeeId, assets, handovers, directory }: Prop
                         Waiting on {pending.to_user_name ?? 'the new owner'}
                       </span>
                     ) : (
-                      <select
-                        value={picks[asset.id] ?? ''}
-                        onChange={(event) =>
-                          setPicks((current) => ({ ...current, [asset.id]: event.target.value }))
-                        }
-                        className="h-8 w-full max-w-xs rounded-lg border border-input bg-white px-3 text-sm outline-none"
-                      >
-                        <option value="">Not handed over</option>
-                        {recipients.map((person) => (
-                          <option key={person.id} value={person.id}>
-                            {person.fullName} ({person.role})
-                          </option>
-                        ))}
-                      </select>
+                      <div className="w-full max-w-xs">
+                        <EmployeePicker
+                          value={picks[asset.id] ?? ''}
+                          onChange={(id) => setPicks((current) => ({ ...current, [asset.id]: id }))}
+                          excludeIds={[employeeId]}
+                          pinned={{ id: '', label: 'Not handed over' }}
+                        />
+                      </div>
                     )}
                   </td>
                 </tr>

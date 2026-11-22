@@ -10,6 +10,7 @@ import { useRequests } from '@/hooks/useQueries';
 import { prepareAttachmentFiles } from '@/lib/attachmentUpload';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { EmployeePicker } from '@/components/EmployeePicker';
 
 const GENERAL_REQUEST_TYPES = [
   'BUDGET_APPROVAL',
@@ -373,18 +374,17 @@ export default function RequestsPage() {
               </div>
               <div>
                 <p className="text-sm font-medium text-gray-600">Department Employees</p>
-                <select
-                  value={newAssigneeId}
-                  onChange={(event) => setNewAssigneeId(event.target.value)}
-                  className="mt-1 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm"
-                >
-                  <option value="">Select employee</option>
-                  {selectableEmployees.map((employee) => (
-                    <option key={employee.id} value={employee.id}>
-                      {employee.fullName}
-                    </option>
-                  ))}
-                </select>
+                <div className="mt-1">
+                  <EmployeePicker
+                    value={newAssigneeId}
+                    onChange={setNewAssigneeId}
+                    options={selectableEmployees.map((employee) => ({
+                      ...employee,
+                      department: employee.department?.name ?? null,
+                    }))}
+                    placeholder="Select employee"
+                  />
+                </div>
               </div>
             </div>
             <div className="mt-6 flex justify-end gap-2">

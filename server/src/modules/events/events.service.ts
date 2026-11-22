@@ -4,7 +4,10 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { event_expenses, events, role_enum } from '@prisma/client';
+import { Prisma, event_expenses, events, role_enum } from '@prisma/client';
+import { writeAudit } from '../../common/helpers/audit.helper';
+import { EventPlanService } from './event-plan.service';
+import { PlanState, checkSpend } from './event-workflow';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AttachmentsService } from '../attachments/attachments.service';
 import { attachUsers, lookupUsers, UserSummary } from '../../common/helpers/user-lookup.helper';
@@ -27,6 +30,7 @@ export class EventsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly attachments: AttachmentsService,
+    private readonly plans: EventPlanService,
   ) {}
 
   /**
@@ -66,6 +70,10 @@ export class EventsService {
         });
       }
 
+      // Every new event starts under the budget workflow.
+      await this.plans.createPlan(tx, created, user, { objectives: dto.objectives, departmentId: dto.departmentId });
+      await writeAudit(tx, { userId: user.sub, action: 'EVENT_CREATED', entity: 'events', entityId: created.id, after: { name: created.name, event_date: dto.eventDate, venue: dto.venue ?? null }, description: `Event "${created.name}" created` });
+
       return created;
     });
 
@@ -102,9 +110,28 @@ export class EventsService {
    * anyone who is not the creator, a coordinator, or the MD.
    */
   async update(id: string, dto: UpdateEventDto, user: JwtPayload) {
-    await this.ensureCanManage(await this.load(id), user);
+    const current = await this.load(id);
+    await this.ensureCanManage(current, user);
+    if (dto.budgetEstimated !== undefined && (await this.prisma.event_plans.findUnique({ where: { event_id: id }, select: { id: true } }))) {
+      throw new BadRequestException('This event has a budget plan. Change the budget through its plan lines and submit it for approval.');
+    }
 
-    await this.prisma.events.update({
+    const changed: Record<string, unknown> = {};
+    const was: Record<string, unknown> = {};
+    for (const [key, now, before] of [
+      ['name', dto.name, current.name],
+      ['venue', dto.venue, current.venue],
+      ['status', dto.status, current.status],
+      ['event_date', dto.eventDate, current.event_date.toISOString()],
+    ] as const) {
+      if (now !== undefined && String(now) !== String(before ?? '')) {
+        changed[key] = now;
+        was[key] = before;
+      }
+    }
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.events.update({
       where: { id },
       data: {
         ...(dto.name !== undefined && { name: dto.name }),
@@ -113,6 +140,10 @@ export class EventsService {
         ...(dto.budgetEstimated !== undefined && { budget_estimated: dto.budgetEstimated }),
         ...(dto.status !== undefined && { status: dto.status }),
       },
+      });
+      if (Object.keys(changed).length > 0) {
+        await writeAudit(tx, { userId: user.sub, action: 'EVENT_UPDATED', entity: 'events', entityId: id, before: was, after: changed });
+      }
     });
 
     return this.findOne(id);
@@ -127,11 +158,18 @@ export class EventsService {
   async remove(id: string, user: JwtPayload) {
     await this.ensureCanManage(await this.load(id), user);
 
-    await this.prisma.$transaction([
-      this.prisma.event_expenses.deleteMany({ where: { event_id: id } }),
-      this.prisma.event_coordinators.deleteMany({ where: { event_id: id } }),
-      this.prisma.events.delete({ where: { id } }),
-    ]);
+    const gone = await this.prisma.event_plans.findUnique({ where: { event_id: id }, select: { state: true } });
+    if (gone && gone.state === 'APPROVED' && user.role !== role_enum.MD) {
+      throw new ForbiddenException('Only the MD can delete an event whose budget was approved');
+    }
+    await this.prisma.$transaction(async (tx) => {
+      await tx.event_expenses.deleteMany({ where: { event_id: id } });
+      await tx.event_coordinators.deleteMany({ where: { event_id: id } });
+      await tx.event_budget_lines.deleteMany({ where: { event_id: id } });
+      await tx.event_plans.deleteMany({ where: { event_id: id } });
+      await tx.events.delete({ where: { id } });
+      await writeAudit(tx, { userId: user.sub, action: 'EVENT_DELETED', entity: 'events', entityId: id, description: 'Event deleted with its expenses and budget plan' });
+    });
 
     return { message: 'Event deleted successfully' };
   }
@@ -191,17 +229,22 @@ export class EventsService {
    */
   async createExpense(id: string, dto: CreateExpenseDto, user: JwtPayload, receipt?: UploadedFile) {
     await this.ensureCanManage(await this.load(id), user);
+    await this.assertSpendAllowed(id, new Prisma.Decimal(dto.amount));
 
     const receiptPath = receipt ? await this.attachments.uploadEventReceipt(id, receipt) : null;
 
-    const expense = await this.prisma.event_expenses.create({
-      data: {
-        event_id: id,
-        item: dto.item,
-        amount: dto.amount,
-        receipt_url: receiptPath,
-        logged_by_id: user.sub,
-      },
+    const expense = await this.prisma.$transaction(async (tx) => {
+      const row = await tx.event_expenses.create({
+        data: {
+          event_id: id,
+          item: dto.item,
+          amount: dto.amount,
+          receipt_url: receiptPath,
+          logged_by_id: user.sub,
+        },
+      });
+      await writeAudit(tx, { userId: user.sub, action: 'EVENT_EXPENSE_LOGGED', entity: 'events', entityId: id, after: { expense: row.id, item: dto.item, amount: dto.amount, receipt: Boolean(receiptPath) } });
+      return row;
     });
 
     return this.decorateExpense(expense, await lookupUsers(this.prisma, [expense.logged_by_id]));
@@ -215,13 +258,28 @@ export class EventsService {
    */
   async updateExpense(id: string, expenseId: string, dto: UpdateExpenseDto, user: JwtPayload) {
     await this.ensureExpenseOwner(id, expenseId, user);
+    const old = await this.prisma.event_expenses.findUniqueOrThrow({ where: { id: expenseId } });
+    if (dto.amount !== undefined) {
+      await this.assertSpendAllowed(id, new Prisma.Decimal(dto.amount).minus(old.amount));
+    }
 
-    const expense = await this.prisma.event_expenses.update({
-      where: { id: expenseId },
-      data: {
-        ...(dto.item !== undefined && { item: dto.item }),
-        ...(dto.amount !== undefined && { amount: dto.amount }),
-      },
+    const expense = await this.prisma.$transaction(async (tx) => {
+      const row = await tx.event_expenses.update({
+        where: { id: expenseId },
+        data: {
+          ...(dto.item !== undefined && { item: dto.item }),
+          ...(dto.amount !== undefined && { amount: dto.amount }),
+        },
+      });
+      await writeAudit(tx, {
+        userId: user.sub,
+        action: 'EVENT_EXPENSE_CHANGED',
+        entity: 'events',
+        entityId: id,
+        before: { expense: expenseId, item: old.item, amount: old.amount.toFixed(2) },
+        after: { expense: expenseId, ...(dto.item !== undefined && { item: dto.item }), ...(dto.amount !== undefined && { amount: dto.amount }) },
+      });
+      return row;
     });
 
     return this.decorateExpense(expense, await lookupUsers(this.prisma, [expense.logged_by_id]));
@@ -239,7 +297,10 @@ export class EventsService {
    */
   async removeExpense(id: string, expenseId: string, user: JwtPayload) {
     await this.ensureExpenseOwner(id, expenseId, user);
-    await this.prisma.event_expenses.delete({ where: { id: expenseId } });
+    await this.prisma.$transaction(async (tx) => {
+      const old = await tx.event_expenses.delete({ where: { id: expenseId } });
+      await writeAudit(tx, { userId: user.sub, action: 'EVENT_EXPENSE_REMOVED', entity: 'events', entityId: id, before: { expense: expenseId, item: old.item, amount: old.amount.toFixed(2) } });
+    });
     return { message: 'Expense deleted successfully' };
   }
 
@@ -267,6 +328,20 @@ export class EventsService {
       ),
       items: await this.decorateExpenses(expenses),
     };
+  }
+
+  /**
+   * Refuses spending the workflow does not allow: nothing until the budget is
+   * approved, and nothing past the approved figure. An event with no plan is
+   * older than the workflow and is not checked. `delta` is what this action
+   * adds, negative for a correction downwards.
+   */
+  private async assertSpendAllowed(eventId: string, delta: Prisma.Decimal) {
+    const plan = await this.prisma.event_plans.findUnique({ where: { event_id: eventId }, select: { state: true, approved_budget: true } });
+    if (!plan) return;
+    const spent = await this.prisma.event_expenses.aggregate({ where: { event_id: eventId }, _sum: { amount: true } });
+    const verdict = checkSpend(plan.state as PlanState, plan.approved_budget, spent._sum.amount ?? new Prisma.Decimal(0), delta);
+    if (!verdict.ok) throw new BadRequestException(verdict.reason);
   }
 
   /** Throws NotFoundException when the id matches nothing. */

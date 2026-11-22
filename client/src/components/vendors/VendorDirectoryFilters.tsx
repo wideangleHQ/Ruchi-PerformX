@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { VendorFilters, VendorStatus } from '@/api/vendors';
 import { useVendorCategories } from '@/hooks/useVendors';
-import { useDepartmentOptions, useUserOptions } from '@/components/pickers';
+import { useDepartmentOptions } from '@/components/pickers';
+import { EmployeePicker } from '@/components/EmployeePicker';
 
 const selectClass =
   'h-8 rounded-lg border border-input bg-white px-3 text-sm text-slate-700 outline-none';
@@ -35,7 +36,6 @@ export function VendorDirectoryFilters({
   const [values, setValues] = useState<VendorFilters>(initialValues);
   const { data: categories } = useVendorCategories();
   const departments = useDepartmentOptions();
-  const users = useUserOptions();
 
   useEffect(() => {
     setValues(initialValues);
@@ -103,18 +103,7 @@ export function VendorDirectoryFilters({
           ))}
         </select>
 
-        <select
-          value={values.ownerId ?? ''}
-          onChange={(event) => set({ ownerId: event.target.value || undefined })}
-          className={selectClass}
-        >
-          <option value="">All internal owners</option>
-          {users.map((user) => (
-            <option key={user.id} value={user.id}>
-              {user.fullName}
-            </option>
-          ))}
-        </select>
+        <EmployeePicker value={values.ownerId ?? ''} onChange={(id) => set({ ownerId: id || undefined })} pinned={{ id: '', label: 'All internal owners' }} />
 
         <div className="flex items-center gap-2">
           <Input

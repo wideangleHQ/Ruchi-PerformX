@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { EmployeePicker } from '@/components/EmployeePicker';
 
 /**
  * One dialog for all five vendor work forms.
@@ -32,6 +33,7 @@ export type WorkField =
       wide?: boolean;
     }
   | { kind: 'textarea'; name: string; label: string; hint?: string; wide?: true }
+  | { kind: 'employee'; name: string; label: string; hint?: string; wide?: boolean }
   | {
       kind: 'select';
       name: string;
@@ -111,6 +113,8 @@ export function VendorWorkDialog({
                     value={String(value ?? '')}
                     onChange={(e) => set(field.name, e.target.value)}
                   />
+                ) : field.kind === 'employee' ? (
+                  <EmployeePicker value={String(value ?? '')} onChange={(id) => set(field.name, id)} />
                 ) : field.kind === 'select' ? (
                   <select
                     id={`vw-${field.name}`}

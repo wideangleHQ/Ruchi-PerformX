@@ -10,9 +10,10 @@ import { useAuth } from '@/context/AuthContext';
 import { AssetTable } from '@/components/assets/asset-table';
 import { CreateAssetDialog } from '@/components/assets/create-asset-dialog';
 import { PendingHandovers } from '@/components/assets/pending-handovers';
+import { LifecycleRegister } from '@/components/assets/lifecycle-register';
 import { Button } from '@/components/ui/button';
 
-type Tab = 'mine' | 'pending' | 'employees';
+type Tab = 'mine' | 'register' | 'pending' | 'employees';
 
 export default function AssetsPage() {
   const { user } = useAuth();
@@ -26,6 +27,7 @@ export default function AssetsPage() {
 
   const tabs: { key: Tab; label: string }[] = [
     { key: 'mine', label: 'My assets' },
+    { key: 'register', label: 'Asset register' },
     { key: 'pending', label: `Pending handovers${pending.length ? ` (${pending.length})` : ''}` },
     ...(canOffboard ? [{ key: 'employees' as Tab, label: 'Employee assets' }] : []),
   ];
@@ -76,6 +78,8 @@ export default function AssetsPage() {
           />
         )
       ) : null}
+
+      {tab === 'register' ? <LifecycleRegister /> : null}
 
       {tab === 'pending' ? <PendingHandovers /> : null}
 

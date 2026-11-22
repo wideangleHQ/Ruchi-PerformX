@@ -288,3 +288,25 @@ not implemented either. It re-specifies the two scoring engines described in
 [Scoring](p1_scoring.md), and most of its components rest on open decisions of
 their own: the overdue penalty curve, the reduction for rework, which categories
 need review at all. It is a separate piece of work from this one.
+
+## Register, analytics and change history
+
+The KPI page is the register. `GET /kpis` returns each KPI with its department
+name and a `measured` block from the same `measure` the detail view uses:
+actual, achievement, remaining gap, when a value was last entered, and
+`data_source`, which is always `MANUAL` because no KPI is fed from another
+system. Gap respects direction: a lower-is-better KPI only has a gap while it is
+above target. An empty actual is "Not entered", never zero.
+
+`GET /kpis/analytics` summarises the KPIs the caller can already see. Only
+PUBLISHED KPIs count. Meeting, below and not-measured are separate; unmeasured
+KPIs stay out of every average. The trend replays each month using the latest
+value entered by that month's end, so months before the first value are blank.
+The home dashboard and the employee profile call the same method.
+
+Create, edit, status moves and owner changes write `audit_logs` rows
+(`KPI_CREATED`, `KPI_UPDATED` with old and new values, `KPI_STATUS_CHANGED`,
+`KPI_OWNER_CHANGED`). `GET /kpis/:id` returns them as `history`. A target or
+weight change on a published KPI still writes a `kpi_revisions` row, so the
+value it replaced survives. A second live KPI with the same name for the same
+owner, department or project in an overlapping period is refused.

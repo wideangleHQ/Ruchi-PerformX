@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { CalendarDays, Plus, Trash2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { authApi } from '@/api/auth';
+import { LEAVE_FINANCIAL_YEAR } from '@/api/leave';
 import type { Holiday } from '@/api/holidays';
 import {
   useCreateHoliday,
@@ -37,8 +38,6 @@ function countdown(days: number) {
 
 export default function HolidaysPage() {
   const { user } = useAuth();
-  const thisYear = new Date().getFullYear();
-  const [year, setYear] = useState(thisYear);
   const [form, setForm] = useState({
     name: '',
     date: '',
@@ -47,7 +46,17 @@ export default function HolidaysPage() {
   });
   const [error, setError] = useState<string | null>(null);
 
-  const { data: holidays = [], isLoading } = useHolidays(year);
+  // FY 2026-27 runs April to March, so it needs two calendar years of holidays.
+  const first = useHolidays(LEAVE_FINANCIAL_YEAR);
+  const second = useHolidays(LEAVE_FINANCIAL_YEAR + 1);
+  const isLoading = first.isLoading || second.isLoading;
+  const holidays = useMemo(
+    () =>
+      [...(first.data ?? []), ...(second.data ?? [])].filter(
+        (h) => h.date.slice(0, 10) >= `${LEAVE_FINANCIAL_YEAR}-04-01` && h.date.slice(0, 10) <= `${LEAVE_FINANCIAL_YEAR + 1}-03-31`,
+      ),
+    [first.data, second.data],
+  );
   const { data: upcoming = [] } = useUpcomingHolidays(1);
   const createHoliday = useCreateHoliday();
   const deleteHoliday = useDeleteHoliday();
@@ -121,7 +130,6 @@ export default function HolidaysPage() {
             tier: setsCommon ? COMMON : form.tier,
             isOptional: false,
           });
-          setYear(new Date(`${form.date}T00:00:00.000Z`).getUTCFullYear());
         },
         onError: (err: unknown) => setError(readError(err, 'Could not add the holiday')),
       },
@@ -136,20 +144,6 @@ export default function HolidaysPage() {
           <p className="mt-2 text-gray-600">
             Company-wide holidays and the ones set for your department.
           </p>
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Year</label>
-          <select
-            value={year}
-            onChange={(event) => setYear(Number(event.target.value))}
-            className="mt-1 rounded-lg border border-gray-300 px-3 py-2 text-sm"
-          >
-            {[thisYear - 1, thisYear, thisYear + 1].map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
         </div>
       </div>
 
@@ -367,7 +361,7 @@ function HolidaySection({
         </div>
       ) : (
         <div className="rounded-xl bg-gray-50 p-8 text-center text-gray-600">
-          Nothing on this list for the selected year.
+          Nothing on this list for FY 2026-27.
         </div>
       )}
     </section>

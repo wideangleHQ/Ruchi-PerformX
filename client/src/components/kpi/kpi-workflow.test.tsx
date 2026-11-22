@@ -14,6 +14,12 @@ const auth = vi.hoisted(() => ({
   user: { id: 'user-1', role: 'HOD' } as { id: string; role: string },
 }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: auth.user }) }));
+const query = vi.hoisted(() => ({ params: new URLSearchParams() }));
+vi.mock('next/navigation', () => ({
+  useSearchParams: () => query.params,
+  useRouter: () => ({ replace: vi.fn() }),
+  usePathname: () => '/kpis',
+}));
 vi.mock('@/components/kpi/kpi-score-tab', () => ({ KpiScoreTab: () => <p>score workspace</p> }));
 
 const get = vi.mocked(axiosClient.get);
@@ -35,6 +41,7 @@ let messages: unknown[] = [];
 
 beforeEach(() => {
   vi.clearAllMocks();
+  query.params = new URLSearchParams();
   auth.user = { id: 'user-1', role: 'HOD' };
   listItems = [pending];
   listTotal = 1;
@@ -48,6 +55,7 @@ beforeEach(() => {
     if (url === '/kpis/ps-score') return { data: makePsScore() };
     if (url === '/kpis/kpi-1') return { data: detail };
     if (url === '/kpis/kpi-1/chat') return { data: messages };
+    if (url === '/departments') return { data: [] };
     return { data: paged([]) };
   });
 });
@@ -65,10 +73,10 @@ describe('KpiClient tabs and approval', () => {
     await waitFor(() => expect(listCalls().some((c) => paramsOf(c).view === 'others')).toBe(true));
   });
 
-  it('does not render the score tab while scoring features are hidden', async () => {
+  it('opens the score workspace from the third tab', async () => {
     renderWithQuery(<KpiClient />);
-    await screen.findByText('Pending call volume');
-    expect(screen.queryByRole('button', { name: 'View score' })).not.toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'View score' }));
+    expect(await screen.findByText('score workspace')).toBeInTheDocument();
   });
 
   it('shows no tabs to an employee and sends no view filter', async () => {
@@ -111,6 +119,14 @@ describe('KpiClient tabs and approval', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
     await screen.findByText('Page 2 of 3');
     expect(paramsOf(listCalls().at(-1)!)).toMatchObject({ page: 2, limit: 20 });
+  });
+});
+
+describe('KPI notification deep link', () => {
+  it('opens the KPI named in ?kpi= on arrival', async () => {
+    query.params = new URLSearchParams('kpi=kpi-1');
+    renderWithQuery(<KpiClient />);
+    await waitFor(() => expect(get).toHaveBeenCalledWith('/kpis/kpi-1'));
   });
 });
 

@@ -10,6 +10,7 @@ type Values = {
   name: string;
   eventDate: string;
   venue?: string;
+  objectives?: string;
   budgetEstimated?: string;
   coordinatorIds?: string[];
 };
@@ -26,6 +27,7 @@ export function CreateEventDialog({ open, onClose, onSubmit, isPending, error }:
   const [name, setName] = useState('');
   const [eventDate, setEventDate] = useState('');
   const [venue, setVenue] = useState('');
+  const [objectives, setObjectives] = useState('');
   const [budget, setBudget] = useState('');
   const [coordinatorIds, setCoordinatorIds] = useState<string[]>([]);
 
@@ -64,6 +66,7 @@ export function CreateEventDialog({ open, onClose, onSubmit, isPending, error }:
               name,
               eventDate: new Date(eventDate).toISOString(),
               ...(venue.trim() ? { venue: venue.trim() } : {}),
+              ...(objectives.trim() ? { objectives: objectives.trim() } : {}),
               ...(budget.trim() ? { budgetEstimated: budget.trim() } : {}),
               ...(coordinatorIds.length ? { coordinatorIds } : {}),
             });
@@ -85,6 +88,18 @@ export function CreateEventDialog({ open, onClose, onSubmit, isPending, error }:
               <label className="mb-1 block text-sm font-medium text-slate-700">Venue</label>
               <Input value={venue} onChange={(event) => setVenue(event.target.value)} maxLength={255} />
             </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-slate-700">Objectives</label>
+            <textarea
+              value={objectives}
+              onChange={(event) => setObjectives(event.target.value)}
+              maxLength={4000}
+              rows={2}
+              className="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-green-600"
+              placeholder="What is this event for?"
+            />
           </div>
 
           <div>

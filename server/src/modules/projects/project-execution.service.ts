@@ -7,6 +7,7 @@ import {
 import { Prisma, project_health_enum } from '@prisma/client';
 
 import { PrismaService } from '../../prisma/prisma.service';
+import { writeAudit } from '../../common/helpers/audit.helper';
 import { attachUsers } from '../../common/helpers/user-lookup.helper';
 import { JwtPayload } from '../../common/types/jwt-payload.type';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -663,14 +664,14 @@ export class ProjectExecutionService {
   }
 
   /** Insert-only. `project_activity_logs` has no update or delete path here. */
-  private logActivity(
+  private async logActivity(
     tx: Prisma.TransactionClient,
     projectId: string,
     actorId: string,
     actionType: 'CHECKLIST' | 'MILESTONE',
     description: string,
   ) {
-    return tx.project_activity_logs.create({
+    const row = await tx.project_activity_logs.create({
       data: {
         project_id: projectId,
         actor_id: actorId,
@@ -678,6 +679,9 @@ export class ProjectExecutionService {
         description,
       },
     });
+    // The central trail gets the same entry, in the same transaction.
+    await writeAudit(tx, { userId: actorId, action: `PROJECT_${actionType}_CHANGED`, entity: 'projects', entityId: projectId, description });
+    return row;
   }
 
   /**

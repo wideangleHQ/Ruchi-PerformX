@@ -12,19 +12,21 @@ import {
   useRemoveCoordinator,
   useUpdateEvent,
 } from '@/hooks/useEvents';
-import { useUsers } from '@/hooks/useQueries';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { EventStatus } from '@/api/events';
+import { EmployeePicker } from '@/components/EmployeePicker';
 import { formatDate, formatMoney, statusTone } from '@/components/events/format';
+import { EventPlanPanel } from '@/components/events/EventPlanPanel';
+import { useEventPlan } from '@/hooks/useWorkflows';
 
 export default function EventDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
 
   const { data: event, isLoading } = useEvent(id);
-  const { data: users = [] } = useUsers({ active: true });
+  const { data: planData } = useEventPlan(id);
   const updateEvent = useUpdateEvent(id);
   const addCoordinator = useAddCoordinator(id);
   const removeCoordinator = useRemoveCoordinator(id);
@@ -48,9 +50,10 @@ export default function EventDetailPage() {
   const isMd = user?.role === 'MD';
   const canManage =
     isMd || isCreator || event.coordinators.some((coordinator) => coordinator.user_id === user?.id);
-  const unassigned = users.filter(
-    (person) => !event.coordinators.some((coordinator) => coordinator.user_id === person.id),
-  );
+  // An event under the approval workflow takes its estimate from the plan and
+  // spends only against the approved budget; an older event keeps the old controls.
+  const planState = planData?.plan?.state ?? null;
+  const spendOpen = planState === null || planState === 'APPROVED';
 
   return (
     <div className="space-y-6">
@@ -84,7 +87,7 @@ export default function EventDetailPage() {
           <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">Estimated Budget</h2>
           <p className="mt-2 text-2xl font-bold text-slate-900">{formatMoney(event.budget_estimated)}</p>
 
-          {canManage ? (
+          {canManage && !planData?.plan ? (
             <form
               className="mt-4 flex gap-2"
               onSubmit={(submitted) => {
@@ -149,18 +152,14 @@ export default function EventDetailPage() {
 
           {isMd || isCreator ? (
             <div className="mt-4 flex gap-2">
-              <select
-                value={newCoordinator}
-                onChange={(changed) => setNewCoordinator(changed.target.value)}
-                className="h-9 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm outline-none"
-              >
-                <option value="">Add a coordinator...</option>
-                {unassigned.map((person) => (
-                  <option key={person.id} value={person.id}>
-                    {person.fullName}
-                  </option>
-                ))}
-              </select>
+              <div className="flex-1">
+                <EmployeePicker
+                  value={newCoordinator}
+                  onChange={setNewCoordinator}
+                  excludeIds={event.coordinators.map((coordinator) => coordinator.user_id)}
+                  placeholder="Add a coordinator..."
+                />
+              </div>
               <Button
                 variant="outline"
                 disabled={!newCoordinator || addCoordinator.isPending}
@@ -176,13 +175,22 @@ export default function EventDetailPage() {
         </div>
       </div>
 
+      {planData ? (
+        <EventPlanPanel eventId={id} data={planData} canManage={canManage} isMd={isMd} {...(user?.id && { currentUserId: user.id })} />
+      ) : null}
+
       <div className="rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="border-b border-slate-200 px-5 py-4">
           <h2 className="text-lg font-bold text-slate-900">Expense Log</h2>
           <p className="text-sm text-slate-500">Every rupee spent, with the receipt attached to it.</p>
         </div>
 
-        {canManage ? (
+        {canManage && !spendOpen ? (
+          <p className="border-b border-slate-100 bg-amber-50 px-5 py-3 text-sm text-amber-900">
+            Expenses open once the budget plan is approved.
+          </p>
+        ) : null}
+        {canManage && spendOpen ? (
           <form
             className="flex flex-wrap items-end gap-3 border-b border-slate-100 bg-slate-50/60 px-5 py-4"
             onSubmit={async (submitted) => {

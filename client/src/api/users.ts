@@ -29,7 +29,7 @@ export const usersApi = {
    * reads no filter but `active`, so page, limit, role and department are not
    * accepted here rather than sent and silently ignored.
    */
-  getUsers: async (params?: { active?: boolean }): Promise<User[]> => {
+  getUsers: async (params?: { active?: boolean; q?: string; limit?: number; department_id?: string }): Promise<User[]> => {
     const response = await axiosClient.get<User[]>('/users', { params });
     return response.data;
   },

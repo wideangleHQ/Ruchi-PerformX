@@ -17,6 +17,7 @@ import {
 import * as ExcelJS from 'exceljs';
 
 import { PrismaService } from '../../prisma/prisma.service';
+import { writeAudit } from '../../common/helpers/audit.helper';
 import { NotificationsService } from '../notifications/notifications.service';
 import { NotifyInput } from '../notifications/notification-channels.constants';
 import { DepartmentScopeService } from '../../common/services/department-scope.service';
@@ -58,6 +59,16 @@ type Applicant = {
   role: role_enum;
   department_id: string | null;
   reporting_to_id: string | null;
+};
+
+/**
+ * The only financial year Leave Management shows for now (FY 2026-27). Applied
+ * server side so a client cannot ask for another year; rows for other years
+ * stay in the database untouched.
+ */
+const FY_WINDOW = {
+  gte: new Date(Date.UTC(LEAVE_FINANCIAL_YEAR, FINANCIAL_YEAR_START_MONTH, 1)),
+  lte: new Date(Date.UTC(LEAVE_FINANCIAL_YEAR + 1, FINANCIAL_YEAR_START_MONTH, 0)),
 };
 
 @Injectable()
@@ -135,13 +146,28 @@ export class LeaveService {
       }
     }
 
+    if (start < FY_WINDOW.gte || start > FY_WINDOW.lte) {
+      failures.push('Leave can only be applied for FY 2026-27 (1 April 2026 to 31 March 2027).');
+    }
+
     const year = financialYearOf(start);
     if (type.is_paid && days > 0) {
       const balance = await this.ensureBalance(user.sub, type, year);
-      const remaining = remainingDays(balance);
+      // Pending days are not deducted until approval, but they are spoken for.
+      const pending = await this.prisma.leave_applications.aggregate({
+        _sum: { days_count: true },
+        where: {
+          user_id: user.sub,
+          leave_type_id: type.id,
+          status: leave_status_enum.PENDING,
+          start_date: FY_WINDOW,
+        },
+      });
+      const held = Number(pending._sum.days_count ?? 0);
+      const remaining = remainingDays(balance) - held;
       if (remaining < days) {
         failures.push(
-          `Your ${type.name} balance is ${remaining} day(s) and this application needs ${days}.`,
+          `Your ${type.name} balance is ${remaining} day(s)${held ? `, after ${held} pending` : ''}, and this application needs ${days}.`,
         );
       }
     }
@@ -155,17 +181,29 @@ export class LeaveService {
     }
 
     const managerId = await this.resolveManagerId(applicant);
-    const application = await this.prisma.leave_applications.create({
-      data: {
-        user_id: user.sub,
-        leave_type_id: type.id,
-        start_date: start,
-        end_date: end,
-        days_count: new Prisma.Decimal(days),
+    const application = await this.prisma.$transaction(async (tx) => {
+      const row = await tx.leave_applications.create({
+        data: {
+          user_id: user.sub,
+          leave_type_id: type.id,
+          start_date: start,
+          end_date: end,
+          days_count: new Prisma.Decimal(days),
+          reason: dto.reason.trim(),
+          manager_id: managerId,
+          attachment_url: dto.attachment_url ?? null,
+        },
+      });
+      await writeAudit(tx, {
+        userId: user.sub,
+        action: 'LEAVE_SUBMITTED',
+        entity: 'leave',
+        entityId: row.id,
+        after: { type: type.name, start_date: dto.start_date, end_date: dto.end_date, days, status: 'PENDING', approver: managerId },
         reason: dto.reason.trim(),
-        manager_id: managerId,
-        attachment_url: dto.attachment_url ?? null,
-      },
+        description: `${type.name} for ${days} day${days === 1 ? '' : 's'}`,
+      });
+      return row;
     });
 
     await this.notifySubmitted(application, applicant, type.name, managerId);
@@ -178,14 +216,7 @@ export class LeaveService {
       user_id: user.sub,
       ...(filter.status ? { status: filter.status } : {}),
       ...(filter.leave_type_id ? { leave_type_id: filter.leave_type_id } : {}),
-      ...(filter.year
-        ? {
-            start_date: {
-              gte: new Date(Date.UTC(filter.year, FINANCIAL_YEAR_START_MONTH, 1)),
-              lte: new Date(Date.UTC(filter.year + 1, FINANCIAL_YEAR_START_MONTH, 0)),
-            },
-          }
-        : {}),
+      start_date: FY_WINDOW,
     };
     return this.paginate(where, filter);
   }
@@ -242,15 +273,10 @@ export class LeaveService {
       ...(targetUserIds ? { user_id: { in: targetUserIds } } : {}),
       ...(filter.status ? { status: filter.status } : {}),
       ...(filter.leave_type_id ? { leave_type_id: filter.leave_type_id } : {}),
-      ...(filter.year
-        ? {
-            start_date: {
-              gte: new Date(Date.UTC(filter.year, FINANCIAL_YEAR_START_MONTH, 1)),
-              lte: new Date(Date.UTC(filter.year + 1, FINANCIAL_YEAR_START_MONTH, 0)),
-            },
-          }
-        : {}),
-      ...(filter.start_date ? { start_date: { gte: parseDateOnly(filter.start_date) } } : {}),
+      start_date: {
+        ...FY_WINDOW,
+        ...(filter.start_date && { gte: parseDateOnly(filter.start_date) }),
+      },
       ...(filter.end_date ? { end_date: { lte: parseDateOnly(filter.end_date) } } : {}),
     };
 
@@ -324,22 +350,33 @@ export class LeaveService {
       throw new ForbiddenException('This application is not yours to withdraw');
     }
 
-    const withdrawn = await this.prisma.leave_applications.updateMany({
-      where: {
-        id,
-        user_id: user.sub,
-        status: leave_status_enum.PENDING,
-      },
-      data: {
-        status: leave_status_enum.CANCELLED,
-        cancelled_by_id: user.sub,
-        cancelled_at: new Date(),
-        updated_at: new Date(),
-      },
+    await this.prisma.$transaction(async (tx) => {
+      const withdrawn = await tx.leave_applications.updateMany({
+        where: {
+          id,
+          user_id: user.sub,
+          status: leave_status_enum.PENDING,
+        },
+        data: {
+          status: leave_status_enum.CANCELLED,
+          cancelled_by_id: user.sub,
+          cancelled_at: new Date(),
+          updated_at: new Date(),
+        },
+      });
+      if (withdrawn.count === 0) {
+        throw new ConflictException('Only a pending application can be withdrawn');
+      }
+      await writeAudit(tx, {
+        userId: user.sub,
+        action: 'LEAVE_WITHDRAWN',
+        entity: 'leave',
+        entityId: id,
+        before: { status: 'PENDING' },
+        after: { status: 'CANCELLED' },
+        description: 'Withdrawn by the applicant',
+      });
     });
-    if (withdrawn.count === 0) {
-      throw new ConflictException('Only a pending application can be withdrawn');
-    }
 
     const type = await this.getType(application.leave_type_id);
     const people = await lookupUsers(this.prisma, [application.user_id]);
@@ -403,7 +440,7 @@ export class LeaveService {
         throw new ConflictException('Application is no longer pending approval');
       }
 
-      await tx.leave_balances.update({
+      const updated = await tx.leave_balances.update({
         where: {
           user_id_leave_type_id_year: {
             user_id: application.user_id,
@@ -412,6 +449,22 @@ export class LeaveService {
           },
         },
         data: { used: { increment: application.days_count }, updated_at: now },
+      });
+      // Rolls the whole transaction back, status change included.
+      if (type.is_paid && remainingDays(updated) < 0) {
+        throw new ConflictException(
+          'Approving this would take the leave balance below zero.',
+        );
+      }
+      await writeAudit(tx, {
+        userId: user.sub,
+        action: 'LEAVE_APPROVED',
+        entity: 'leave',
+        entityId: id,
+        before: { status: 'PENDING' },
+        after: { status: 'APPROVED', days: Number(application.days_count), approver_role: user.role },
+        reason: dto.remark?.trim() ?? null,
+        description: `Approved, ${Number(application.days_count)} day(s) deducted`,
       });
     });
 
@@ -431,20 +484,32 @@ export class LeaveService {
     await this.assertCanAct(application, user);
 
     const now = new Date();
-    const locked = await this.prisma.leave_applications.updateMany({
-      where: { id, status: leave_status_enum.PENDING },
-      data: {
-        status: leave_status_enum.REJECTED,
-        approved_by_id: user.sub,
-        approved_by_role: user.role,
-        approved_at: now,
-        approval_remark: dto.remark.trim(),
-        updated_at: now,
-      },
+    await this.prisma.$transaction(async (tx) => {
+      const locked = await tx.leave_applications.updateMany({
+        where: { id, status: leave_status_enum.PENDING },
+        data: {
+          status: leave_status_enum.REJECTED,
+          approved_by_id: user.sub,
+          approved_by_role: user.role,
+          approved_at: now,
+          approval_remark: dto.remark.trim(),
+          updated_at: now,
+        },
+      });
+      if (locked.count === 0) {
+        throw new ConflictException('Application is no longer pending approval');
+      }
+      await writeAudit(tx, {
+        userId: user.sub,
+        action: 'LEAVE_REJECTED',
+        entity: 'leave',
+        entityId: id,
+        before: { status: 'PENDING' },
+        after: { status: 'REJECTED', approver_role: user.role },
+        reason: dto.remark.trim(),
+        description: 'Rejected',
+      });
     });
-    if (locked.count === 0) {
-      throw new ConflictException('Application is no longer pending approval');
-    }
 
     const type = await this.getType(application.leave_type_id);
     await this.notifyDecision(
@@ -499,6 +564,16 @@ export class LeaveService {
         },
         data: { used: { decrement: application.days_count }, updated_at: now },
       });
+      await writeAudit(tx, {
+        userId: user.sub,
+        action: 'LEAVE_CANCELLED_BY_HR',
+        entity: 'leave',
+        entityId: id,
+        before: { status: 'APPROVED' },
+        after: { status: 'CANCELLED', days_credited: Number(application.days_count) },
+        reason: dto.cancellation_reason.trim(),
+        description: 'Approved leave cancelled and balance credited back',
+      });
     });
 
     await this.notifyDecision(
@@ -530,7 +605,7 @@ export class LeaveService {
     const rows = await this.prisma.leave_applications.findMany({
       where: {
         status: leave_status_enum.APPROVED,
-        start_date: { lte: to },
+        start_date: { lte: to < FY_WINDOW.lte ? to : FY_WINDOW.lte, gte: FY_WINDOW.gte },
         end_date: { gte: from },
         ...(visible === null
           ? {}
@@ -553,7 +628,7 @@ export class LeaveService {
    * from existing database records. Does not fabricate or insert missing balances.
    */
   async myBalance(user: JwtPayload, yearParam?: number) {
-    const year = yearParam ?? LEAVE_FINANCIAL_YEAR;
+    const year = LEAVE_FINANCIAL_YEAR;
 
     const rows = await this.prisma.leave_balances.findMany({
       where: {
@@ -604,7 +679,7 @@ export class LeaveService {
    * Supports search by name, username, email, and personnel_number.
    */
   async listBalances(filter: LeaveBalanceFilterDto, caller?: JwtPayload) {
-    const year = filter.year ?? LEAVE_FINANCIAL_YEAR;
+    const year = LEAVE_FINANCIAL_YEAR;
     const page = filter.page ?? 1;
     const limit = filter.limit ?? 50;
 
@@ -809,7 +884,7 @@ export class LeaveService {
 
   /** Get audit trail of leave balance adjustments */
   async getAdjustments(userId: string, year?: number) {
-    const targetYear = year ?? LEAVE_FINANCIAL_YEAR;
+    const targetYear = LEAVE_FINANCIAL_YEAR;
     const adjustments = await this.prisma.leave_balance_adjustments.findMany({
       where: {
         user_id: userId,
@@ -829,7 +904,7 @@ export class LeaveService {
 
   /** Detailed leave balance summary for an individual employee */
   async getEmployeeLeaveSummary(userId: string, year?: number, caller?: JwtPayload) {
-    const targetYear = year ?? LEAVE_FINANCIAL_YEAR;
+    const targetYear = LEAVE_FINANCIAL_YEAR;
     const user = await this.prisma.users.findUnique({
       where: { id: userId },
       select: {
@@ -1024,6 +1099,9 @@ export class LeaveService {
     const month = query.month ?? now.getUTCMonth() + 1;
     const { start, end } = monthRange(year, month);
     const financialYear = financialYearOf(start);
+    if (financialYear !== LEAVE_FINANCIAL_YEAR) {
+      throw new BadRequestException('Leave reports cover FY 2026-27 only');
+    }
 
     const applications = await this.prisma.leave_applications.findMany({
       where: {

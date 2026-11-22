@@ -82,7 +82,8 @@ export function TaskForm({ onSuccess, taskType = 'OFFICIAL' }: TaskFormProps) {
       (a) =>
         a.fullName?.toLowerCase().includes(query) ||
         a.email?.toLowerCase().includes(query) ||
-        a.username?.toLowerCase().includes(query),
+        a.username?.toLowerCase().includes(query) ||
+        a.personnelNumber?.toLowerCase().includes(query),
     );
   }, [assignees, employeeSearch]);
 
@@ -446,7 +447,7 @@ export function TaskForm({ onSuccess, taskType = 'OFFICIAL' }: TaskFormProps) {
           <div className="mt-2">
             <Input
               type="text"
-              placeholder="Search employees..."
+              placeholder="Search by name or employee code..."
               value={employeeSearch}
               onChange={(e) => setEmployeeSearch(e.target.value)}
               className="text-sm"
@@ -478,7 +479,7 @@ export function TaskForm({ onSuccess, taskType = 'OFFICIAL' }: TaskFormProps) {
                       }}
                       className="h-4 w-4 rounded border-gray-300 text-green-600"
                     />
-                    <span className="font-medium text-gray-900">{assignee.fullName}</span>
+                    <span className="font-medium text-gray-900">{assignee.fullName}{assignee.personnelNumber ? ` (${assignee.personnelNumber})` : ''}</span>
                     <span className="text-xs text-gray-500">
                       {assignee.department?.name ?? ''}
                     </span>

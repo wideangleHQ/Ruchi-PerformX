@@ -14,6 +14,7 @@ import {
 import { attachUsers } from '../../common/helpers/user-lookup.helper';
 import { JwtPayload } from '../../common/types/jwt-payload.type';
 import { PrismaService } from '../../prisma/prisma.service';
+import { writeAudit } from '../../common/helpers/audit.helper';
 import { NotificationsService } from '../notifications/notifications.service';
 import { RndService } from '../rnd/rnd.service';
 import { OVERSIGHT_ROLES } from '../rnd/rnd-visibility';
@@ -758,7 +759,7 @@ export class ProjectsService {
     action: ActivityAction,
     description: string,
   ) {
-    return tx.project_activity_logs.create({
+    const row = await tx.project_activity_logs.create({
       data: {
         project_id: projectId,
         actor_id: actorId,
@@ -766,6 +767,9 @@ export class ProjectsService {
         description,
       },
     });
+    // The central trail gets the same entry, in the same transaction.
+    await writeAudit(tx, { userId: actorId, action: `PROJECT_${action}`, entity: 'projects', entityId: projectId, description });
+    return row;
   }
 
   /** The PROJECT_INVITED payload for one recipient. */

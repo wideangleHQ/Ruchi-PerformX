@@ -5,7 +5,7 @@ import { Plus, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { KpiContribution, KpiContributionPayload } from '@/api/kpi';
-import { useUserOptions } from '@/components/pickers';
+import { EmployeePicker } from '@/components/EmployeePicker';
 
 export interface ShareRow {
   user_id: string;
@@ -71,7 +71,11 @@ export function KpiSharesDialog({
   isPending?: boolean;
   error?: string | null;
 }) {
-  const users = useUserOptions();
+  const [names, setNames] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      current.flatMap((entry) => (entry.user_id_user?.full_name ? [[entry.user_id, entry.user_id_user.full_name]] : [])),
+    ),
+  );
   const [rows, setRows] = useState<ShareRow[]>(
     current.length > 0
       ? current.map((entry) => ({ user_id: entry.user_id, share: String(Number(entry.share)) }))
@@ -130,19 +134,18 @@ export function KpiSharesDialog({
 
           {rows.map((row, index) => (
             <div key={index} className="flex items-center gap-2">
-              <select
-                aria-label={`Person ${index + 1}`}
-                className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
-                value={row.user_id}
-                onChange={(event) => setRow(index, { user_id: event.target.value })}
-              >
-                <option value="">Select a person</option>
-                {users.map((user) => (
-                  <option key={user.id} value={user.id}>
-                    {user.fullName}
-                  </option>
-                ))}
-              </select>
+              <div className="flex-1">
+                <EmployeePicker
+                  ariaLabel={`Person ${index + 1}`}
+                  value={row.user_id}
+                  label={names[row.user_id]}
+                  excludeIds={rows.map((r) => r.user_id).filter((id) => id && id !== row.user_id)}
+                  onChange={(id, user) => {
+                    setRow(index, { user_id: id });
+                    if (user) setNames((current) => ({ ...current, [id]: user.fullName }));
+                  }}
+                />
+              </div>
               <Input
                 aria-label={`Share ${index + 1}`}
                 type="number"

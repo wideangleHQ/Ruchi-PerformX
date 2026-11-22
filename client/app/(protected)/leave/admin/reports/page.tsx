@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/AuthContext';
-import { leaveApi } from '@/api/leave';
+import { LEAVE_FINANCIAL_YEAR, leaveApi } from '@/api/leave';
 import { useMonthlyLeaveReport } from '@/hooks/useLeave';
 import { canReadLeaveReports } from '@/components/leave/access';
 
@@ -22,11 +22,18 @@ const MONTHS = [
  * screen because the number is otherwise quietly wrong to anyone reconciling it
  * against a payroll cutoff.
  */
+/** April of the pinned financial year through March of the next. */
+const FY_MONTHS = Array.from({ length: 12 }, (_, i) => ({
+  month: ((3 + i) % 12) + 1,
+  year: LEAVE_FINANCIAL_YEAR + (3 + i >= 12 ? 1 : 0),
+}));
+
 export default function LeaveReportsPage() {
   const { user } = useAuth();
   const now = new Date();
-  const [month, setMonth] = useState(now.getMonth() + 1);
-  const [year, setYear] = useState(now.getFullYear());
+  const current = FY_MONTHS.find((p) => p.month === now.getMonth() + 1 && p.year === now.getFullYear());
+  const [month, setMonth] = useState((current ?? FY_MONTHS[0]!).month);
+  const [year, setYear] = useState((current ?? FY_MONTHS[0]!).year);
   const [exporting, setExporting] = useState(false);
 
   const allowed = canReadLeaveReports(user?.role);
@@ -86,24 +93,17 @@ export default function LeaveReportsPage() {
 
       <div className="flex flex-wrap items-center gap-3">
         <select
-          value={month}
-          onChange={(e) => setMonth(Number(e.target.value))}
+          value={`${year}-${month}`}
+          onChange={(e) => {
+            const [y, m] = e.target.value.split('-').map(Number);
+            setYear(y!);
+            setMonth(m!);
+          }}
           className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm"
         >
-          {MONTHS.map((name, index) => (
-            <option key={name} value={index + 1}>
-              {name}
-            </option>
-          ))}
-        </select>
-        <select
-          value={year}
-          onChange={(e) => setYear(Number(e.target.value))}
-          className="h-9 rounded-lg border border-slate-200 bg-white px-3 text-sm"
-        >
-          {[year + 1, year, year - 1, year - 2].map((option) => (
-            <option key={option} value={option}>
-              {option}
+          {FY_MONTHS.map(({ month: m, year: y }) => (
+            <option key={`${y}-${m}`} value={`${y}-${m}`}>
+              {MONTHS[m - 1]} {y}
             </option>
           ))}
         </select>

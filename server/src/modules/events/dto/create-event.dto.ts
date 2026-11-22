@@ -33,6 +33,15 @@ export class CreateEventDto {
   budgetEstimated?: string;
 
   @IsOptional()
+  @IsString()
+  @MaxLength(4000)
+  objectives?: string;
+
+  @IsOptional()
+  @IsUUID()
+  departmentId?: string;
+
+  @IsOptional()
   @IsArray()
   @ArrayUnique()
   @IsUUID(undefined, { each: true })

@@ -1673,3 +1673,261 @@ model kpi_revisions {
 
   @@index([kpi_id, created_at])
 }
+
+// ---------------------------------------------------------------------------
+// Phase 3: enterprise workflows. Every table below is new and nothing existing
+// was altered, so the running API is unaffected until the migration is applied.
+// Like `event_expenses`, they hold plain uuids rather than foreign keys; the
+// services check that the records they point at exist and are visible.
+// ---------------------------------------------------------------------------
+
+/// Files for any record, one table so every module shares one uploader, one
+/// signing path and one place to check what is stored. `entity_type` says which
+/// module record `entity_id` is.
+model workspace_documents {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  entity_type    String    @db.VarChar(30)
+  entity_id      String    @db.Uuid
+  kind           String    @db.VarChar(30)
+  file_name      String    @db.VarChar(255)
+  storage_path   String    @db.VarChar(500)
+  file_type      String?   @db.VarChar(120)
+  file_size_kb   Int?
+  note           String?
+  uploaded_by_id String    @db.Uuid
+  created_at     DateTime  @default(now()) @db.Timestamptz(6)
+  deleted_at     DateTime? @db.Timestamptz(6)
+
+  @@index([entity_type, entity_id, deleted_at])
+}
+
+/// One experiment inside an R&D project (`projects.is_rnd`). `stage` is where
+/// the work is; `review_state` is where its sign-off is. They move separately.
+model rnd_experiments {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  project_id       String    @db.Uuid
+  title            String    @db.VarChar(255)
+  objective        String
+  hypothesis       String
+  expected_outcome String
+  stage            String    @default("PLANNED") @db.VarChar(20)
+  priority         String    @default("MEDIUM") @db.VarChar(20)
+  owner_id         String    @db.Uuid
+  start_date       DateTime? @db.Date
+  due_date         DateTime? @db.Date
+  findings         String?
+  observations     String?
+  conclusion       String?
+  review_state     String    @default("DRAFT") @db.VarChar(20)
+  submitted_at     DateTime? @db.Timestamptz(6)
+  reviewed_by_id   String?   @db.Uuid
+  reviewed_at      DateTime? @db.Timestamptz(6)
+  review_comment   String?
+  created_by_id    String    @db.Uuid
+  created_at       DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime  @default(now()) @db.Timestamptz(6)
+  deleted_at       DateTime? @db.Timestamptz(6)
+
+  @@index([project_id, deleted_at])
+  @@index([owner_id, deleted_at])
+  @@index([stage, review_state])
+}
+
+model rnd_experiment_members {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  experiment_id String   @db.Uuid
+  user_id       String   @db.Uuid
+  added_by_id   String   @db.Uuid
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  @@unique([experiment_id, user_id])
+}
+
+/// Append only: progress notes, stage moves and review decisions, in order.
+model rnd_experiment_updates {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  experiment_id String   @db.Uuid
+  author_id     String   @db.Uuid
+  kind          String   @db.VarChar(20)
+  note          String?
+  from_stage    String?  @db.VarChar(20)
+  to_stage      String?  @db.VarChar(20)
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([experiment_id, created_at])
+}
+
+/// Planned is what the lead estimates, allocated is what the oversight team
+/// releases, spent is what has been used. Allocated never exceeds planned and
+/// spent never exceeds allocated, so each step is a decision someone made.
+model project_budget_lines {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  project_id       String   @db.Uuid
+  category         String   @db.VarChar(60)
+  description      String   @db.VarChar(255)
+  planned_amount   Decimal  @db.Decimal(14, 2)
+  allocated_amount Decimal  @default(0) @db.Decimal(14, 2)
+  spent_amount     Decimal  @default(0) @db.Decimal(14, 2)
+  created_by_id    String   @db.Uuid
+  created_at       DateTime @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([project_id])
+}
+
+model project_resources {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  project_id    String    @db.Uuid
+  kind          String    @db.VarChar(20)
+  name          String    @db.VarChar(255)
+  user_id       String?   @db.Uuid
+  unit          String    @default("units") @db.VarChar(20)
+  planned_qty   Decimal   @db.Decimal(10, 2)
+  allocated_qty Decimal   @default(0) @db.Decimal(10, 2)
+  needed_from   DateTime? @db.Date
+  needed_to     DateTime? @db.Date
+  notes         String?
+  created_by_id String    @db.Uuid
+  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@index([project_id])
+}
+
+/// A risk, a blocker or a dependency, kept in one list because they are worked
+/// the same way: somebody owns it, it has a state, and it is resolved or not.
+model project_risks {
+  id                    String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  project_id            String    @db.Uuid
+  kind                  String    @db.VarChar(15)
+  title                 String    @db.VarChar(255)
+  description           String?
+  severity              String    @default("MEDIUM") @db.VarChar(10)
+  status                String    @default("OPEN") @db.VarChar(15)
+  owner_id              String?   @db.Uuid
+  mitigation            String?
+  due_date              DateTime? @db.Date
+  depends_on_project_id String?   @db.Uuid
+  created_by_id         String    @db.Uuid
+  created_at            DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime  @default(now()) @db.Timestamptz(6)
+  resolved_at           DateTime? @db.Timestamptz(6)
+
+  @@index([project_id, status])
+}
+
+/// The approval half of an event. An event with a row here is under the budget
+/// workflow; one without is older than it and behaves as it always did.
+model event_plans {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  event_id         String    @unique @db.Uuid
+  objectives       String?
+  department_id    String?   @db.Uuid
+  owner_id         String    @db.Uuid
+  state            String    @default("DRAFT") @db.VarChar(15)
+  approved_budget  Decimal?  @db.Decimal(12, 2)
+  revision         Int       @default(1)
+  submitted_at     DateTime? @db.Timestamptz(6)
+  submitted_by_id  String?   @db.Uuid
+  decided_at       DateTime? @db.Timestamptz(6)
+  decided_by_id    String?   @db.Uuid
+  decision_comment String?
+  created_at       DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime  @default(now()) @db.Timestamptz(6)
+}
+
+model event_budget_lines {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  event_id      String   @db.Uuid
+  category      String   @db.VarChar(60)
+  description   String   @db.VarChar(255)
+  vendor_id     String?  @db.Uuid
+  vendor_name   String?  @db.VarChar(255)
+  amount        Decimal  @db.Decimal(12, 2)
+  created_by_id String   @db.Uuid
+  created_at    DateTime @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([event_id])
+}
+
+/// Append only. Every submission and decision, with the budget it was about.
+model event_approvals {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  event_id     String   @db.Uuid
+  action       String   @db.VarChar(20)
+  by_id        String   @db.Uuid
+  comment      String?
+  budget_total Decimal  @db.Decimal(12, 2)
+  revision     Int
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([event_id, created_at])
+}
+
+/// What a company asset is, as a thing with a life: where it came from, what
+/// condition it is in and whether it is available. One row per asset.
+model asset_lifecycle {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  asset_id         String    @unique @db.Uuid
+  asset_tag        String    @unique @db.VarChar(60)
+  category         String    @db.VarChar(60)
+  make_model       String?   @db.VarChar(255)
+  serial_number    String?   @db.VarChar(120)
+  specifications   String?
+  purchase_date    DateTime? @db.Date
+  purchase_cost    Decimal?  @db.Decimal(12, 2)
+  supplier         String?   @db.VarChar(255)
+  warranty_until   DateTime? @db.Date
+  next_service_due DateTime? @db.Date
+  condition        String    @default("GOOD") @db.VarChar(15)
+  availability     String    @default("IN_USE") @db.VarChar(20)
+  department_id    String?   @db.Uuid
+  registered_by_id String    @db.Uuid
+  retired_at       DateTime? @db.Timestamptz(6)
+  disposal_method  String?   @db.VarChar(60)
+  disposed_at      DateTime? @db.Timestamptz(6)
+  created_at       DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@index([availability])
+  @@index([department_id])
+}
+
+/// Append only. Registration, every custody and department move, maintenance,
+/// condition changes and retirement. A transfer adds a row; none is rewritten.
+model asset_events {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  asset_id           String   @db.Uuid
+  kind               String   @db.VarChar(30)
+  from_user_id       String?  @db.Uuid
+  to_user_id         String?  @db.Uuid
+  from_department_id String?  @db.Uuid
+  to_department_id   String?  @db.Uuid
+  note               String?
+  cost               Decimal? @db.Decimal(12, 2)
+  by_id              String   @db.Uuid
+  created_at         DateTime @default(now()) @db.Timestamptz(6)
+
+  @@index([asset_id, created_at])
+}
+
+/// A sensitive lifecycle action waiting for a decision.
+model asset_requests {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  asset_id         String    @db.Uuid
+  kind             String    @db.VarChar(20)
+  status           String    @default("PENDING") @db.VarChar(12)
+  reason           String
+  disposal_method  String?   @db.VarChar(60)
+  to_user_id       String?   @db.Uuid
+  to_department_id String?   @db.Uuid
+  requested_by_id  String    @db.Uuid
+  decided_by_id    String?   @db.Uuid
+  decided_at       DateTime? @db.Timestamptz(6)
+  decision_comment String?
+  created_at       DateTime  @default(now()) @db.Timestamptz(6)
+
+  @@index([asset_id, status])
+  @@index([status, created_at])
+}

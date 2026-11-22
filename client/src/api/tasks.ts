@@ -29,6 +29,12 @@ export const tasksApi = {
     priority?: string;
     title?: string;
     assigneeId?: string;
+  assignedToId?: string;
+  ownerDepartmentId?: string;
+  ownerDepartmentIds?: string;
+  state?: string;
+  createdFrom?: string;
+  createdTo?: string;
     page?: number;
     limit?: number;
   }): Promise<PaginatedResponse<Task>> => {
@@ -149,6 +155,12 @@ export const tasksApi = {
       priority?: string;
       title?: string;
       assigneeId?: string;
+  assignedToId?: string;
+  ownerDepartmentId?: string;
+  ownerDepartmentIds?: string;
+  state?: string;
+  createdFrom?: string;
+  createdTo?: string;
       page?: number;
       limit?: number;
     }): Promise<PaginatedResponse<Task>> => {

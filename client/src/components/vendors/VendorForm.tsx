@@ -9,7 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { CreateVendorPayload, Vendor } from '@/api/vendors';
 import { useVendorCategories } from '@/hooks/useVendors';
-import { useDepartmentOptions, useUserOptions } from '@/components/pickers';
+import { useDepartmentOptions } from '@/components/pickers';
+import { EmployeePicker } from '@/components/EmployeePicker';
 
 /**
  * Section 1 fields, one for one with the `vendors` columns the create DTO
@@ -112,10 +113,11 @@ export function VendorForm({
 }) {
   const { data: categories } = useVendorCategories();
   const departments = useDepartmentOptions();
-  const users = useUserOptions();
 
   const {
     register,
+    watch,
+    setValue,
     handleSubmit,
     formState: { errors },
   } = useForm<VendorFormValues>({
@@ -218,25 +220,11 @@ export function VendorForm({
         </p>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Field label="Internal owner" error={errors.owner_id?.message}>
-            <select {...register('owner_id')} className={selectClass}>
-              <option value="">Select an owner</option>
-              {users.map((user) => (
-                <option key={user.id} value={user.id}>
-                  {user.fullName}
-                </option>
-              ))}
-            </select>
+            <EmployeePicker value={watch('owner_id') ?? ''} onChange={(id) => setValue('owner_id', id, { shouldDirty: true, shouldValidate: true })} />
           </Field>
 
           <Field label="Secondary owner" error={errors.secondary_owner_id?.message}>
-            <select {...register('secondary_owner_id')} className={selectClass}>
-              <option value="">Not set</option>
-              {users.map((user) => (
-                <option key={user.id} value={user.id}>
-                  {user.fullName}
-                </option>
-              ))}
-            </select>
+            <EmployeePicker value={watch('secondary_owner_id') ?? ''} onChange={(id) => setValue('secondary_owner_id', id, { shouldDirty: true })} pinned={{ id: '', label: 'Not set' }} />
           </Field>
 
           <Field label="Internal department" error={errors.department_id?.message}>

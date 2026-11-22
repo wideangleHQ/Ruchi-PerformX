@@ -9,6 +9,7 @@ import {
   CreateKpiPayload,
   CreateKpiRevisionPayload,
   KpiContributionPayload,
+  KpiHistoryEntry,
   KpiStatus,
   RecordKpiUpdatePayload,
   UpdateKpiPayload,
@@ -20,12 +21,14 @@ import {
   useKpi,
   useKpiMessages,
   usePostKpiMessage,
+  useReassignKpiOwner,
   useRecordKpiUpdate,
   useSetKpiContributions,
   useTickKpiMilestone,
   useUpdateKpi,
 } from '@/hooks/useKpi';
 import { MessagesPanel } from '@/components/projects/MessagesPanel';
+import { EmployeePicker } from '@/components/EmployeePicker';
 import { KpiFormDialog } from '@/components/kpi/kpi-form-dialog';
 import { KpiRevisionDialog } from '@/components/kpi/kpi-revision-dialog';
 import { KpiSharesDialog } from '@/components/kpi/kpi-shares-dialog';
@@ -60,6 +63,35 @@ function errorMessage(error: unknown) {
  * department reach of a HOD, so a button here that the server refuses shows
  * its message rather than doing anything.
  */
+const HISTORY_LABELS: Record<string, string> = {
+  KPI_CREATED: 'Created',
+  KPI_UPDATED: 'Edited',
+  KPI_STATUS_CHANGED: 'Status changed',
+  KPI_OWNER_CHANGED: 'Owner changed',
+  KPI_VALUE_RECORDED: 'Value entered',
+  KPI_REVISED: 'Target or weight revised',
+  KPI_ALLOCATION_CHANGED: 'Shares changed',
+  KPI_MILESTONE_TICKED: 'Milestone updated',
+};
+
+/** The old and new values of what changed, or the status move, as one short line. */
+function describeChange(entry: KpiHistoryEntry): string {
+  const { before, after } = entry;
+  if (!after) return '';
+  if (entry.action === 'KPI_STATUS_CHANGED') {
+    const move = `${String(after.description ?? `${before?.status ?? ''} to ${after.status ?? ''}`)}`;
+    return after.reason ? `${move}: ${String(after.reason)}` : move;
+  }
+  if (entry.action === 'KPI_VALUE_RECORDED') {
+    return `${String(before?.actual_value ?? 'first value')} to ${String(after.actual_value ?? after.binary_done ?? after.rating ?? '')}${after.reason ? `, ${String(after.reason)}` : ''}`;
+  }
+  if (entry.action === 'KPI_REVISED') return `${after.reason ?? 'Revised'}`;
+  if (entry.action === 'KPI_OWNER_CHANGED') return 'ownership and department moved together';
+  return Object.keys(after)
+    .map((key) => `${key.replace(/_/g, ' ')}: ${before?.[key] ?? 'empty'} to ${typeof after[key] === 'object' ? 'updated' : String(after[key])}`)
+    .join('; ');
+}
+
 export function KpiDetailSheet({ id, onClose }: { id: string; onClose: () => void }) {
   const { user } = useAuth();
   const { data: kpi, isLoading } = useKpi(id);
@@ -68,6 +100,8 @@ export function KpiDetailSheet({ id, onClose }: { id: string; onClose: () => voi
   const changeStatus = useChangeKpiStatus();
   const approve = useApproveKpi();
   const updateKpi = useUpdateKpi();
+  const reassign = useReassignKpiOwner();
+  const [newOwner, setNewOwner] = useState('');
   const createRevision = useCreateKpiRevision();
   const setContributions = useSetKpiContributions();
   const [view, setView] = useState<'details' | 'chat'>('details');
@@ -95,6 +129,7 @@ export function KpiDetailSheet({ id, onClose }: { id: string; onClose: () => voi
   // Same people as Edit, and the server still decides.
   const canRevise = canEdit && kpi?.status === 'PUBLISHED';
   const canShare = canEdit && kpi?.scope !== 'INDIVIDUAL';
+  const canReassign = live && isAuthority && kpi?.scope === 'INDIVIDUAL';
   const canSubmit = kpi?.status === 'DRAFT' && isCreator;
   const canApprove = kpi?.status === 'PENDING_APPROVAL' && isAuthority && !isOwner;
   const canSendBack = kpi?.status === 'PENDING_APPROVAL' && (isAuthority || isCreator);
@@ -423,6 +458,66 @@ export function KpiDetailSheet({ id, onClose }: { id: string; onClose: () => voi
                         <p className="text-xs text-slate-500">
                           {revision.reason} &middot;{' '}
                           {revision.changed_by_id_user?.full_name ?? 'Unknown'}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ) : null}
+
+              {kpi.gap !== null || kpi.actual_value !== null ? (
+                <p className="text-sm text-slate-600">
+                  {kpi.gap !== null
+                    ? kpi.gap === 0
+                      ? 'No gap to the target.'
+                      : `Still ${formatValue(kpi.gap, kpi.unit_symbol)} from the target.`
+                    : ''}{' '}
+                  <span className="text-slate-400">Values on this KPI are entered by hand.</span>
+                </p>
+              ) : null}
+
+              {canReassign ? (
+                <section>
+                  <h3 className="mb-2 text-sm font-semibold text-slate-900">Owner</h3>
+                  <div className="flex gap-2">
+                    <div className="flex-1">
+                      <EmployeePicker
+                        value={newOwner}
+                        onChange={setNewOwner}
+                        excludeIds={kpi.owner_user_id ? [kpi.owner_user_id] : []}
+                        placeholder={`Currently ${kpi.owner_user_id_user?.full_name ?? 'unassigned'}. Search to reassign`}
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={!newOwner || reassign.isPending}
+                      onClick={async () => {
+                        if (await run(() => reassign.mutateAsync({ id, ownerUserId: newOwner }))) setNewOwner('');
+                      }}
+                    >
+                      Reassign
+                    </Button>
+                  </div>
+                </section>
+              ) : null}
+
+              {kpi.history.length > 0 ? (
+                <section>
+                  <h3 className="mb-2 text-sm font-semibold text-slate-900">Change history</h3>
+                  <ul className="space-y-2 text-sm">
+                    {kpi.history.map((entry) => (
+                      <li key={entry.id} className="rounded-lg border border-slate-100 p-3">
+                        <div className="flex justify-between gap-3">
+                          <span className="text-slate-800">{HISTORY_LABELS[entry.action] ?? entry.action}</span>
+                          <span className="shrink-0 text-xs text-slate-400">
+                            {entry.at ? new Date(entry.at).toLocaleDateString() : ''}
+                          </span>
+                        </div>
+                        <p className="text-xs text-slate-500">
+                          {entry.by?.full_name ?? 'Unknown'}
+                          {describeChange(entry) ? ` — ${describeChange(entry)}` : ''}
                         </p>
                       </li>
                     ))}

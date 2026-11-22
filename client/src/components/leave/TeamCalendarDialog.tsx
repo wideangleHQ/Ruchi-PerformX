@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { leaveTypeName } from '@/api/leave';
+import { LEAVE_FINANCIAL_YEAR, leaveTypeName } from '@/api/leave';
 import { useLeaveCalendar, useLeaveTypes } from '@/hooks/useLeave';
 import { WEEKLY_OFF_DAYS, dayKey } from '@/lib/leaveValidation';
 
@@ -20,8 +20,9 @@ type Props = {
  */
 export function TeamCalendarDialog({ open, onClose }: Props) {
   const now = new Date();
-  const [month, setMonth] = useState(now.getMonth() + 1);
-  const [year, setYear] = useState(now.getFullYear());
+  const inFy = now >= new Date(Date.UTC(LEAVE_FINANCIAL_YEAR, 3, 1)) && now < new Date(Date.UTC(LEAVE_FINANCIAL_YEAR + 1, 3, 1));
+  const [month, setMonth] = useState(inFy ? now.getMonth() + 1 : 4);
+  const [year, setYear] = useState(inFy ? now.getFullYear() : LEAVE_FINANCIAL_YEAR);
 
   const { data: applications = [], isLoading } = useLeaveCalendar({ month, year }, open);
   const { data: types = [] } = useLeaveTypes();
@@ -51,6 +52,8 @@ export function TeamCalendarDialog({ open, onClose }: Props) {
 
   const shiftMonth = (step: number) => {
     const next = new Date(Date.UTC(year, month - 1 + step, 1));
+    // FY 2026-27 only: April 2026 to March 2027.
+    if (next < new Date(Date.UTC(LEAVE_FINANCIAL_YEAR, 3, 1)) || next > new Date(Date.UTC(LEAVE_FINANCIAL_YEAR + 1, 2, 1))) return;
     setMonth(next.getUTCMonth() + 1);
     setYear(next.getUTCFullYear());
   };

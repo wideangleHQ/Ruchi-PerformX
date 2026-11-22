@@ -341,3 +341,19 @@ the numeric access code in `sub`. If you see
 valid, this is why.
 
 VMS tokens default to an 8 hour expiry, which matches a shift.
+
+## Phase 3 access rules
+
+No role gained a permission in Phase 3. The new routes reuse the existing ones:
+
+- Experiments and event plans: reading and deciding follow the R&D oversight
+  roles (MD, EA, PA) and, for event budgets, the MD alone. ADMIN is not on the
+  experiment routes or the project planning routes.
+- Project planning: members read, the lead and co-lead plan, and only MD, EA and
+  PA release money or allocate resources.
+- Asset lifecycle: the existing asset rule (holder, MD, EA, PA; HR reads) plus
+  approval by MD, EA or PA who is not the requester.
+
+Each rule is enforced in the service against the row, because `@Roles` cannot
+see who holds an asset or leads a project. The per-route detail is in
+[Enterprise workflows](p3_workflows.md).

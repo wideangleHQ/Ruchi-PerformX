@@ -1,7 +1,6 @@
 'use client';
 
 import { VendorWorkDialog, WorkField } from './VendorWorkDialog';
-import { useUserOptions } from '@/components/pickers';
 import {
   assignmentSchema, clean, contractSchema, deliverableSchema, documentSchema, reviewSchema,
 } from '@/lib/vendorValidation';
@@ -152,14 +151,9 @@ export function DocumentForm({ vendorId, onClose }: FormProps) {
 
 export function DeliverableForm({ vendorId, onClose }: FormProps) {
   const create = useCreateDeliverable();
-  const users = useUserOptions();
   const fields: WorkField[] = [
     { kind: 'text', name: 'name', label: 'Deliverable', wide: true },
-    {
-      kind: 'select', name: 'owner_id', label: 'Owner',
-      options: users.map((user) => ({ value: user.id, label: user.fullName })),
-      hint: 'The employee accountable for it internally',
-    },
+    { kind: 'employee', name: 'owner_id', label: 'Owner', hint: 'The employee accountable for it internally' },
     { kind: 'date', name: 'due_date', label: 'Due' },
     {
       kind: 'select', name: 'status', label: 'Status',

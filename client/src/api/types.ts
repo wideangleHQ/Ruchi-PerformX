@@ -66,6 +66,8 @@ export interface User {
   // multi-department roles it is a comma-joined list, so it is never an id.
   department?: string | null;
   canAccessCareerHR?: boolean;
+  personnelNumber?: string | null;
+  reportingToName?: string | null;
 }
 
 /**
@@ -80,6 +82,7 @@ export interface Assignee {
   email?: string;
   role: Role;
   departmentId?: string | null;
+  personnelNumber?: string | null;
   department?: { id: string; name: string } | null;
 }
 
@@ -280,6 +283,9 @@ export interface Notification {
   message: string;
   isRead: boolean;
   taskId?: string;
+  /** What the notification is about, when the sender recorded it. */
+  entityType?: string;
+  entityId?: string;
   createdAt: string;
 }
 

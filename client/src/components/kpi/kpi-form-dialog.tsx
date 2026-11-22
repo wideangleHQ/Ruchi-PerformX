@@ -14,7 +14,8 @@ import {
   KpiScoringMethod,
   ThresholdBand,
 } from '@/api/kpi';
-import { useDepartmentOptions, useUserOptions } from '@/components/pickers';
+import { useDepartmentOptions } from '@/components/pickers';
+import { EmployeePicker } from '@/components/EmployeePicker';
 import { useProjects } from '@/hooks/useProjects';
 import { useKpiAllocation } from '@/hooks/useKpi';
 import { UnitSearch } from '@/components/kpi/unit-search';
@@ -164,7 +165,6 @@ export function KpiFormDialog({
   initial?: Kpi | null;
 }) {
   const [values, setValues] = useState<FormValues>(EMPTY);
-  const users = useUserOptions();
   const departments = useDepartmentOptions();
   const { data: projects = [] } = useProjects();
   const editing = Boolean(initial);
@@ -278,15 +278,10 @@ export function KpiFormDialog({
 
             {canAssign && !editing && values.scope === 'INDIVIDUAL' ? (
               <Field label="Owner *">
-                <Select
+                <EmployeePicker
                   value={values.owner_user_id}
-                  onChange={(value) => set('owner_user_id', value)}
-                  options={[
-                    [selfId, 'Myself'],
-                    ...users
-                      .filter((user) => user.id !== selfId)
-                      .map((user) => [user.id, user.fullName] as [string, string]),
-                  ]}
+                  onChange={(id) => set('owner_user_id', id)}
+                  pinned={{ id: selfId, label: 'Myself' }}
                 />
               </Field>
             ) : null}

@@ -1,12 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 import { Trash2, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { usersApi } from '@/api/users';
 import { useAddRndTeamMember, useRemoveRndTeamMember, useRndTeam } from '@/hooks/useRnd';
 import { formatRndDate } from '@/components/rnd/report-history';
+import { EmployeePicker } from '@/components/EmployeePicker';
 
 function errorMessage(error: unknown) {
   const response = (error as { response?: { data?: { message?: string | string[] } } })
@@ -26,18 +25,6 @@ export function RndTeamPanel() {
   const removeMutation = useRemoveRndTeamMember();
   const [selected, setSelected] = useState('');
   const [error, setError] = useState<string | null>(null);
-
-  const { data: users = [] } = useQuery({
-    queryKey: ['rnd', 'candidates'],
-    queryFn: () => usersApi.getUsers({ active: true }),
-  });
-
-  const candidates = useMemo(() => {
-    const onTeam = new Set(team.map((member) => member.user_id));
-    return users
-      .filter((user) => !onTeam.has(user.id))
-      .sort((a, b) => a.fullName.localeCompare(b.fullName));
-  }, [users, team]);
 
   const add = async () => {
     if (!selected) return;
@@ -74,18 +61,9 @@ export function RndTeamPanel() {
           </p>
         ) : null}
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-          <select
-            value={selected}
-            onChange={(event) => setSelected(event.target.value)}
-            className="h-9 w-full rounded-lg border border-input bg-white px-3 text-sm outline-none sm:max-w-sm"
-          >
-            <option value="">Select a person...</option>
-            {candidates.map((user) => (
-              <option key={user.id} value={user.id}>
-                {user.fullName} ({user.role})
-              </option>
-            ))}
-          </select>
+          <div className="w-full sm:max-w-sm">
+            <EmployeePicker value={selected} onChange={setSelected} excludeIds={team.map((member) => member.user_id)} />
+          </div>
           <Button
             type="button"
             className="gap-2 bg-green-600 hover:bg-green-700"

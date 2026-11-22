@@ -1,6 +1,6 @@
-import { IsEnum, IsOptional, IsString, IsUUID, IsDateString, IsInt, Min, Max } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsEnum, IsIn, IsOptional, IsString, IsUUID, IsDateString, IsInt, Min, Max } from 'class-validator';
 import { task_status_enum , task_priority_enum, task_type_enum } from '@prisma/client';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 
 export class TaskFilterDto {
   @IsOptional()
@@ -26,6 +26,36 @@ export class TaskFilterDto {
   @IsOptional()
   @IsUUID()
   departmentId?: string;
+
+  /** The department the task sits in now. Dashboard counts group by this, so drilldowns use it. */
+  @IsOptional()
+  @IsUUID()
+  ownerDepartmentId?: string;
+
+  /**
+   * Several current departments at once, comma separated. A dashboard that
+   * leaves some departments out of its totals links here with the ones it
+   * counted, so the list it opens adds up to the number it showed.
+   */
+  @IsOptional()
+  @Transform(({ value }) => (typeof value === 'string' ? value.split(',').filter(Boolean) : value))
+  @IsArray()
+  @ArrayMaxSize(60)
+  @IsUUID('all', { each: true })
+  ownerDepartmentIds?: string[];
+
+  /** The same completed / pending / overdue split the dashboards count with. */
+  @IsOptional()
+  @IsIn(['completed', 'open', 'overdue'])
+  state?: 'completed' | 'open' | 'overdue';
+
+  @IsOptional()
+  @IsDateString()
+  createdFrom?: string;
+
+  @IsOptional()
+  @IsDateString()
+  createdTo?: string;
 
   @IsOptional()
   @IsDateString()

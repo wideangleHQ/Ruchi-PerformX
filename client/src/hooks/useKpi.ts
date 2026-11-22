@@ -1,10 +1,11 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import {
   ChangeKpiStatusPayload,
   CreateKpiPayload,
   CreateKpiRevisionPayload,
+  KpiAnalyticsFilters,
   KpiFilters,
   RecordKpiUpdatePayload,
   ScoreFilters,
@@ -26,6 +27,8 @@ export const useKpis = (filters: KpiFilters = {}) =>
   useQuery({
     queryKey: ['kpi', 'list', filters],
     queryFn: () => kpiApi.getKpis(filters),
+    // Keep the last page on screen while a new filter loads, so the table does not flash empty.
+    placeholderData: keepPreviousData,
   });
 
 export const useKpiAllocation = (
@@ -103,6 +106,22 @@ export const useCreateKpi = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (payload: CreateKpiPayload) => kpiApi.createKpi(payload),
+    onSuccess: () => invalidate(queryClient),
+  });
+};
+
+export const useKpiAnalytics = (filters: KpiAnalyticsFilters = {}) =>
+  useQuery({
+    queryKey: ['kpi', 'analytics', filters],
+    queryFn: () => kpiApi.getAnalytics(filters),
+    placeholderData: keepPreviousData,
+  });
+
+export const useReassignKpiOwner = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ownerUserId }: { id: string; ownerUserId: string }) =>
+      kpiApi.reassignOwner(id, ownerUserId),
     onSuccess: () => invalidate(queryClient),
   });
 };

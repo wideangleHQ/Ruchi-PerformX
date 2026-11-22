@@ -137,13 +137,21 @@ export default function ProfilePage() {
           <h1 className="mt-3 text-3xl font-bold text-slate-900">My Profile</h1>
           <p className="mt-1 text-slate-500">Manage your account details</p>
         </div>
-        <Link
-          href="#edit-profile"
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-2.5 text-sm font-semibold text-green-700 transition hover:bg-green-100"
-        >
-          <PencilLine size={16} />
-          Edit Profile
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/employees/me"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800"
+          >
+            Performance and activity
+          </Link>
+          <Link
+            href="#edit-profile"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-2.5 text-sm font-semibold text-green-700 transition hover:bg-green-100"
+          >
+            <PencilLine size={16} />
+            Edit Profile
+          </Link>
+        </div>
       </div>
 
       {isLoading ? (

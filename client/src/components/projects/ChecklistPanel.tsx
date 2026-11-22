@@ -3,8 +3,6 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useQuery } from '@tanstack/react-query';
-import { usersApi } from '@/api/users';
 import type { ChecklistItem, ChecklistItemPayload } from '@/api/projects';
 import { useCreateChecklistItem, useDeleteChecklistItem, useUpdateChecklistItem } from '@/hooks/useProjects';
 import { checklistItemSchema, compactPayload, type ChecklistItemFormData } from '@/lib/projectValidation';
@@ -12,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PriorityChip, daysUntil, fmtDate, userName } from '@/components/projects/ProjectMeta';
 import { Plus, Trash2 } from 'lucide-react';
+import { EmployeePicker } from '@/components/EmployeePicker';
 
 interface ChecklistPanelProps {
   projectId: string;
@@ -38,12 +37,6 @@ export function ChecklistPanel({
   const createItem = useCreateChecklistItem(projectId);
   const updateItem = useUpdateChecklistItem(projectId);
   const deleteItem = useDeleteChecklistItem(projectId);
-
-  const { data: users = [] } = useQuery({
-    queryKey: ['users', { active: true }],
-    queryFn: () => usersApi.getUsers({ active: true }),
-    enabled: canManage,
-  });
 
   const form = useForm<ChecklistItemFormData>({
     resolver: zodResolver(checklistItemSchema),
@@ -96,17 +89,7 @@ export function ChecklistPanel({
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-gray-600">Assignee</label>
-              <select
-                {...form.register('assigned_to_id')}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-              >
-                <option value="">Unassigned</option>
-                {users.map((user) => (
-                  <option key={user.id} value={user.id}>
-                    {user.fullName}
-                  </option>
-                ))}
-              </select>
+              <EmployeePicker value={form.watch('assigned_to_id') ?? ''} onChange={(id) => form.setValue('assigned_to_id', id, { shouldDirty: true })} pinned={{ id: '', label: 'Unassigned' }} />
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-gray-600">Due date</label>

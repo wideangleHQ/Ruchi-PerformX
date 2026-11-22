@@ -91,7 +91,10 @@ export type NotifyEntityType =
   | 'visit'
   | 'rnd'
   | 'asset'
-  | 'vendor';
+  | 'vendor'
+  | 'event'
+  | 'experiment'
+  | 'asset_item';
 
 export interface NotifyInput {
   recipientId: string;
