@@ -245,7 +245,8 @@ export interface CreateKpiPayload {
   direction?: KpiDirection;
   scoring_method: KpiScoringMethod;
   scoring_config?: KpiScoringConfig;
-  weight: number;
+  /** Department and project KPIs only; the server sets an individual KPI's. */
+  weight?: number;
   period: KpiPeriod;
   period_start: string;
   period_end: string;
@@ -268,6 +269,11 @@ export interface KpiAllocation {
   permitted: number;
   allocated: number;
   remaining: number;
+  /** Sum of the set, and whether management has customized it. */
+  total: number;
+  customized: boolean;
+  /** A customized set that no longer totals 100 and waits on a manager. */
+  needs_review: boolean;
   kpis: { id: string; name: string; weight: number; status: KpiStatus }[];
 }
 
@@ -349,6 +355,17 @@ export interface SetKpiContributionsPayload {
   contributions: KpiContributionPayload[];
 }
 
+export interface KpiWeightEntryPayload {
+  kpi_id: string;
+  weight: number;
+}
+
+export interface SetKpiWeightsPayload {
+  period_start: string;
+  period_end: string;
+  weights: KpiWeightEntryPayload[];
+}
+
 export interface CreateKpiRevisionPayload {
   new_target?: number;
   new_weight?: number;
@@ -417,6 +434,12 @@ export const kpiApi = {
     const response = await axiosClient.get<KpiAllocation>(`/kpis/allocation/${userId}`, {
       params: { period_start: periodStart, period_end: periodEnd },
     });
+    return response.data;
+  },
+
+  /** PUT /kpis/weights/:userId - HOD, EA or MD replace one employee's distribution. */
+  setWeights: async (userId: string, payload: SetKpiWeightsPayload): Promise<KpiAllocation> => {
+    const response = await axiosClient.put<KpiAllocation>(`/kpis/weights/${userId}`, payload);
     return response.data;
   },
 

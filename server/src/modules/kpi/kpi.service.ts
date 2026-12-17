@@ -50,13 +50,20 @@ import {
   acceptsProgress,
   allocation,
   canActOnDepartment,
-  fitsAllocation,
   isAuthority,
   isCountable,
   isLegalMove,
   submittedStatus,
 } from './kpi-lifecycle';
 import { searchUnits } from './kpi-units';
+import {
+  WEIGHT_MANAGER_ROLES,
+  allocatingWhere,
+  describeSet,
+  rebalanceSet,
+  saveDistribution,
+} from './kpi-weights';
+import { SetKpiWeightsDto } from './dto/kpi-weights.dto';
 import {
   KpiScoringConfig,
   PsScoreInput,
@@ -159,6 +166,12 @@ export class KpiService {
     this.assertScopeShape(shaped);
     this.assertModeShape(dto.mode, dto.scoring_method, dto);
 
+    if (dto.scope === 'INDIVIDUAL' && dto.weight !== undefined) {
+      throw new BadRequestException(
+        'The weight of an individual KPI is set by the system and edited by management',
+      );
+    }
+
     const ownKpi = dto.scope === 'INDIVIDUAL' && ownerId === user.sub;
     if (!ownKpi && !isAuthority(user.role)) {
       throw new ForbiddenException(
@@ -202,9 +215,6 @@ export class KpiService {
     const status: kpi_status_enum = dto.save_as_draft
       ? 'DRAFT'
       : submittedStatus(user.role);
-    if (dto.scope === 'INDIVIDUAL' && ownerId && status !== 'DRAFT') {
-      await this.assertAllocation(ownerId, periodStart, periodEnd, dto.weight);
-    }
 
     await this.assertNoDuplicate(
       { owner_user_id: ownerId ?? null, department_id: departmentId, project_id: dto.project_id ?? null, scope: dto.scope },
@@ -230,7 +240,8 @@ export class KpiService {
           direction: dto.direction ?? null,
           scoring_method: dto.scoring_method,
           scoring_config: (dto.scoring_config ?? undefined) as Prisma.InputJsonValue,
-          weight: dto.weight,
+          // An individual KPI starts at 0 and takes its share from rebalanceSet below.
+          weight: dto.scope === 'INDIVIDUAL' ? 0 : (dto.weight ?? 100),
           period: dto.period,
           period_start: periodStart,
           period_end: periodEnd,
@@ -263,14 +274,19 @@ export class KpiService {
         });
       }
 
+      const moved =
+        kpi.owner_user_id && kpi.scope === 'INDIVIDUAL' && ALLOCATING_STATUSES.includes(kpi.status)
+          ? await this.rebalance(tx, kpi.owner_user_id, periodStart, periodEnd, user.sub)
+          : [];
+      const weight = moved.find((m) => m.id === kpi.id)?.after ?? Number(kpi.weight);
       await this.audit(user.sub, 'KPI_CREATED', kpi.id, null, {
         name: kpi.name,
         owner_user_id: kpi.owner_user_id,
         department_id: kpi.department_id,
         status: kpi.status,
-        weight: Number(kpi.weight),
+        weight,
       }, tx, { description: `KPI "${kpi.name}" created as ${kpi.status}` });
-      return kpi;
+      return { ...kpi, weight: new Prisma.Decimal(weight) };
     });
     return created;
   }
@@ -311,10 +327,12 @@ export class KpiService {
     if (periodEnd < periodStart) {
       throw new BadRequestException('The period ends before it starts');
     }
-    const weight = dto.weight ?? Number(kpi.weight);
-    if (kpi.scope === 'INDIVIDUAL' && kpi.owner_user_id && kpi.status !== 'DRAFT') {
-      await this.assertAllocation(kpi.owner_user_id, periodStart, periodEnd, weight, kpi.id);
+    if (kpi.scope === 'INDIVIDUAL' && dto.weight !== undefined) {
+      throw new BadRequestException(
+        'The weight of an individual KPI is edited by management, not on the KPI',
+      );
     }
+    const weight = dto.weight ?? Number(kpi.weight);
     if (dto.name !== undefined || dto.period_start || dto.period_end) {
       await this.assertNoDuplicate(kpi, dto.name ?? kpi.name, periodStart, periodEnd, kpi.id);
     }
@@ -369,9 +387,69 @@ export class KpiService {
       }
       const row = await tx.kpis.update({ where: { id }, data });
       if (changed) await this.audit(user.sub, 'KPI_UPDATED', id, changed.before, changed.after, tx);
+      // A moved period changes which KPIs overlap, for the old window and the new.
+      if (kpi.scope === 'INDIVIDUAL' && kpi.owner_user_id && ALLOCATING_STATUSES.includes(status)) {
+        await this.rebalance(tx, kpi.owner_user_id, periodStart, periodEnd, user.sub);
+        if (periodStart.getTime() !== kpi.period_start.getTime() || periodEnd.getTime() !== kpi.period_end.getTime()) {
+          await this.rebalance(tx, kpi.owner_user_id, kpi.period_start, kpi.period_end, user.sub);
+        }
+      }
       return row;
     });
     return saved;
+  }
+
+  /**
+   * Save a manager's weight distribution for one employee's active KPIs.
+   *
+   * For an HOD, EA, or MD whose reach covers the employee's department (the
+   * Digital Marketing exclusion applies to MD and EA as everywhere else).
+   * Nobody sets their own. The whole set is replaced in one transaction under
+   * the owner's row lock, and the set is marked customized so the system stops
+   * re-splitting it. One audit row per KPI that moved records old and new.
+   *
+   * Throws `ForbiddenException` outside that authority, `NotFoundException`
+   * for an unknown employee, and `BadRequestException` for a set that is not
+   * exactly the employee's active KPIs or does not total 100.
+   */
+  async setWeights(ownerId: string, dto: SetKpiWeightsDto, user: JwtPayload) {
+    if (!WEIGHT_MANAGER_ROLES.includes(user.role)) {
+      throw new ForbiddenException('Only an HOD, the EA, or the MD can edit KPI weights');
+    }
+    if (ownerId === user.sub) {
+      throw new ForbiddenException('Your own KPI weights are set by your manager');
+    }
+    const owner = await this.prisma.users.findFirst({
+      where: { id: ownerId, deleted_at: null, is_active: true },
+      select: { id: true, department_id: true, departments: { select: { name: true } } },
+    });
+    if (!owner) throw new NotFoundException('Employee not found');
+    if (
+      isRestrictedFromDigitalMarketing(user.role) &&
+      isDigitalMarketingDepartment(owner.departments?.name)
+    ) {
+      throw new ForbiddenException('Outside your department scope');
+    }
+    const scope = await this.departmentScope.resolveDepartmentScope(user);
+    if (!canActOnDepartment(user.role, scope, owner.department_id)) {
+      throw new ForbiddenException('That is outside your department');
+    }
+
+    const start = toDateOnly(dto.period_start);
+    const end = toDateOnly(dto.period_end);
+    if (end < start) throw new BadRequestException('The period ends before it starts');
+
+    await this.prisma.$transaction(async (tx) => {
+      const changes = await saveDistribution(tx, ownerId, start, end, dto.weights);
+      for (const c of changes) {
+        await this.audit(user.sub, 'KPI_WEIGHT_SET', c.id, { weight: c.before }, {
+          weight: c.after,
+          owner_user_id: ownerId,
+          department_id: owner.department_id,
+        }, tx, { description: `Weight of "${c.name}" set by management` });
+      }
+    });
+    return this.allocationFor(ownerId, { period_start: dto.period_start, period_end: dto.period_end }, user);
   }
 
   /**
@@ -408,15 +486,24 @@ export class KpiService {
     if (!canActOnDepartment(user.role, scope, owner.department_id)) {
       throw new ForbiddenException('That is outside your department');
     }
-    if (kpi.status !== 'DRAFT') {
-      await this.assertAllocation(newOwnerId, kpi.period_start, kpi.period_end, Number(kpi.weight), kpi.id);
-    }
 
     return this.prisma.$transaction(async (tx) => {
+      // Weight belonged to the old owner's set, so it starts again at 0 in the new one.
       const saved = await tx.kpis.update({
         where: { id },
-        data: { owner_user_id: newOwnerId, department_id: owner.department_id, updated_at: new Date() },
+        data: {
+          owner_user_id: newOwnerId,
+          department_id: owner.department_id,
+          weight: 0,
+          weight_customized: false,
+          updated_at: new Date(),
+        },
       });
+      if (ALLOCATING_STATUSES.includes(kpi.status)) {
+        for (const ownerId of [newOwnerId, kpi.owner_user_id]) {
+          if (ownerId) await this.rebalance(tx, ownerId, kpi.period_start, kpi.period_end, user.sub);
+        }
+      }
       await this.audit(
         user.sub,
         'KPI_OWNER_CHANGED',
@@ -484,26 +571,13 @@ export class KpiService {
       throw new ForbiddenException(`You cannot move this KPI to ${to}`);
     }
 
-    if (
-      from === 'DRAFT' &&
-      to !== 'DELETED' &&
-      kpi.scope === 'INDIVIDUAL' &&
-      kpi.owner_user_id
-    ) {
-      await this.assertAllocation(
-        kpi.owner_user_id,
-        kpi.period_start,
-        kpi.period_end,
-        Number(kpi.weight),
-        kpi.id,
-      );
-    }
-
     const now = new Date();
     const data: Prisma.kpisUpdateInput = {
       status: to,
       ...(from === 'PENDING_APPROVAL' &&
         to === 'PUBLISHED' && { approved_by_id: user.sub, approved_at: now }),
+      // A KPI sent back has no share to hold, and must not bring a stale one into a customized set.
+      ...(to === 'DRAFT' && kpi.scope === 'INDIVIDUAL' && { weight: 0, weight_customized: false }),
       ...(to === 'DELETED' && {
         cancelled_at: now,
         cancel_reason: dto.reason ?? null,
@@ -517,6 +591,13 @@ export class KpiService {
       const { count } = await tx.kpis.updateMany({ where: { id, status: from }, data });
       if (count === 0) {
         throw new BadRequestException('The KPI moved on while you were looking at it');
+      }
+      if (
+        kpi.scope === 'INDIVIDUAL' &&
+        kpi.owner_user_id &&
+        ALLOCATING_STATUSES.includes(from) !== ALLOCATING_STATUSES.includes(to)
+      ) {
+        await this.rebalance(tx, kpi.owner_user_id, kpi.period_start, kpi.period_end, user.sub);
       }
       await this.audit(user.sub, 'KPI_STATUS_CHANGED', id, { status: from }, { status: to }, tx, {
         reason: dto.reason ?? null,
@@ -738,8 +819,8 @@ export class KpiService {
    * reason. This is the only way an approved target moves.
    *
    * Throws `BadRequestException` when neither a target nor a weight is sent,
-   * when the KPI is deleted, or when a new weight does not fit the owner's
-   * allocation.
+   * when the KPI is deleted, or when a weight is sent for an individual KPI,
+   * whose weight is edited through `setWeights`.
    */
   async createRevision(
     id: string,
@@ -757,18 +838,9 @@ export class KpiService {
     if (dto.new_target !== undefined && kpi.mode !== 'QUANTITATIVE') {
       throw new BadRequestException('Only a quantitative KPI has a target to revise');
     }
-    if (
-      dto.new_weight !== undefined &&
-      kpi.scope === 'INDIVIDUAL' &&
-      kpi.owner_user_id &&
-      kpi.status !== 'DRAFT'
-    ) {
-      await this.assertAllocation(
-        kpi.owner_user_id,
-        kpi.period_start,
-        kpi.period_end,
-        dto.new_weight,
-        kpi.id,
+    if (dto.new_weight !== undefined && kpi.scope === 'INDIVIDUAL') {
+      throw new BadRequestException(
+        'The weight of an individual KPI is edited by management, not through a revision',
       );
     }
 
@@ -935,7 +1007,8 @@ export class KpiService {
       user_id: userId,
       permitted: PERMITTED_ALLOCATION,
       ...allocation(rows.map((row) => Number(row.weight))),
-      kpis: rows.map((row) => ({ ...row, weight: Number(row.weight) })),
+      ...describeSet(rows),
+      kpis: rows.map(({ weight_customized: _c, ...row }) => ({ ...row, weight: Number(row.weight) })),
     };
   }
 
@@ -1761,43 +1834,29 @@ export class KpiService {
   }
 
   /** The INDIVIDUAL KPIs holding a share of `ownerId`'s allocation in a period. */
-  private allocatingKpis(ownerId: string, start: Date, end: Date, excludeId?: string) {
+  private allocatingKpis(ownerId: string, start: Date, end: Date) {
     return this.prisma.kpis.findMany({
-      where: {
-        scope: 'INDIVIDUAL',
-        owner_user_id: ownerId,
-        status: { in: ALLOCATING_STATUSES },
-        period_start: { lte: end },
-        period_end: { gte: start },
-        ...(excludeId && { id: { not: excludeId } }),
-      },
-      select: { id: true, name: true, weight: true, status: true },
-      orderBy: { created_at: 'asc' },
+      where: allocatingWhere(ownerId, start, end),
+      select: { id: true, name: true, weight: true, status: true, weight_customized: true },
+      orderBy: [{ created_at: 'asc' }, { id: 'asc' }],
     });
   }
 
-  /**
-   * Rejects a weight that does not fit what is left of the owner's allocation
-   * in the period, `excludeId` being the KPI whose own weight is changing.
-   * Throws `BadRequestException` with the remaining figure in the message.
-   */
-  private async assertAllocation(
+  /** Re-split a system managed set and write one audit row per KPI that moved. */
+  private async rebalance(
+    tx: Prisma.TransactionClient,
     ownerId: string,
     start: Date,
     end: Date,
-    weight: number,
-    excludeId?: string,
+    actorId: string,
   ) {
-    const weights = (await this.allocatingKpis(ownerId, start, end, excludeId)).map(
-      (row) => Number(row.weight),
-    );
-    if (fitsAllocation(weights, weight)) return;
-    const { remaining } = allocation(weights);
-    throw new BadRequestException(
-      remaining === 0
-        ? 'This employee has no KPI weight left in this period'
-        : `This employee has ${remaining}% of KPI weight left in this period, so ${weight}% does not fit`,
-    );
+    const moved = await rebalanceSet(tx, ownerId, start, end);
+    for (const m of moved) {
+      await this.audit(actorId, 'KPI_WEIGHT_REBALANCED', m.id, { weight: m.before }, { weight: m.after, owner_user_id: ownerId }, tx, {
+        description: `Weight of "${m.name}" re-split equally`,
+      });
+    }
+    return moved;
   }
 
   /** Whoever the KPI is measuring: its owner, or anybody holding a share of a

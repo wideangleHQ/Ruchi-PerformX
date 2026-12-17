@@ -26,9 +26,11 @@ server/src/modules/kpi/
   kpi-units.ts        the unit library and its search
   kpi-scoring.ts      achievement, score, PS Score, all pure
   kpi-lifecycle.ts    the four statuses, the role matrix, reach, allocation
+  kpi-weights.ts      equal split in hundredths, rebalance, management save
   kpi-scoring.spec.ts the framework's worked examples as tests
   kpi-lifecycle.spec.ts  role matrix, transitions, reach, weightage
   kpi.service.spec.ts    status on create, assignment, chat and score scoping
+  kpi-weights.spec.ts    split, rebalance, customized sets, validation, reach
   kpi.service.ts
   kpi.controller.ts
   kpi.module.ts
@@ -178,19 +180,84 @@ deleted to drop a bad result.
 
 ### Weightage
 
-An employee's own weights do not have to total 100: 25 + 20 + 15 = 60 is a
-valid set, and the PS Score normalises over what is there exactly as before.
+An individual KPI's weight is never typed by the employee, or by anyone when
+the KPI is created. `POST /kpis` and `PATCH /kpis/:id` answer 400 if an
+individual KPI arrives with a `weight`, and the form has no such input. The
+field stays optional for DEPARTMENT and PROJECT KPIs (default 100), which have
+no per-person set to split. `POST /kpis/:id/revisions` refuses `new_weight` for
+an individual KPI for the same reason.
 
-What is enforced is the ceiling. `PERMITTED_ALLOCATION` is 100, and every
-`PENDING_APPROVAL` or `PUBLISHED` INDIVIDUAL KPI of a person whose period
-overlaps the new one counts against it. Drafts do not. Because the employee's
-own KPIs are counted, their set comes first and an authority assigns into
-what is left. A weight that does not fit is a 400 naming the remaining figure,
-and at 100 the answer is that nothing is left. The check runs on create, on
-submitting a draft, on an edit that moves weight or period, and on a weight
-revision. `GET /kpis/allocation/:userId` returns the same figures for the form.
+The **set** is every `PENDING_APPROVAL` or `PUBLISHED` INDIVIDUAL KPI of one
+owner whose period overlaps the KPI being changed. Drafts are outside it and
+sit at 0.
 
-There is no database constraint on the total, in either direction.
+**System managed.** While no row of the set has `weight_customized`, every
+change of membership re-splits the set equally: a KPI created, submitted,
+approved from pending (no change of membership), sent back to draft, deleted,
+reassigned, or moved to another period. The split is done in integer
+hundredths in `kpi-weights.ts`: `floor(10000 / n)` each, and the remainder one
+hundredth at a time to the earliest KPIs by `created_at, id`, so the total is
+exactly 100.00 and the same set always splits the same way.
+
+| KPIs | Weights |
+| --- | --- |
+| 1 | 100 |
+| 3 | 33.34, 33.33, 33.33 |
+| 5 | 20 each |
+| 6 | 16.67 x4, 16.66 x2 |
+
+**Management customized.** An HOD, the EA or the MD saves a distribution with
+`PUT /kpis/weights/:userId` (reach rules below). It must name exactly the
+owner's set, every weight 0.01 to 100 with at most two decimals, total exactly
+100.00. Anything else is a 400 and nothing is written. On success every row of
+the set gets `weight_customized = true`, all in one transaction. From then on
+the system never rewrites those weights:
+
+- A KPI the employee adds enters at 0 and the set is `needs_review` (the flag
+  is `customized` and either the total is not 100 or some KPI is still at 0).
+  Nothing existing is touched, nothing exceeds 100, and scoring gives a zero
+  weight no say until a manager weighs it.
+- A KPI deleted or sent back leaves its weight out, the rest keep theirs, and
+  the set is flagged `needs_review` until a manager saves 100 again. The score
+  normalises over what is there in the meantime, as it always has.
+- Unrelated edits (name, description, target) never touch weights.
+- If the whole customized set is deleted, the next KPI starts a fresh system
+  set at 100.
+
+**Reach.** `WEIGHT_MANAGER_ROLES` is MD, EA and HOD, in the route's `@Roles` and
+again in the service. The HOD's departments come from `hod_departments`
+through `canActOnDepartment`, never from their profile department. The MD and
+EA follow the same reach as the rest of the module, including the Digital
+Marketing exclusion. Nobody edits their own weights. PA, Department
+Controller and every employee role get 403. The employee is read from the
+database by the id in the route; the actor comes from the token.
+
+**Concurrency.** Every weight write first takes `SELECT ... FOR UPDATE` on the
+owner's `users` row inside the transaction, so two writers on one person queue
+rather than interleave, and each reads the set after the other has committed.
+
+**Audit.** One `audit_logs` row per KPI whose weight moved: `KPI_WEIGHT_SET`
+for a management save (actor, old and new weight, owner, department) and
+`KPI_WEIGHT_REBALANCED` for a system re-split, shown in the KPI's history.
+Employees have no route that reads or writes `audit_logs`.
+
+**Scores.** Nothing in scoring changed. `psScore()` reads the persisted
+`kpis.weight` live and finalized `performance_scores` rows are never rewritten
+when a set changes. Changing a weight changes the next computation, not past
+snapshots.
+
+`GET /kpis/allocation/:userId` returns the set with `total`, `customized` and
+`needs_review`; it is what the detail sheet's **KPI weightage** table reads
+(read-only for the owner, an **Edit weights** table for managers with a live
+total and Save disabled until it is exactly 100).
+
+**Legacy data.** The migration only adds `weight_customized`. Owners whose
+active KPIs carry different weights are marked customized so a manager's or an
+employee's earlier numbers are not flattened; owners with equal weights stay
+system managed and are re-split the next time their set changes. A legacy set
+that does not total 100 is not rewritten by the migration: it keeps scoring by
+normalisation and shows its total, and a system set corrects itself on its
+next change.
 
 ## Changing a published target
 
@@ -252,13 +319,13 @@ two were added afterwards because the endpoints existed with no screen:
 
 | Endpoint | Where it is used |
 | --- | --- |
-| `POST /kpis/:id/revisions` | **Revise** on a published KPI (`kpi-revision-dialog.tsx`): new target and/or weight, effective date, reason. |
+| `POST /kpis/:id/revisions` | **Revise** on a published KPI (`kpi-revision-dialog.tsx`): new target, and weight for department and project KPIs only, effective date, reason. |
+| `PUT /kpis/weights/:userId` | **Edit weights** in the detail sheet's KPI weightage table (`kpi-weights-panel.tsx`), HOD, EA and MD. |
 | `PUT /kpis/:id/contributions` | **Edit allocation** on a department or project KPI (`kpi-shares-dialog.tsx`); the whole set is replaced, an empty list clears it. |
 
 Both buttons are drawn for whoever can Edit (the creator, or an authority) and
 the server still decides; its refusal is shown in the dialog. Everything else
-(own/others/score tabs, quick approve, chat, the allocation check in the form,
-View Score) is described under its own heading above.
+(own/others/score tabs, quick approve, chat, View Score) is described under its own heading above.
 
 ## Endpoints
 
@@ -271,7 +338,7 @@ These are the framework's own open items. None of them are guessed at here.
 | Open item | What the code does instead |
 | --- | --- |
 | Policy for a missing actual | Excluded from the score, never a zero |
-| Whether weights must total 100 | Reported, not enforced. `declared_weight` says what the set weighs |
+| Whether weights must total 100 | A management save must total 100. A customized set can fall below it after a delete and is flagged for review; scoring normalises meanwhile. `declared_weight` says what the set weighs |
 | Whether overachievement is capped | Per KPI, through `cap_at`. Uncapped by default |
 | Proration for someone joining mid-cycle | Nothing. The KPI is in scope if its period overlaps the month |
 | Transition rules when an employee changes department | Nothing. The KPI keeps its `department_id` |

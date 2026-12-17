@@ -3,6 +3,7 @@ import {
   Controller,
   Get,
   Param,
+  ParseUUIDPipe,
   Patch,
   Post,
   Put,
@@ -34,6 +35,8 @@ import {
   UnitSearchDto,
 } from './dto/kpi-query.dto';
 import { KPI_AUTHORITY_ROLES } from './kpi-lifecycle';
+import { WEIGHT_MANAGER_ROLES } from './kpi-weights';
+import { SetKpiWeightsDto } from './dto/kpi-weights.dto';
 import { KpiService } from './kpi.service';
 
 /**
@@ -102,6 +105,20 @@ export class KpiController {
     @CurrentUser() user: JwtPayload,
   ) {
     return this.service.allocationFor(userId, query, user);
+  }
+
+  /**
+   * Replace the weight distribution of an employee's active KPIs. HOD, EA and
+   * MD only, within their reach. Declared above `:id`.
+   */
+  @Put('weights/:userId')
+  @Roles(...WEIGHT_MANAGER_ROLES)
+  setWeights(
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @Body() dto: SetKpiWeightsDto,
+    @CurrentUser() user: JwtPayload,
+  ) {
+    return this.service.setWeights(userId, dto, user);
   }
 
   /** Define or assign a KPI. The status comes from the caller's role. */

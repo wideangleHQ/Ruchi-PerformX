@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import {
+  SetKpiWeightsPayload,
   ChangeKpiStatusPayload,
   CreateKpiPayload,
   CreateKpiRevisionPayload,
@@ -122,6 +123,15 @@ export const useReassignKpiOwner = () => {
   return useMutation({
     mutationFn: ({ id, ownerUserId }: { id: string; ownerUserId: string }) =>
       kpiApi.reassignOwner(id, ownerUserId),
+    onSuccess: () => invalidate(queryClient),
+  });
+};
+
+export const useSetKpiWeights = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ userId, data }: { userId: string; data: SetKpiWeightsPayload }) =>
+      kpiApi.setWeights(userId, data),
     onSuccess: () => invalidate(queryClient),
   });
 };

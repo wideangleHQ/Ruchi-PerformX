@@ -17,9 +17,8 @@ import {
 import { useDepartmentOptions } from '@/components/pickers';
 import { EmployeePicker } from '@/components/EmployeePicker';
 import { useProjects } from '@/hooks/useProjects';
-import { useKpiAllocation } from '@/hooks/useKpi';
 import { UnitSearch } from '@/components/kpi/unit-search';
-import { MODE_LABELS, formatNumber } from '@/components/kpi/display';
+import { MODE_LABELS } from '@/components/kpi/display';
 
 type MilestoneRow = { title: string; weight: string };
 
@@ -172,19 +171,6 @@ export function KpiFormDialog({
   useEffect(() => {
     if (open) setValues(initial ? fromKpi(initial) : { ...EMPTY, owner_user_id: selfId });
   }, [open, initial, selfId]);
-
-  const allocationOwner =
-    values.scope === 'INDIVIDUAL' && values.owner_user_id ? values.owner_user_id : null;
-  const { data: allocation } = useKpiAllocation(
-    open ? allocationOwner : null,
-    values.period_start,
-    values.period_end,
-  );
-  // Editing a KPI that already holds weight: its own share is free to move.
-  const ownShare =
-    initial && (initial.status === 'PENDING_APPROVAL' || initial.status === 'PUBLISHED')
-      ? Number(initial.weight)
-      : 0;
 
   if (!open) return null;
 
@@ -546,27 +532,29 @@ export function KpiFormDialog({
           ) : null}
 
           <div className="grid gap-4 sm:grid-cols-3">
-            <Field label="Weight of this KPI *">
-              <div className="flex items-center gap-2">
-                <Input
-                  type="number"
-                  step="any"
-                  min="0.01"
-                  max="100"
-                  value={values.weight}
-                  onChange={(event) => set('weight', event.target.value)}
-                  required
-                />
-                <span className="text-sm text-slate-500">%</span>
-              </div>
-              {allocation ? (
-                <p className="mt-1 text-xs text-slate-500">
-                  {formatNumber(allocation.allocated - ownShare)}% already allocated,{' '}
-                  {formatNumber(Math.min(100, allocation.remaining + ownShare))}% left in
-                  this period. Below 100% in total is fine.
+            {values.scope === 'INDIVIDUAL' ? (
+              <Field label="Weight">
+                <p className="text-sm text-slate-600">
+                  Set automatically across the employee&apos;s active KPIs. Management can
+                  adjust it afterwards.
                 </p>
-              ) : null}
-            </Field>
+              </Field>
+            ) : (
+              <Field label="Weight of this KPI *">
+                <div className="flex items-center gap-2">
+                  <Input
+                    type="number"
+                    step="any"
+                    min="0.01"
+                    max="100"
+                    value={values.weight}
+                    onChange={(event) => set('weight', event.target.value)}
+                    required
+                  />
+                  <span className="text-sm text-slate-500">%</span>
+                </div>
+              </Field>
+            )}
 
             <Field label="Cycle">
               <Select
@@ -718,7 +706,7 @@ function toPayload(values: FormValues): CreateKpiPayload {
     }),
     scoring_method: values.scoring_method,
     ...(Object.keys(config).length > 0 && { scoring_config: config }),
-    weight: Number(values.weight),
+    ...(values.scope !== 'INDIVIDUAL' && { weight: Number(values.weight) }),
     period: values.period,
     period_start: values.period_start,
     period_end: values.period_end,

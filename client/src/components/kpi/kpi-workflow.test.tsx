@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axiosClient from '@/api/client';
-import { makeDetail, makeKpi, makePsScore, paged, renderWithQuery } from '@/test/kpi-fixtures';
+import { makeAllocation, makeDetail, makeKpi, makePsScore, paged, renderWithQuery } from '@/test/kpi-fixtures';
 import { KpiClient } from './kpi-client';
 import { KpiDetailSheet } from './kpi-detail-sheet';
 
@@ -56,6 +56,7 @@ beforeEach(() => {
     if (url === '/kpis/kpi-1') return { data: detail };
     if (url === '/kpis/kpi-1/chat') return { data: messages };
     if (url === '/departments') return { data: [] };
+    if (String(url).startsWith('/kpis/allocation/')) return { data: makeAllocation() };
     return { data: paged([]) };
   });
 });

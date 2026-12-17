@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axiosClient from '@/api/client';
 import { KpiScope, KpiStatus } from '@/api/kpi';
-import { makeDetail, makeKpi, people, renderWithQuery } from '@/test/kpi-fixtures';
+import { makeDetail, makeKpi, people, renderWithQuery, quietGet } from '@/test/kpi-fixtures';
 import { KpiDetailSheet } from './kpi-detail-sheet';
 import { buildRevisionPayload } from './kpi-revision-dialog';
 import { buildSharesPayload } from './kpi-shares-dialog';
@@ -30,7 +30,7 @@ beforeEach(() => {
   get.mockImplementation(async (url) => {
     if (url === '/kpis/kpi-1') return { data: makeDetail({ status, scope }) };
     if (url === '/users') return { data: people };
-    return { data: [] };
+    return quietGet(url);
   });
 });
 
@@ -43,7 +43,8 @@ async function pickPerson(dialog: HTMLElement, label: string, name: string) {
 const fetches = () => get.mock.calls.filter(([url]) => url === '/kpis/kpi-1').length;
 
 describe('buildRevisionPayload', () => {
-  const kpi = makeKpi({ status: 'PUBLISHED' });
+  // An individual KPI's weight is edited by management, so weight revisions are for shared KPIs.
+  const kpi = makeKpi({ status: 'PUBLISHED', scope: 'DEPARTMENT' });
   const base = { new_target: '', new_weight: '', effective_from: '2026-11-01', reason: 'Market shifted' };
 
   it('sends only the value that changed', () => {
@@ -170,6 +171,7 @@ describe('KpiDetailSheet revise', () => {
 
   it('keeps the dialog open and shows the server\'s refusal', async () => {
     post.mockRejectedValue({ response: { data: { message: 'A LOCKED KPI cannot be revised' } } });
+    scope = 'DEPARTMENT';
     renderWithQuery(<KpiDetailSheet id="kpi-1" onClose={vi.fn()} />);
 
     await userEvent.click(await screen.findByRole('button', { name: /Revise/ }));

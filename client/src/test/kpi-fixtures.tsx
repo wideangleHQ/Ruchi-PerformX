@@ -1,7 +1,7 @@
 import { ReactElement } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
-import { Kpi, KpiDetail, PsScore } from '@/api/kpi';
+import { Kpi, KpiAllocation, KpiDetail, PsScore } from '@/api/kpi';
 
 export function makeKpi(overrides: Partial<Kpi> = {}): Kpi {
   return {
@@ -109,3 +109,25 @@ export const people = [
   { id: 'user-2', fullName: 'Asha Employee', username: 'asha', role: 'EMPLOYEE' },
   { id: 'user-3', fullName: 'Ravi Employee', username: 'ravi', role: 'EMPLOYEE' },
 ];
+
+/** `GET /kpis/allocation/:userId` for a set of two equal KPIs, as the server returns it. */
+export function makeAllocation(overrides: Partial<KpiAllocation> = {}): KpiAllocation {
+  return {
+    user_id: 'user-1',
+    permitted: 100,
+    allocated: 100,
+    remaining: 0,
+    total: 100,
+    customized: false,
+    needs_review: false,
+    kpis: [
+      { id: 'kpi-1', name: 'Monthly sales', weight: 50, status: 'PUBLISHED' },
+      { id: 'kpi-2', name: 'Collections', weight: 50, status: 'PUBLISHED' },
+    ],
+    ...overrides,
+  };
+}
+
+/** What a mocked GET returns for a URL a test does not care about. */
+export const quietGet = (url: unknown) =>
+  ({ data: String(url).startsWith('/kpis/allocation/') ? makeAllocation() : [] });

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axiosClient from '@/api/client';
-import { makeDetail, makeKpi, renderWithQuery } from '@/test/kpi-fixtures';
+import { makeDetail, makeKpi, renderWithQuery, quietGet } from '@/test/kpi-fixtures';
 import { nav } from '@/test/navigation';
 import { KpiRegister } from './kpi-register';
 import { KpiAnalyticsView } from './kpi-analytics';
@@ -42,7 +42,7 @@ beforeEach(() => {
     if (url === '/kpis') return { data: { items: [row()], total: 1, page: 1, limit: 20 } };
     if (url === '/kpis/analytics') return { data: analytics };
     if (url === '/kpis/kpi-1') return { data: makeDetail() };
-    return { data: [] };
+    return quietGet(url);
   });
 });
 
@@ -63,7 +63,7 @@ describe('KpiRegister', () => {
     get.mockImplementation(async (url) =>
       url === '/kpis'
         ? { data: { items: [row({ measured: { actual_value: null, rating: null, achievement: null, score: null, gap: null, last_update_at: null, data_source: 'MANUAL' } })], total: 1, page: 1, limit: 20 } }
-        : { data: [] },
+        : quietGet(url),
     );
     renderWithQuery(<KpiRegister isAuthority onOpen={() => {}} />);
     expect(await screen.findByText('Not entered')).toBeInTheDocument();
@@ -131,7 +131,7 @@ describe('KpiDetailSheet ownership and history', () => {
   });
 
   it('lists the change history with old against new', async () => {
-    get.mockImplementation(async (url) => (url === '/kpis/kpi-1' ? { data: detail } : { data: [] }));
+    get.mockImplementation(async (url) => (url === '/kpis/kpi-1' ? { data: detail } : quietGet(url)));
     renderWithQuery(<KpiDetailSheet id="kpi-1" onClose={() => {}} />);
     expect(await screen.findByText('Owner changed')).toBeInTheDocument();
     expect(screen.getByText(/weight: 20 to 30/)).toBeInTheDocument();
@@ -142,7 +142,7 @@ describe('KpiDetailSheet ownership and history', () => {
     get.mockImplementation(async (url, config) => {
       if (url === '/kpis/kpi-1') return { data: detail };
       if (url === '/users') return { data: [{ id: 'uuid-9', fullName: 'Ravi Nair', personnelNumber: 'EMP-9', department: 'Support' }] };
-      return { data: [] };
+      return quietGet(url);
     });
     patch.mockResolvedValue({ data: {} });
     renderWithQuery(<KpiDetailSheet id="kpi-1" onClose={() => {}} />);
@@ -155,7 +155,7 @@ describe('KpiDetailSheet ownership and history', () => {
 
   it('does not offer reassignment to an employee', async () => {
     auth.user = { id: 'user-5', role: 'EMPLOYEE' };
-    get.mockImplementation(async (url) => (url === '/kpis/kpi-1' ? { data: detail } : { data: [] }));
+    get.mockImplementation(async (url) => (url === '/kpis/kpi-1' ? { data: detail } : quietGet(url)));
     renderWithQuery(<KpiDetailSheet id="kpi-1" onClose={() => {}} />);
     await screen.findByText('Owner changed');
     expect(screen.queryByRole('button', { name: 'Reassign' })).not.toBeInTheDocument();

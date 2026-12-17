@@ -523,16 +523,17 @@ Controller in their own departments.
 | POST | `/kpis/:id/updates` | internal, owner or contributor |
 | POST | `/kpis/:id/milestones/:milestoneId/tick` | internal, owner or contributor |
 | PUT | `/kpis/:id/contributions` | AUTHORITIES, creator or in reach |
-| POST | `/kpis/:id/revisions` | AUTHORITIES, creator or in reach |
+| POST | `/kpis/:id/revisions` | AUTHORITIES, creator or in reach. `new_weight` is refused (400) for an individual KPI |
+| PUT | `/kpis/weights/:userId` | MD, EA, HOD (reach checked in the service, never your own). Body `{ period_start, period_end, weights: [{ kpi_id, weight }] }`: every active KPI of the employee in the period, each 0.01 to 100 with two decimals, totalling exactly 100. 400 on anything else, 403 outside reach, 404 for an unknown employee. Returns the allocation view |
 
-`/kpis/units`, `/kpis/ps-score`, `/kpis/scores` and `/kpis/allocation` are
+`/kpis/units`, `/kpis/ps-score`, `/kpis/scores`, `/kpis/allocation` and `/kpis/weights` are
 declared above `/kpis/:id` in the controller, or they would be shadowed by it.
 
 `POST /kpis` never takes a status. An authority's KPI is `PUBLISHED`, anyone
 else's `PENDING_APPROVAL`, and `save_as_draft: true` makes either a `DRAFT`. An
 INDIVIDUAL KPI with no `owner_user_id` is the caller's own; with somebody
 else's id it is an assignment, which is refused (403) outside the caller's
-reach and (400) when the weight does not fit the owner's remaining allocation.
+reach. An individual KPI takes no `weight` (400 if sent): the server splits the owner's set equally, see [Weightage](p2_kpi.md#weightage). `GET /kpis/allocation/:userId` returns `kpis`, `total`, `customized` and `needs_review`.
 
 `GET /kpis` takes `view=own` or `view=others`, `page` (default 1) and `limit`
 (default 20, at most 100), and returns `{ items, total, page, limit }`. Every

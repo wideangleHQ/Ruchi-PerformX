@@ -62,15 +62,14 @@ describe('KpiFormDialog', () => {
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ save_as_draft: true }));
   });
 
-  it('shows what is already allocated and what is left, below 100 being fine', async () => {
-    open(false);
-    expect(
-      await screen.findByText(/30% already allocated, 70% left in this period/),
-    ).toBeInTheDocument();
-    expect(get).toHaveBeenCalledWith(
-      '/kpis/allocation/user-1',
-      expect.objectContaining({ params: expect.any(Object) }),
-    );
+  it('has no weight input for an individual KPI and sends none', async () => {
+    const onSubmit = open(false);
+    expect(screen.queryByText(/Weight of this KPI/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Set automatically across/)).toBeInTheDocument();
+    await userEvent.type(screen.getByPlaceholderText('Monthly Sales Revenue'), 'Close tickets');
+    await userEvent.click(screen.getByRole('button', { name: 'Submit for approval' }));
+    expect(onSubmit.mock.calls[0][0]).not.toHaveProperty('weight');
+    expect(get.mock.calls.some(([url]) => String(url).startsWith('/kpis/allocation/'))).toBe(false);
   });
 
   it('lets an authority assign to someone else and publishes', async () => {
@@ -101,9 +100,6 @@ describe('KpiFormDialog', () => {
     const option = await screen.findByText('Asha Rao (EMP-7)');
     expect(screen.getByText('Sales - Reports to Meera')).toBeInTheDocument();
     await userEvent.click(option);
-    await waitFor(() =>
-      expect(get.mock.calls.some(([url]) => url === '/kpis/allocation/uuid-7')).toBe(true),
-    );
     await userEvent.type(screen.getByPlaceholderText('Monthly Sales Revenue'), 'Team KPI');
     await userEvent.click(screen.getByRole('button', { name: 'Publish' }));
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ owner_user_id: 'uuid-7' }));

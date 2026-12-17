@@ -91,6 +91,7 @@ function build({
       count: vi.fn(async (_query: unknown) => 0),
     },
     departments: { findMany: vi.fn(async () => []) },
+    $queryRaw: vi.fn(async () => []),
     $transaction: vi.fn(async (fn: (tx: unknown) => unknown) => fn(prisma)),
   };
   const departmentScope = { resolveDepartmentScope: vi.fn(async () => scope) };
@@ -108,7 +109,6 @@ const individual = (overrides: Partial<CreateKpiDto> = {}): CreateKpiDto => ({
   name: 'Calls closed',
   mode: 'BINARY',
   scoring_method: 'DIRECT',
-  weight: 25,
   period: 'MONTHLY',
   period_start: '2026-10-01',
   period_end: '2026-10-31',
@@ -153,14 +153,21 @@ describe('KpiService.create', () => {
     expect(prisma.kpis.create).toHaveBeenCalled();
   });
 
-  it('rejects an assignment past the remaining allocation', async () => {
-    const { service } = build({ allocated: [25, 20, 15] });
+  it('rejects a weight sent for an individual KPI, from anyone', async () => {
+    const { service, prisma } = build();
     await expect(
-      service.create(
-        individual({ owner_user_id: 'emp-1', weight: 45 }),
-        user('hod', role_enum.HOD),
-      ),
-    ).rejects.toThrow('40% of KPI weight left');
+      service.create(individual({ weight: 90 }), user('emp-1', role_enum.EMPLOYEE)),
+    ).rejects.toThrow('set by the system');
+    expect(prisma.kpis.create).not.toHaveBeenCalled();
+  });
+
+  it('creates an individual KPI at 0 and re-splits the set under the owner lock', async () => {
+    const { service, prisma } = build({ allocated: [] });
+    prisma.kpis.findMany.mockResolvedValue([{ id: 'new', name: 'Calls closed', weight: new Prisma.Decimal(0), weight_customized: false }] as never);
+    const out = await service.create(individual(), user('emp-1', role_enum.EMPLOYEE));
+    expect(firstArg<Created>(prisma.kpis.create).data).toMatchObject({ weight: 0 });
+    expect(prisma.$queryRaw).toHaveBeenCalled();
+    expect(Number(out.weight)).toBe(100);
   });
 
   it('does not count a draft against the allocation', async () => {
@@ -393,11 +400,10 @@ describe('KPI register behaviour', () => {
   it('records only the fields an edit really changed, old against new', async () => {
     const { service, prisma } = build({ kpi: kpiRow({ created_by_id: 'hod', name: 'Monthly sales', weight: new Prisma.Decimal(20), mode: 'BINARY', scoring_method: 'DIRECT', direction: null, unit_label: null, target_value: null }) as never });
     prisma.kpis.update.mockResolvedValue({} as never);
-    await service.update('kpi-1', { name: 'Monthly sales', description: 'new text', weight: 30 } as never, hod);
+    await service.update('kpi-1', { name: 'Monthly sales', description: 'new text' } as never, hod);
     const call = prisma.audit_logs.create.mock.calls[0]![0] as { data: Record<string, string | undefined> };
     expect(call.data.action).toBe('KPI_UPDATED');
-    expect(JSON.parse(call.data.new_value!)).toEqual({ description: 'new text', weight: 30 });
-    expect(JSON.parse(call.data.old_value!)).toMatchObject({ weight: '20' });
+    expect(JSON.parse(call.data.new_value!)).toEqual({ description: 'new text' });
   });
 
   it('writes nothing when an edit changes nothing', async () => {

@@ -1568,6 +1568,9 @@ model kpis {
   /// Percent of the owner's PS Score. The set is normalised at scoring time, so
   /// a set that does not total 100 still produces a defensible number.
   weight            Decimal                 @db.Decimal(5, 2)
+  /// True once a manager has saved a distribution for the owner's set. The
+  /// system re-splits a set equally only while none of its rows has this.
+  weight_customized Boolean                 @default(false)
   period            kpi_period_enum
   period_start      DateTime                @db.Date
   period_end        DateTime                @db.Date

@@ -842,7 +842,8 @@ model kpis {
   direction         kpi_direction_enum?                         // HIGHER | LOWER | EXACT
   scoring_method    kpi_scoring_method_enum                     // DIRECT | THRESHOLD | RATING | MILESTONE
   scoring_config    Json?                                       // bands, rubric, cap
-  weight            Decimal                 @db.Decimal(5, 2)
+  weight            Decimal                 @db.Decimal(5, 2)   // individual KPIs: server managed, see p2_kpi.md
+  weight_customized Boolean                 @default(false)     // a manager saved this set; the system stops re-splitting
   period            kpi_period_enum                             // MONTHLY | QUARTERLY | ANNUAL
   period_start      DateTime                @db.Date
   period_end        DateTime                @db.Date

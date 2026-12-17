@@ -35,7 +35,7 @@ export function buildRevisionPayload(
     else if (!same(kpi.target_value, values.new_target)) change.new_target = Number(values.new_target);
   }
 
-  if (values.new_weight.trim()) {
+  if (kpi.scope !== 'INDIVIDUAL' && values.new_weight.trim()) {
     const weight = Number(values.new_weight);
     if (!(weight >= 0.01 && weight <= 100)) errors.push('The new weight must be between 0.01 and 100.');
     else if (!same(kpi.weight, values.new_weight)) change.new_weight = weight;
@@ -148,18 +148,20 @@ export function KpiRevisionDialog({
                 />
               </div>
             ) : null}
-            <div>
-              <label htmlFor="rev-weight" className="mb-1 block text-sm font-medium text-slate-700">
-                New weight % (now {Number(kpi.weight)})
-              </label>
-              <Input
-                id="rev-weight"
-                type="number"
-                step="any"
-                value={values.new_weight}
-                onChange={(event) => set('new_weight', event.target.value)}
-              />
-            </div>
+            {kpi.scope !== 'INDIVIDUAL' ? (
+              <div>
+                <label htmlFor="rev-weight" className="mb-1 block text-sm font-medium text-slate-700">
+                  New weight % (now {Number(kpi.weight)})
+                </label>
+                <Input
+                  id="rev-weight"
+                  type="number"
+                  step="any"
+                  value={values.new_weight}
+                  onChange={(event) => set('new_weight', event.target.value)}
+                />
+              </div>
+            ) : null}
             <div className="sm:col-span-2">
               <label htmlFor="rev-effective" className="mb-1 block text-sm font-medium text-slate-700">
                 Effective from *

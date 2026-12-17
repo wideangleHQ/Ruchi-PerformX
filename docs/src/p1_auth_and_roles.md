@@ -230,6 +230,10 @@ Controller reach only the departments `DepartmentScopeService` gives them, and
 `canActOnDepartment()` checks that against the target employee's or the KPI's
 department on the server; `@Roles` alone would let a HOD reach any department.
 Every other internal role creates only their own KPI, which waits for approval.
+KPI weights are narrower still: only MD, EA and HOD may save an employee's
+weight distribution (`WEIGHT_MANAGER_ROLES` in `kpi-weights.ts`), within the same
+`canActOnDepartment` reach, never their own. PA and Department Controller are
+authorities for KPIs but have no weight editing.
 See [KPIs and the PS Score](p2_kpi.md#who-does-what).
 
 ## Vendor roles are not employee roles

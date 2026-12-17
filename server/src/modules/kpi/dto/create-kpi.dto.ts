@@ -181,10 +181,13 @@ export class CreateKpiDto {
   @Type(() => KpiScoringConfigDto)
   scoring_config?: KpiScoringConfigDto;
 
+  /** Department and project KPIs only. An INDIVIDUAL KPI's weight belongs to the
+   * server, so sending one for it is a 400, not an override. */
+  @IsOptional()
   @IsNumber()
   @Min(0.01)
   @Max(100)
-  weight!: number;
+  weight?: number;
 
   @IsEnum(kpi_period_enum)
   period!: kpi_period_enum;

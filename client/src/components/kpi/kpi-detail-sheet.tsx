@@ -32,6 +32,7 @@ import { EmployeePicker } from '@/components/EmployeePicker';
 import { KpiFormDialog } from '@/components/kpi/kpi-form-dialog';
 import { KpiRevisionDialog } from '@/components/kpi/kpi-revision-dialog';
 import { KpiSharesDialog } from '@/components/kpi/kpi-shares-dialog';
+import { KpiWeightsPanel } from '@/components/kpi/kpi-weights-panel';
 import {
   AUTHORITY_ROLES,
   MODE_LABELS,
@@ -70,6 +71,8 @@ const HISTORY_LABELS: Record<string, string> = {
   KPI_OWNER_CHANGED: 'Owner changed',
   KPI_VALUE_RECORDED: 'Value entered',
   KPI_REVISED: 'Target or weight revised',
+  KPI_WEIGHT_SET: 'Weight set by management',
+  KPI_WEIGHT_REBALANCED: 'Weight re-split equally',
   KPI_ALLOCATION_CHANGED: 'Shares changed',
   KPI_MILESTONE_TICKED: 'Milestone updated',
 };
@@ -130,6 +133,8 @@ export function KpiDetailSheet({ id, onClose }: { id: string; onClose: () => voi
   const canRevise = canEdit && kpi?.status === 'PUBLISHED';
   const canShare = canEdit && kpi?.scope !== 'INDIVIDUAL';
   const canReassign = live && isAuthority && kpi?.scope === 'INDIVIDUAL';
+  // Same roles as the server's WEIGHT_MANAGER_ROLES, which decides; nobody edits their own.
+  const canManageWeights = !!user && ['MD', 'EA', 'HOD'].includes(user.role) && !isOwner;
   const canSubmit = kpi?.status === 'DRAFT' && isCreator;
   const canApprove = kpi?.status === 'PENDING_APPROVAL' && isAuthority && !isOwner;
   const canSendBack = kpi?.status === 'PENDING_APPROVAL' && (isAuthority || isCreator);
@@ -277,6 +282,15 @@ export function KpiDetailSheet({ id, onClose }: { id: string; onClose: () => voi
                   value={kpi.score === null ? 'Not scored' : formatNumber(kpi.score)}
                 /> */}
               </div>
+
+              {kpi.scope === 'INDIVIDUAL' && kpi.owner_user_id && kpi.status !== 'DRAFT' && kpi.status !== 'DELETED' ? (
+                <KpiWeightsPanel
+                  ownerId={kpi.owner_user_id}
+                  periodStart={kpi.period_start.slice(0, 10)}
+                  periodEnd={kpi.period_end.slice(0, 10)}
+                  canManage={canManageWeights}
+                />
+              ) : null}
 
               {kpi.status === 'DELETED' && kpi.cancel_reason ? (
                 <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">

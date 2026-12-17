@@ -55,8 +55,8 @@
     "semantic_hash": ""
   },
   "client/app/(protected)/dashboard/page.tsx": {
-    "mtime": 1795270142.0048852,
-    "ast_hash": "c9a5f6c07d3186bfae3ae72a9285b02f",
+    "mtime": 1795360764.7812865,
+    "ast_hash": "4b49918b11a10953dee55d959c3dc9de",
     "semantic_hash": ""
   },
   "client/app/(protected)/employees/[id]/page.tsx": {
@@ -530,7 +530,7 @@
     "semantic_hash": ""
   },
   "client/next-env.d.ts": {
-    "mtime": 1795329656.1945693,
+    "mtime": 1795361087.3127034,
     "ast_hash": "b698cdd97fe8e3bd16dcd74899ad7cef",
     "semantic_hash": ""
   },
@@ -625,8 +625,8 @@
     "semantic_hash": ""
   },
   "client/src/api/kpi.ts": {
-    "mtime": 1795273210.9010355,
-    "ast_hash": "3fd72d5c5d0b6b233ebac2969823de79",
+    "mtime": 1797514479.1405048,
+    "ast_hash": "05e6b0a4dcbba69aa9844ff893497390",
     "semantic_hash": ""
   },
   "client/src/api/leave.ts": {
@@ -805,8 +805,8 @@
     "semantic_hash": ""
   },
   "client/src/components/dashboard/PersonalScoreCards.tsx": {
-    "mtime": 1794454306.5883005,
-    "ast_hash": "8ef5137c819cc74ddc447556880a85ff",
+    "mtime": 1795360789.6855347,
+    "ast_hash": "b18deb4dd1f79a1bd6ba7ae7b88c5e0f",
     "semantic_hash": ""
   },
   "client/src/components/dashboard/PollCard.tsx": {
@@ -885,23 +885,23 @@
     "semantic_hash": ""
   },
   "client/src/components/kpi/kpi-detail-sheet.tsx": {
-    "mtime": 1795326532.2382598,
-    "ast_hash": "bf7b43694a65e5de7187e9299f5a6c03",
+    "mtime": 1797514092.9067957,
+    "ast_hash": "fcab382b74773fdc95f4afd3912a772a",
     "semantic_hash": ""
   },
   "client/src/components/kpi/kpi-form-dialog.test.tsx": {
-    "mtime": 1795236946.6367445,
-    "ast_hash": "78f73f07719826801837206b22905eec",
+    "mtime": 1797514169.291456,
+    "ast_hash": "f3e5d924f416a28deac64d25a19ca790",
     "semantic_hash": ""
   },
   "client/src/components/kpi/kpi-form-dialog.tsx": {
-    "mtime": 1795236867.1410034,
-    "ast_hash": "cc3820ee9b3c1bc8228e810d55679e40",
+    "mtime": 1797514092.7207384,
+    "ast_hash": "4d99ff4d7c26675563623005a45b2fb8",
     "semantic_hash": ""
   },
   "client/src/components/kpi/kpi-register.test.tsx": {
-    "mtime": 1795273473.6553202,
-    "ast_hash": "367c036b3092e0156145dfd2a086a0eb",
+    "mtime": 1797514153.47162,
+    "ast_hash": "29c7087da512042bdc514daa49e0a175",
     "semantic_hash": ""
   },
   "client/src/components/kpi/kpi-register.tsx": {
@@ -910,13 +910,13 @@
     "semantic_hash": ""
   },
   "client/src/components/kpi/kpi-revision-dialog.tsx": {
-    "mtime": 1791308839.3821325,
-    "ast_hash": "9c006adcc67e3e3328cebaa549f9b91c",
+    "mtime": 1797514077.0284424,
+    "ast_hash": "f43582d7b91145909d6d8f1a47dc8434",
     "semantic_hash": ""
   },
   "client/src/components/kpi/kpi-revisions-shares.test.tsx": {
-    "mtime": 1795238347.4133365,
-    "ast_hash": "7b048a19076aaa13d94c2e8bb9169460",
+    "mtime": 1797514169.2924316,
+    "ast_hash": "3c001a01902b4b244687cf8b1d130447",
     "semantic_hash": ""
   },
   "client/src/components/kpi/kpi-score-tab.test.tsx": {
@@ -935,8 +935,8 @@
     "semantic_hash": ""
   },
   "client/src/components/kpi/kpi-workflow.test.tsx": {
-    "mtime": 1795273257.3561387,
-    "ast_hash": "43ec9b589e67e3fcbf9de3fdf17c5607",
+    "mtime": 1797514201.226557,
+    "ast_hash": "bafa9c98b4bf9085096b4259a8f28a50",
     "semantic_hash": ""
   },
   "client/src/components/kpi/unit-search.tsx": {
@@ -950,8 +950,8 @@
     "semantic_hash": ""
   },
   "client/src/components/layout/Header.tsx": {
-    "mtime": 1789721419.4132183,
-    "ast_hash": "12d00491273a93ae77f7597abb943aa4",
+    "mtime": 1795360890.4274943,
+    "ast_hash": "639e0c456816463e5b44d935ce6ae81f",
     "semantic_hash": ""
   },
   "client/src/components/layout/Sidebar.tsx": {
@@ -2125,8 +2125,8 @@
     "semantic_hash": ""
   },
   "client/src/hooks/useKpi.ts": {
-    "mtime": 1795273546.835673,
-    "ast_hash": "2a5cdc364c231c434523812e584b7b94",
+    "mtime": 1797514077.0254884,
+    "ast_hash": "1cd5ca2a4e4f5b22f194c84ce5a40b87",
     "semantic_hash": ""
   },
   "client/src/hooks/useLeave.ts": {
@@ -2255,8 +2255,8 @@
     "semantic_hash": ""
   },
   "client/src/test/kpi-fixtures.tsx": {
-    "mtime": 1795272219.141906,
-    "ast_hash": "2d5afd3db4a04053d6a5fecb78ef376c",
+    "mtime": 1797514157.570085,
+    "ast_hash": "30f1be1a15b97fadb42a7c34d2fac90e",
     "semantic_hash": ""
   },
   "client/src/test/navigation.ts": {
@@ -3170,8 +3170,8 @@
     "semantic_hash": ""
   },
   "server/src/modules/kpi/dto/create-kpi.dto.ts": {
-    "mtime": 1791301925.9348438,
-    "ast_hash": "a48bdc6f1dcf855aa6557dea1b0647f9",
+    "mtime": 1797513812.828717,
+    "ast_hash": "eda09bd44351baed78ea36fa0cc8e221",
     "semantic_hash": ""
   },
   "server/src/modules/kpi/dto/kpi-progress.dto.ts": {
@@ -3215,8 +3215,8 @@
     "semantic_hash": ""
   },
   "server/src/modules/kpi/kpi.controller.ts": {
-    "mtime": 1795271617.9167228,
-    "ast_hash": "b2e670100536206594cd013d7ddc33cb",
+    "mtime": 1797513883.6822298,
+    "ast_hash": "1673ee5767af5e0e5a81a7efb50e2171",
     "semantic_hash": ""
   },
   "server/src/modules/kpi/kpi.module.ts": {
@@ -3225,13 +3225,13 @@
     "semantic_hash": ""
   },
   "server/src/modules/kpi/kpi.service.spec.ts": {
-    "mtime": 1795326427.8971524,
-    "ast_hash": "36a34b0308364275d28dbf8c2eaa7f67",
+    "mtime": 1797513933.1608033,
+    "ast_hash": "edcf916e3fdf49af9cf22bf99b07ceee",
     "semantic_hash": ""
   },
   "server/src/modules/kpi/kpi.service.ts": {
-    "mtime": 1795325810.1059282,
-    "ast_hash": "e20fb30529f6a37818991a80c75300f6",
+    "mtime": 1797513859.3155098,
+    "ast_hash": "ed9d53bf56f166d8c43474faf53fb162",
     "semantic_hash": ""
   },
   "server/src/modules/leave/dto/create-leave-adjustment.dto.ts": {
@@ -4700,13 +4700,13 @@
     "semantic_hash": ""
   },
   "docs/src/decisions.md": {
-    "mtime": 1795329444.771018,
-    "ast_hash": "f276a5daac81b38de1ab8ac18469ac20",
+    "mtime": 1797514269.124722,
+    "ast_hash": "1de74c08aedb6252ccff73c9faae3cce",
     "semantic_hash": ""
   },
   "docs/src/p1_api_reference.md": {
-    "mtime": 1795329444.7671425,
-    "ast_hash": "6c6351fbac8ba4409544ff3066a952a6",
+    "mtime": 1797514269.1157212,
+    "ast_hash": "72478afcb5bc9cfe3fed0ef6b0d0b015",
     "semantic_hash": ""
   },
   "docs/src/p1_architecture.md": {
@@ -4715,8 +4715,8 @@
     "semantic_hash": ""
   },
   "docs/src/p1_auth_and_roles.md": {
-    "mtime": 1795329444.7690175,
-    "ast_hash": "708b6e6f698cd160851991483322bf9c",
+    "mtime": 1797514269.1197207,
+    "ast_hash": "b4e1adc47c46914c7ae940436019c9ae",
     "semantic_hash": ""
   },
   "docs/src/p1_conventions.md": {
@@ -4795,8 +4795,8 @@
     "semantic_hash": ""
   },
   "docs/src/p2_data_model.md": {
-    "mtime": 1791301925.8968413,
-    "ast_hash": "498b43f24f7e4b850d7f16f3bf213bfb",
+    "mtime": 1797514269.1177208,
+    "ast_hash": "16e1b6d247fbd7a806bc5fd3b634c992",
     "semantic_hash": ""
   },
   "docs/src/p2_integration.md": {
@@ -4805,8 +4805,8 @@
     "semantic_hash": ""
   },
   "docs/src/p2_kpi.md": {
-    "mtime": 1795272525.3277657,
-    "ast_hash": "6ab560ac624c73bbbcf71013b95338f8",
+    "mtime": 1797514268.8460522,
+    "ast_hash": "33218b2a57163bcdd23f9baaa529d60e",
     "semantic_hash": ""
   },
   "docs/src/p2_leave.md": {
@@ -4902,6 +4902,36 @@
   "client/public/placeholder.svg": {
     "mtime": 1780544623.9263594,
     "ast_hash": "35707bd9960ba5281c72af927b79291f",
+    "semantic_hash": ""
+  },
+  "client/src/components/kpi/kpi-weights-panel.test.tsx": {
+    "mtime": 1797514201.2708728,
+    "ast_hash": "6ed0f81cf6999b1b30c787c539ccf79a",
+    "semantic_hash": ""
+  },
+  "client/src/components/kpi/kpi-weights-panel.tsx": {
+    "mtime": 1797514092.801694,
+    "ast_hash": "7f7691e4ccf16f01a4c16cdb9b07a4e5",
+    "semantic_hash": ""
+  },
+  "server/prisma/migrations/20261217100000_kpi_weight_customized/migration.sql": {
+    "mtime": 1797513785.1985214,
+    "ast_hash": "1753c148f993d6126c78a8c231420c0d",
+    "semantic_hash": ""
+  },
+  "server/src/modules/kpi/dto/kpi-weights.dto.ts": {
+    "mtime": 1797513812.8787937,
+    "ast_hash": "e079fb973874dcea5143ad31952ecb3d",
+    "semantic_hash": ""
+  },
+  "server/src/modules/kpi/kpi-weights.spec.ts": {
+    "mtime": 1797514268.9244606,
+    "ast_hash": "fea3bc39a6cb9d6cb94265c37239554c",
+    "semantic_hash": ""
+  },
+  "server/src/modules/kpi/kpi-weights.ts": {
+    "mtime": 1797514268.8441608,
+    "ast_hash": "635c9ccbcce66b4d459f75f3560bf564",
     "semantic_hash": ""
   }
 }
