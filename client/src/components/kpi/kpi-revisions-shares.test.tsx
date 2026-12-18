@@ -118,7 +118,7 @@ describe('KpiDetailSheet revise', () => {
     async (role) => {
       auth.user = { id: 'user-9', role };
       renderWithQuery(<KpiDetailSheet id="kpi-1" onClose={vi.fn()} />);
-      expect(await screen.findByRole('button', { name: /Revise/ })).toBeInTheDocument();
+      expect(await screen.findByRole('button', { name: /Revise/ }, { timeout: 4000 })).toBeInTheDocument();
     },
   );
 

@@ -167,12 +167,24 @@ export function KpiFormDialog({
   const departments = useDepartmentOptions();
   const { data: projects = [] } = useProjects();
   const editing = Boolean(initial);
+  const [showRatingError, setShowRatingError] = useState(false);
 
   useEffect(() => {
-    if (open) setValues(initial ? fromKpi(initial) : { ...EMPTY, owner_user_id: selfId });
+    if (open) {
+      setValues(initial ? fromKpi(initial) : { ...EMPTY, owner_user_id: selfId });
+      setShowRatingError(false);
+    }
   }, [open, initial, selfId]);
 
   if (!open) return null;
+
+  const ratingError =
+    values.mode === 'RATING' ? parseRatingScores(values.rating_scores).error : null;
+  const submit = async (extra: Partial<CreateKpiPayload> = {}) => {
+    setShowRatingError(true);
+    if (ratingError) return;
+    await onSubmit({ ...toPayload(values), ...extra });
+  };
 
   const set = <K extends keyof FormValues>(field: K, value: FormValues[K]) =>
     setValues((current) => ({ ...current, [field]: value }));
@@ -221,7 +233,7 @@ export function KpiFormDialog({
           className="flex-1 space-y-5 overflow-y-auto p-5"
           onSubmit={async (event) => {
             event.preventDefault();
-            await onSubmit(toPayload(values));
+            await submit();
           }}
         >
           {error ? (
@@ -448,10 +460,17 @@ export function KpiFormDialog({
                   value={values.rating_scores}
                   onChange={(event) => set('rating_scores', event.target.value)}
                   placeholder="0, 40, 70, 90, 100"
+                  aria-invalid={showRatingError && ratingError ? true : undefined}
+                  aria-describedby="rating-scores-help"
                 />
               </Field>
-              <p className="mt-1 text-xs text-slate-500">
-                Five numbers means a 1-5 scale. What each point means for this KPI
+              {showRatingError && ratingError ? (
+                <p role="alert" className="mt-1 text-sm text-red-700">
+                  {ratingError}
+                </p>
+              ) : null}
+              <p id="rating-scores-help" className="mt-1 text-xs text-slate-500">
+                Two to ten numbers, one per rating point: five numbers means a 1-5 scale. What each point means for this KPI
                 is the department&rsquo;s own rubric, not a company-wide one.
               </p>
             </div>
@@ -627,7 +646,7 @@ export function KpiFormDialog({
               variant="outline"
               disabled={isPending}
               onClick={async () => {
-                await onSubmit({ ...toPayload(values), save_as_draft: true });
+                await submit({ save_as_draft: true });
               }}
             >
               Save draft
@@ -637,7 +656,7 @@ export function KpiFormDialog({
             type="button"
             disabled={isPending}
             onClick={async () => {
-              await onSubmit(toPayload(values));
+              await submit();
             }}
           >
             {isPending
@@ -662,6 +681,26 @@ const SCORING_LABELS: Record<KpiScoringMethod, string> = {
 };
 
 /**
+ * The rating rubric as typed: scores separated by commas, semicolons or
+ * spaces, lowest rating first. The count is the scale (`max_rating`), so it has
+ * to be 2 to 10, which is what the server accepts. Returns the message to show
+ * under the field instead of letting the server refuse it.
+ */
+export function parseRatingScores(text: string): { scores: number[]; error: string | null } {
+  const tokens = text.split(/[,;\s]+/).filter(Boolean);
+  const bad = tokens.find((token) => !Number.isFinite(Number(token)));
+  if (bad !== undefined) return { scores: [], error: `"${bad}" is not a number.` };
+  const scores = tokens.map(Number);
+  if (scores.length < 2 || scores.length > 10) {
+    return {
+      scores,
+      error: `Enter 2 to 10 scores, one for each rating point. You entered ${scores.length}.`,
+    };
+  }
+  return { scores, error: null };
+}
+
+/**
  * Form values to the payload, in one place at the submit boundary.
  *
  * The form field names and the DTO field names match, and this is still a named
@@ -676,14 +715,9 @@ function toPayload(values: FormValues): CreateKpiPayload {
 
   if (values.scoring_method === 'THRESHOLD') config.bands = values.bands;
   if (values.mode === 'RATING') {
-    const scores = values.rating_scores
-      .split(',')
-      .map((part) => Number(part.trim()))
-      .filter((score) => Number.isFinite(score));
-    if (scores.length > 0) {
-      config.rating_scores = scores;
-      config.max_rating = scores.length;
-    }
+    const { scores } = parseRatingScores(values.rating_scores);
+    config.rating_scores = scores;
+    config.max_rating = scores.length;
   }
   if (values.cap_at.trim()) config.cap_at = Number(values.cap_at);
 

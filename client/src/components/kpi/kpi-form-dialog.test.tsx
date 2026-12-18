@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import axiosClient from '@/api/client';
 import { people } from '@/test/kpi-fixtures';
-import { KpiFormDialog } from './kpi-form-dialog';
+import { KpiFormDialog, parseRatingScores } from './kpi-form-dialog';
 
 vi.mock('@/api/client', () => ({ default: { get: vi.fn() } }));
 
@@ -111,5 +111,34 @@ describe('KpiFormDialog', () => {
     get.mockClear();
     await userEvent.keyboard('asha');
     await waitFor(() => expect(get.mock.calls.filter(([url]) => url === '/users')).toHaveLength(1));
+  });
+});
+
+describe('parseRatingScores', () => {
+  it.each([
+    ['100', /Enter 2 to 10 scores.*entered 1/],
+    ['', /entered 0/],
+    ['0 40 abc 100', /"abc" is not a number/],
+    ['1,2,3,4,5,6,7,8,9,10,11', /entered 11/],
+  ])('refuses %j and says why', (text, message) => {
+    expect(parseRatingScores(text).error).toMatch(message);
+  });
+
+  it('accepts commas, semicolons or spaces and counts the scale', () => {
+    expect(parseRatingScores('0; 50 100')).toEqual({ scores: [0, 50, 100], error: null });
+  });
+});
+
+describe('rating rubric in the form', () => {
+  it('shows the problem under the field and never calls the server with a one point scale', async () => {
+    const onSubmit = open(false);
+    const measured = screen.getAllByRole('combobox').find((el) => el.querySelector('option[value="RATING"]'))!;
+    await userEvent.selectOptions(measured, 'RATING');
+    const field = screen.getByPlaceholderText('0, 40, 70, 90, 100');
+    await userEvent.clear(field);
+    await userEvent.type(field, '100');
+    await userEvent.click(screen.getByRole('button', { name: 'Submit for approval' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(/entered 1/);
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });
