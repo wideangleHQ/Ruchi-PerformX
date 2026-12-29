@@ -2,6 +2,8 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  HttpException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -14,6 +16,10 @@ import * as bcrypt from 'bcrypt';
 import { writeAudit } from '../../common/helpers/audit.helper';
 import { DepartmentScopeService } from '../../common/services/department-scope.service';
 import { DepartmentQueryHelper } from '../../common/helpers/department-query.helper';
+
+import { NotificationsGateway } from '../notifications/notifications.gateway';
+import { AdminResetPasswordDto } from './dto/admin-reset-password.dto';
+import { canResetPassword, outranksForReset } from './password-reset.policy';
 
 const USER_SELECT = {
   id: true,
@@ -63,6 +69,7 @@ export class UsersService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly departmentScopeService: DepartmentScopeService,
+    private readonly notificationsGateway: NotificationsGateway,
   ) {}
 
   // ─── ROLE CONSTRAINT CHECKS ───────────────────────────────────────────────────
@@ -600,15 +607,20 @@ export class UsersService {
     });
   }
 
-  async resetPassword(id: string, userOrNewPassword: JwtPayload | string) {
-    if (typeof userOrNewPassword === 'string') {
-      return this.adminResetPassword(id, userOrNewPassword);
-    }
-
+  /**
+   * Issue a temporary password for a `password_reset_requests` entry.
+   *
+   * Throws `ForbiddenException` for a HOD outside their departments, and for
+   * anyone but an ADMIN aiming at an account they do not outrank.
+   */
+  async resetPassword(id: string, actor: JwtPayload) {
     const target = await this.ensureExists(id);
 
-    if (userOrNewPassword.role === role_enum.HOD) {
-      const deptIds = userOrNewPassword.departmentIds ?? (userOrNewPassword.departmentId ? [userOrNewPassword.departmentId] : []);
+    if (!outranksForReset(actor, target)) {
+      throw new ForbiddenException('Not authorized to reset this user password');
+    }
+    if (actor.role === role_enum.HOD) {
+      const deptIds = actor.departmentIds ?? (actor.departmentId ? [actor.departmentId] : []);
       if (!deptIds.includes(target.department_id ?? '')) {
         throw new ForbiddenException('Not authorized to reset this user password');
       }
@@ -627,9 +639,10 @@ export class UsersService {
         data: { status: 'RESOLVED', temp_password: passwordHash },
       }),
     ]);
+    this.notificationsGateway.disconnectUser(id);
 
     await writeAudit(this.prisma, {
-      userId: userOrNewPassword.sub,
+      userId: actor.sub,
       action: 'USER_PASSWORD_RESET',
       entity: 'users',
       entityId: id,
@@ -642,20 +655,96 @@ export class UsersService {
     };
   }
 
-  async adminResetPassword(id: string, newPassword: string, actor?: JwtPayload) {
-    await this.ensureExists(id);
+  /**
+   * Set another person's password, chosen by the caller.
+   *
+   * MD, EA and PA follow `canResetPassword`; ADMIN may reset anyone but
+   * themselves. In one transaction the new hash is stored with
+   * `password_changed_at` (which revokes every token the account holds), open
+   * reset codes are spent, pending reset requests are closed, and the audit row
+   * is written. Open sockets are dropped afterwards. Refusals of a real target
+   * are audited too. Nothing returned or logged carries the password.
+   *
+   * Throws `HttpException` 429 past ten attempts a minute, `NotFoundException`,
+   * `ForbiddenException`, and `BadRequestException` for a mismatched
+   * confirmation or an account that cannot sign in.
+   */
+  async adminResetPassword(id: string, dto: AdminResetPasswordDto, actor: JwtPayload) {
+    this.throttleReset(actor.sub);
 
-    const passwordHash = await bcrypt.hash(newPassword, this.BCRYPT_ROUNDS);
-
-    await this.prisma.users.update({
+    const target = await this.prisma.users.findUnique({
       where: { id },
-      data: { password_hash: passwordHash, password_changed_at: new Date() },
+      select: {
+        id: true,
+        role: true,
+        email: true,
+        is_active: true,
+        pending_approval: true,
+        deleted_at: true,
+        departments: { select: { name: true } },
+      },
     });
+    if (!target || target.deleted_at) throw new NotFoundException('User not found');
 
-    if (actor) {
-      await writeAudit(this.prisma, { userId: actor.sub, action: 'USER_PASSWORD_RESET', entity: 'users', entityId: id, description: 'Password set by an administrator' });
+    const allowed =
+      actor.role === role_enum.ADMIN ? outranksForReset(actor, target) : canResetPassword(actor, target);
+    const cannotSignIn = !target.is_active || target.pending_approval;
+    if (!allowed || cannotSignIn) {
+      await writeAudit(this.prisma, {
+        userId: actor.sub,
+        action: 'ADMIN_PASSWORD_RESET',
+        entity: 'users',
+        entityId: id,
+        after: { outcome: 'REFUSED', actorRole: actor.role },
+      });
+      if (cannotSignIn) throw new BadRequestException('This account is not active');
+      throw new ForbiddenException('You cannot reset the password of this account');
     }
-    return { message: 'Password reset successfully' };
+    if (dto.newPassword !== dto.confirmPassword) {
+      throw new BadRequestException('The two passwords do not match');
+    }
+
+    const passwordHash = await bcrypt.hash(dto.newPassword, this.BCRYPT_ROUNDS);
+    await this.prisma.$transaction(async (tx) => {
+      await tx.users.update({
+        where: { id },
+        data: { password_hash: passwordHash, password_changed_at: new Date() },
+      });
+      await tx.passwordResetRequest.updateMany({
+        where: { user_id: id, status: 'PENDING' },
+        data: { status: 'RESOLVED' },
+      });
+      if (target.email) {
+        await tx.otpVerification.updateMany({
+          where: { email: target.email, type: 'PASSWORD_RESET', isUsed: false },
+          data: { isUsed: true },
+        });
+      }
+      await writeAudit(tx, {
+        userId: actor.sub,
+        action: 'ADMIN_PASSWORD_RESET',
+        entity: 'users',
+        entityId: id,
+        after: { outcome: 'SUCCESS', actorRole: actor.role },
+        description: 'Password set by an administrator; existing sessions ended',
+      });
+    });
+    this.notificationsGateway.disconnectUser(id);
+
+    return { message: 'Password updated. The employee has to sign in again.' };
+  }
+
+  // ponytail: per process, so N instances allow N times as many. Move to Redis
+  // if the API is ever run as more than one.
+  private readonly resetAttempts = new Map<string, number[]>();
+
+  private throttleReset(actorId: string) {
+    const now = Date.now();
+    const recent = (this.resetAttempts.get(actorId) ?? []).filter((at) => now - at < 60_000);
+    if (recent.length >= 10) {
+      throw new HttpException('Too many password resets. Try again in a minute.', HttpStatus.TOO_MANY_REQUESTS);
+    }
+    this.resetAttempts.set(actorId, [...recent, now]);
   }
 
   private async ensureExists(id: string) {

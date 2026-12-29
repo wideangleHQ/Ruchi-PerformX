@@ -1,5 +1,7 @@
 import { IsJWT, IsNotEmpty, IsString, Matches } from 'class-validator';
 
+import { PASSWORD_POLICY } from '../../../common/helpers/password-policy';
+
 export class ResetPasswordDto {
   @IsNotEmpty()
   @IsJWT()
@@ -7,6 +9,6 @@ export class ResetPasswordDto {
 
   @IsNotEmpty()
   @IsString()
-  @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/)
+  @Matches(PASSWORD_POLICY)
   newPassword!: string;
 }

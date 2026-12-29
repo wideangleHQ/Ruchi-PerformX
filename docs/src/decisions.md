@@ -2394,3 +2394,11 @@ they prove what the client sends, not what the server answers.
 **Why.** Employees entering their own weights made sets that did not total 100 and let a person weigh their own score. Silently re-splitting a customized set would overwrite a manager's decision, and silently squeezing a new KPI in could exceed 100.
 **Instead of.** A per-set table (a new join with no other use, the flag on the rows already carries it); rebalancing proportionally on every change (rewrites approved numbers); a unique constraint on the total (cannot be expressed per set in Postgres); optimistic version checks (the owner row lock is one line and queues writers).
 **Costs.** `weight_customized` is per row and a set counts as customized if any row has it, so a row moved out of a set can leave a stale true that the next system rebalance honours until the set empties. Weights are reset to 0 on reassignment and on return to draft. Legacy sets that do not total 100 are not rewritten by the migration. Department and project KPIs still take a typed weight.
+
+## 2026-12-29 Sessions are revoked by comparing password_changed_at on every request
+
+**Decision.** A token carries the `password_changed_at` it was issued under (`pwdAt`), and the global guard, the socket handshake and `/auth/verify` refuse it when the account's value differs, is gone or is inactive. MD, EA and PA set passwords from the Employees page for accounts below them; the unused `JwtStrategy` is removed.
+**Why.** There are no refresh tokens or session rows, so a reset left stolen or shared sessions alive until expiry. The column already existed and was already written by every password path.
+**Instead of.** A `token_version` column (a migration on the shared database for what the timestamp already says); comparing only `iat` (one second resolution cannot order a login and a reset in the same second); relying on expiry (a day).
+**Costs.** One primary key read per authenticated request. Anyone who changes their own password is signed out. On deploy, sessions older than the account's last password change, and sessions of deactivated accounts, end. The reset rate limit is per process.
+

@@ -23,6 +23,11 @@ const vmsJwt = new JwtService({ secret: VMS_JWT_SECRET });
 const guard = new JwtAuthGuard(
   { getAllAndOverride: () => false } as never,
   mainJwt,
+  {
+    users: {
+      findUnique: async () => ({ is_active: true, deleted_at: null, password_changed_at: null }),
+    },
+  } as never,
 );
 
 const vmsToken = vmsJwt.sign({
@@ -43,22 +48,22 @@ function contextFor(token: string, url: string) {
 }
 
 describe('JwtAuthGuard', () => {
-  it('refuses a VMS kiosk token outside the VMS namespace', () => {
-    expect(() => guard.canActivate(contextFor(vmsToken, '/api/v1/users'))).toThrow(
+  it('refuses a VMS kiosk token outside the VMS namespace', async () => {
+    await expect(guard.canActivate(contextFor(vmsToken, '/api/v1/users'))).rejects.toBeInstanceOf(
       UnauthorizedException,
     );
   });
 
-  it('accepts a VMS kiosk token inside the VMS namespace', () => {
-    expect(guard.canActivate(contextFor(vmsToken, '/api/v1/vms/audit'))).toBe(true);
+  it('accepts a VMS kiosk token inside the VMS namespace', async () => {
+    await expect(guard.canActivate(contextFor(vmsToken, '/api/v1/vms/audit'))).resolves.toBe(true);
   });
 
-  it('accepts a main token outside the VMS namespace', () => {
-    expect(guard.canActivate(contextFor(mainToken, '/api/v1/users'))).toBe(true);
+  it('accepts a main token outside the VMS namespace', async () => {
+    await expect(guard.canActivate(contextFor(mainToken, '/api/v1/users'))).resolves.toBe(true);
   });
 
-  it('refuses a main token inside the VMS namespace', () => {
-    expect(() => guard.canActivate(contextFor(mainToken, '/api/v1/vms/visits'))).toThrow(
+  it('refuses a main token inside the VMS namespace', async () => {
+    await expect(guard.canActivate(contextFor(mainToken, '/api/v1/vms/visits'))).rejects.toBeInstanceOf(
       UnauthorizedException,
     );
   });

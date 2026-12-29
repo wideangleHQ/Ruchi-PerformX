@@ -46,7 +46,7 @@ change, value entry, revision, allocation and milestone; task status, edits and
 reassignment (plus the existing create, delete, delegation and request entries);
 leave submit, approve, reject, withdraw and HR cancellation; user create, role and
 account changes, approve, reject, delete, password reset (the event, never the
-password) and own profile edits (field names only); project activity; asset,
+password; `ADMIN_PASSWORD_RESET` also records refused attempts) and own profile edits (field names only); project activity; asset,
 vendor access, request and transfer actions that were already logged; report
 exports.
 

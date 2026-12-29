@@ -13,6 +13,7 @@ import {
 } from '@nestjs/websockets';
 
 import { JwtService } from '@nestjs/jwt';
+import { assertSessionCurrent } from '../../common/helpers/session.helper';
 import { role_enum } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { type JwtPayload } from '../../common/types/jwt-payload.type';
@@ -42,6 +43,11 @@ export class NotificationsGateway
   private readonly logger = new Logger(
     NotificationsGateway.name,
   );
+
+  /** Drops a user's open sockets, for when their sessions are revoked. */
+  disconnectUser(userId: string) {
+    this.server?.in(`user:${userId}`).disconnectSockets(true);
+  }
 
   constructor(
     private readonly jwtService: JwtService,
@@ -118,6 +124,7 @@ export class NotificationsGateway
       }
 
       const payload = this.jwtService.verify(token);
+      await assertSessionCurrent(this.prisma, payload);
 
       client.data.user = payload;
 

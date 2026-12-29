@@ -13,4 +13,6 @@ export interface JwtPayload {
   canAccessCareerHR: boolean;
   iat?: number;
   exp?: number;
+  /** `password_changed_at` when the token was issued, 0 if never. See session.helper. */
+  pwdAt?: number;
 }

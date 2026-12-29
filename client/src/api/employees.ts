@@ -21,6 +21,13 @@ export interface EmployeeRow {
   isActive: boolean;
   joinedOn: string | null;
   department: { id: string; name: string } | null;
+  /** Decided by the server for this caller. */
+  canResetPassword: boolean;
+}
+
+export interface AdminResetPasswordPayload {
+  newPassword: string;
+  confirmPassword: string;
 }
 
 export interface EmployeePage {
@@ -97,6 +104,10 @@ export interface EmployeeProfile {
 }
 
 export const employeesApi = {
+  /** PATCH /users/:id/admin-reset-password */
+  resetPassword: async (id: string, payload: AdminResetPasswordPayload) =>
+    (await axiosClient.patch<{ message: string }>(`/users/${id}/admin-reset-password`, payload)).data,
+
   summary: async (): Promise<EmployeeSummary> =>
     (await axiosClient.get<EmployeeSummary>('/employees/summary')).data,
 

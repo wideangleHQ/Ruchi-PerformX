@@ -15,6 +15,8 @@ import {
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { AdminResetPasswordDto } from './dto/admin-reset-password.dto';
+import { PASSWORD_RESET_ROLES } from './password-reset.policy';
 import { JwtAuthGuard } from '../../common/gaurds/jwt-auth.guard';
 import { RolesGuard } from '../../common/gaurds/roles.guard';
 import { Roles } from '../../common/decorators/roles.decorator';
@@ -139,13 +141,14 @@ export class UsersController {
     return this.usersService.resetPassword(id, user);
   }
 
+  /** The directory's Change Password action. ADMIN keeps the access it already had here. */
   @Patch(':id/admin-reset-password')
-  @Roles(role_enum.ADMIN)
+  @Roles(...PASSWORD_RESET_ROLES, role_enum.ADMIN)
   adminResetPassword(
-    @Param('id') id: string,
-    @Body('newPassword') newPassword: string,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AdminResetPasswordDto,
     @CurrentUser() user: JwtPayload,
   ) {
-    return this.usersService.adminResetPassword(id, newPassword, user);
+    return this.usersService.adminResetPassword(id, dto, user);
   }
 }

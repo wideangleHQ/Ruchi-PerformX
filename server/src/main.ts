@@ -1,3 +1,5 @@
+// First, so constants that read the environment at import time see it.
+import 'dotenv/config';
 import 'reflect-metadata';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';

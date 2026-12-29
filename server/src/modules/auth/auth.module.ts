@@ -4,7 +4,6 @@ import { PassportModule } from '@nestjs/passport';
 import { ConfigModule } from '@nestjs/config';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
-import { JwtStrategy } from './jwt.strategy';
 import { PrismaModule } from '../../prisma/prisma.module';
 import { EmailModule } from '../email/email.module';
 import { JwtAuthGuard } from '../../common/gaurds/jwt-auth.guard';
@@ -30,7 +29,6 @@ if (!jwtSecret) {
   controllers: [AuthController],
   providers: [
     AuthService,
-    JwtStrategy,
     JwtAuthGuard,
   ],
   exports: [

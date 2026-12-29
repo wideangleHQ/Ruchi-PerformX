@@ -60,7 +60,7 @@ export function ChangePasswordForm() {
         >
           <CheckCircle className="h-4 w-4 text-green-600" />
           <p className="text-sm text-green-800">
-            Password changed. It applies the next time you sign in.
+            Password changed. You will be asked to sign in again with the new one.
           </p>
         </div>
       )}

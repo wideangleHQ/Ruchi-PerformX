@@ -4,6 +4,8 @@ import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
 import { VMS_JWT_SECRET } from '../constants/vms-jwt.constants';
+import { PrismaService } from '../../prisma/prisma.service';
+import { assertSessionCurrent } from '../helpers/session.helper';
 import { type VmsJwtPayload } from '../types/vms-jwt-payload.type';
 
 const vmsJwtService = new JwtService({ secret: VMS_JWT_SECRET });
@@ -16,9 +18,10 @@ export class JwtAuthGuard {
   constructor(
     private readonly reflector: Reflector,
     private readonly jwtService: JwtService,
+    private readonly prisma: PrismaService,
   ) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),
@@ -53,6 +56,7 @@ export class JwtAuthGuard {
         // kiosks are minted as ADMIN, so accepting one here handed the whole
         // API to anybody at the front desk. Every VMS route is under /vms/.
         payload = this.jwtService.verify(token);
+        await assertSessionCurrent(this.prisma, payload);
       }
 
       request.user = payload;

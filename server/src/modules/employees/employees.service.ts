@@ -9,6 +9,7 @@ import {
   isRestrictedFromDigitalMarketing,
 } from '../../common/helpers/department-restriction.helper';
 import { JwtPayload } from '../../common/types/jwt-payload.type';
+import { canResetPassword } from '../users/password-reset.policy';
 import { ScoringService } from '../scoring/scoring.service';
 import { KpiService } from '../kpi/kpi.service';
 import { EmployeeListQueryDto, EmployeeProfileQueryDto } from './dto/employee-query.dto';
@@ -139,6 +140,7 @@ export class EmployeesService {
         isActive: row.is_active ?? false,
         joinedOn: row.joined_on,
         department: row.departments,
+        canResetPassword: canResetPassword(user, row),
       })),
       total,
       page,

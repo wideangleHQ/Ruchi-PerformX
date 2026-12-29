@@ -68,3 +68,20 @@ export const changePasswordSchema = z.object({
 
 export type ChangePasswordFormData = z.infer<typeof changePasswordSchema>;
 
+
+/** Mirrors `PASSWORD_POLICY` and `AdminResetPasswordDto` on the server, which decide. */
+export const adminResetPasswordSchema = z
+  .object({
+    newPassword: z
+      .string()
+      .regex(
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/,
+        'Use at least 8 characters with an upper case letter, a lower case letter, a number and a symbol',
+      )
+      .max(72, 'Use 72 characters or fewer'),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });

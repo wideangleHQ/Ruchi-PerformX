@@ -13,6 +13,7 @@ import { LoginDto } from './dto/login.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { VerifyResetOtpDto } from './dto/verify-reset-otp.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
+import { assertSessionCurrent, passwordStamp } from '../../common/helpers/session.helper';
 import { ChangePasswordDto } from './dto/change-password.dto';
 import { role_enum } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
@@ -116,6 +117,7 @@ export class AuthService {
         id: true,
         username: true,
         password_hash: true,
+        password_changed_at: true,
         role: true,
         full_name: true,
         department_id: true,
@@ -178,6 +180,7 @@ export class AuthService {
       departmentName: user.departments?.name || null,
       fullName: user.full_name,
       canAccessCareerHR: user.can_access_career_hr,
+      pwdAt: passwordStamp(user.password_changed_at),
     };
 
     return {
@@ -297,6 +300,8 @@ async verifyToken(token: string) {
     const payload = this.jwtService.verify(token, {
       secret: process.env.JWT_SECRET as string,
     });
+
+    await assertSessionCurrent(this.prisma, payload);
 
     // Fetch the complete user from DB
     const user = await this.prisma.users.findUnique({

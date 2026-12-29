@@ -6,12 +6,14 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { Search } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { employeesApi, type EmployeeFilters } from '@/api/employees';
+import { employeesApi, type EmployeeFilters, type EmployeeRow } from '@/api/employees';
+import { ResetPasswordDialog } from '@/components/employees/reset-password-dialog';
 import type { Role } from '@/api/types';
 import { useDepartmentOptions } from '@/components/pickers';
 import { Avatar, Empty, Metric, ROLE_LABELS, Skeleton } from '@/components/employees/parts';
 
 const DIRECTORY_ROLES: string[] = ['MD', 'EA', 'PA', 'HOD'];
+const RESET_ROLES: string[] = ['MD', 'EA', 'PA'];
 const ROLES: Role[] = ['MD', 'EA', 'PA', 'HOD', 'DEPARTMENT_CONTROLLER', 'PURCHASE_HEAD', 'EMPLOYEE', 'HR', 'ADMIN'];
 const PAGE_SIZE = 20;
 
@@ -51,6 +53,8 @@ export function EmployeesClient() {
     router.replace(`${pathname}?${next.toString()}`, { scroll: false });
   };
 
+  const [resetting, setResetting] = useState<EmployeeRow | null>(null);
+  const canReset = !!user && RESET_ROLES.includes(user.role);
   const [search, setSearch] = useState(filters.q ?? '');
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -192,6 +196,7 @@ export function EmployeesClient() {
                     </button>
                   </th>
                   <th className="px-4 py-3">Status</th>
+                  {canReset ? <th className="px-4 py-3"><span className="sr-only">Actions</span></th> : null}
                 </tr>
               </thead>
               <tbody className={list.isPlaceholderData ? 'opacity-60 transition-opacity' : 'transition-opacity'}>
@@ -217,6 +222,20 @@ export function EmployeesClient() {
                         {row.isActive ? 'Active' : 'Inactive'}
                       </span>
                     </td>
+                    {canReset ? (
+                      <td className="whitespace-nowrap px-4 py-3 text-right">
+                        {row.canResetPassword ? (
+                          <button
+                            type="button"
+                            onClick={() => setResetting(row)}
+                            className="text-sm font-medium text-green-700 hover:underline"
+                            aria-label={`Change password of ${row.fullName}`}
+                          >
+                            Change Password
+                          </button>
+                        ) : null}
+                      </td>
+                    ) : null}
                   </tr>
                 ))}
               </tbody>
@@ -251,6 +270,8 @@ export function EmployeesClient() {
           </div>
         ) : null}
       </section>
+
+      {resetting ? <ResetPasswordDialog employee={resetting} onClose={() => setResetting(null)} /> : null}
     </div>
   );
 }

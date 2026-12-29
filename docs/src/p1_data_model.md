@@ -31,6 +31,8 @@ Fields worth knowing:
   and this column is deliberately null for them.
 - `pending_approval` gates a signed-up user who has not been approved yet
 - `must_change_password` forces a password change on next login
+- `password_changed_at` ends every session issued before it; write it with every
+  `password_hash` ([Session revocation](p1_auth_and_roles.md#session-revocation))
 - `can_access_career_hr` is the flag that lets this user into CareerX
 - `deleted_at` is a soft delete; almost every read filters on it
 

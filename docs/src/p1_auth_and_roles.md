@@ -24,6 +24,27 @@ too.
 Default expiry is 24 hours (`JWT_EXPIRES_IN`). There are no refresh tokens. When
 the token expires the user logs in again.
 
+### Session revocation
+
+The global `JwtAuthGuard` checks every PerformX token against the account on
+each request (`assertSessionCurrent` in `common/helpers/session.helper.ts`), and
+so do the Socket.IO handshake and `POST /auth/verify`. A token is refused (401)
+when the account is missing, soft-deleted or `is_active: false`, or when
+`users.password_changed_at` differs from the `pwdAt` claim the token was signed
+with. Tokens signed before the claim existed are refused if issued before the
+last change.
+
+So **any write to `password_hash` must also write `password_changed_at`**; that
+is what ends the account's sessions. Change password, forgot password, both
+administrative resets and `just set-password` all do. A person changing their
+own password is signed out too and signs in again. Open sockets are dropped on
+an administrative reset; a socket opened before any other kind of change lasts
+until it reconnects. VMS tokens are a separate system and are not affected.
+
+The cost is one primary key lookup per authenticated request. Until this
+existed nothing enforced `password_changed_at`: the check sat in a Passport
+strategy no guard used, so a token outlived a password reset by up to a day.
+
 Login is rejected if the account is inactive, soft-deleted, or still
 `pending_approval`.
 
@@ -58,8 +79,8 @@ While `RESEND_FROM_EMAIL` cannot send, `just set-password <username> <password>`
 is how somebody locked out gets back in: it sets a known password so they can
 sign in and change it themselves from Settings. It enforces the same eight
 characters as every other password path, so it is not a way round the rule.
-`PATCH /users/:id/admin-reset-password` does the same over HTTP and still has no
-screen.
+`PATCH /users/:id/admin-reset-password` does the same from the Employees page,
+see [Administrative reset](#administrative-reset).
 
 Deleting the account instead is the expensive way to solve a forgotten password:
 `self_actions.created_by_id` is `onDelete: Cascade`, so it takes their entire
@@ -92,7 +113,7 @@ department controller must have at least one.
 
 ## Password reset
 
-Three flows exist.
+Four flows exist.
 
 **Changing your own password.** `POST /auth/change-password`, from Settings. It
 takes `currentPassword` and `newPassword` and verifies the first with bcrypt
@@ -108,7 +129,7 @@ The form is on **My Profile**, under Security, at `/profile#security`. It is
 there rather than on Settings because Settings is not in the sidebar and cannot
 be reached without typing the URL; Settings links across to it.
 
-The two reset flows:
+The reset flows:
 
 **Self-service, OTP by email.** Three calls:
 
@@ -129,14 +150,52 @@ clears it on success. It is a credential, so it does not travel in the query
 string, where it would reach browser history, referrer headers and any proxy log
 on the way.
 
-**Approver-driven.** An employee asks a superior to reset for them. The request
-lands in `password_reset_requests`. `GET /users/password-reset-requests` lists
-them for MD, HOD, EA, and PA. `PATCH /users/:id/reset-password` generates a
-temporary password and sets `must_change_password`. Admins have a separate
-`PATCH /users/:id/admin-reset-password`.
+**Approver-driven (temporary password).** An employee asks a superior to reset
+for them. The request lands in `password_reset_requests`.
+`GET /users/password-reset-requests` lists them for MD, HOD, EA, and PA.
+`PATCH /users/:id/reset-password` generates a temporary password and returns it
+once. It has no screen. A HOD is held to their departments, and nobody but an
+ADMIN can use it on an account they do not outrank (table below). It does not
+set `must_change_password`.
 
-`POST /auth/change-password` is the authenticated self-service change, and it is
-what clears `must_change_password`.
+`POST /auth/change-password` is the authenticated self-service change.
+
+### Administrative reset
+
+The **Change Password** action on the Employees page sets a password the
+administrator chooses. `PATCH /users/:id/admin-reset-password` with
+`{ "newPassword", "confirmPassword" }`. The existing password is never shown,
+because only its bcrypt hash exists.
+
+| Actor | May reset |
+| --- | --- |
+| MD | EMPLOYEE, HOD, DEPARTMENT_CONTROLLER, PURCHASE_HEAD, HR, EA, PA |
+| EA, PA | EMPLOYEE, HOD, DEPARTMENT_CONTROLLER, PURCHASE_HEAD, HR |
+| ADMIN (API only, as before) | any account |
+| every other role | nobody |
+
+Nobody resets their own account here, and MD, EA and PA cannot reach an account
+in Digital Marketing, matching the exclusion they have elsewhere. The target has
+to be active and approved. The rule is `password-reset.policy.ts`; the directory
+returns it per row as `canResetPassword`, and the route applies it again.
+
+The password has to meet the forgot-password rule (8 or more with upper, lower,
+digit and symbol) and be at most 72 characters, bcrypt's limit. It is hashed at
+12 rounds. In one transaction the hash and `password_changed_at` are written,
+open reset codes and pending reset requests are closed, and the audit row is
+written. The person is then signed out everywhere.
+
+**Abuse limits.** Ten attempts a minute per administrator (429). The count is
+held in memory per API process.
+
+**Audit.** `ADMIN_PASSWORD_RESET` on `users`, with the actor, the target, the
+actor's role and `outcome` `SUCCESS`, or `REFUSED` for an attempt on a real
+account that was not allowed. No password, hash or token is recorded. IP
+addresses are not recorded, since `audit_logs` has no field for them.
+
+**Tests.** `modules/users/admin-password-reset.spec.ts` (policy, roles,
+validation, revocation through the real guard) and
+`components/employees/employees.test.tsx` (the dialog).
 
 ## Token verification for CareerX
 

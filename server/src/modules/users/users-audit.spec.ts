@@ -19,7 +19,7 @@ function build(target: Record<string, unknown>) {
     audit_logs: { create: vi.fn(async (_q: unknown) => ({})) },
   };
   prisma.$transaction = async (fn: (tx: unknown) => unknown) => fn(prisma);
-  const service = new UsersService(prisma as never, {} as never);
+  const service = new UsersService(prisma as never, {} as never, { disconnectUser: () => {} } as never);
   return { service, prisma: prisma as { users: { update: ReturnType<typeof vi.fn> }; audit_logs: { create: ReturnType<typeof vi.fn> } } };
 }
 

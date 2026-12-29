@@ -6,7 +6,7 @@ import { renderWithQuery } from '@/test/kpi-fixtures';
 import { EmployeesClient } from './employees-client';
 import { ProfileView } from './profile-view';
 
-vi.mock('@/api/client', () => ({ default: { get: vi.fn() } }));
+vi.mock('@/api/client', () => ({ default: { get: vi.fn(), patch: vi.fn() } }));
 
 const auth = vi.hoisted(() => ({ user: { id: 'u1', role: 'MD' } as { id: string; role: string } }));
 vi.mock('@/context/AuthContext', () => ({ useAuth: () => ({ user: auth.user }) }));
@@ -19,6 +19,7 @@ vi.mock('next/navigation', () => ({
 }));
 
 const get = vi.mocked(axiosClient.get);
+const patch = vi.mocked(axiosClient.patch);
 
 const row = {
   id: 'e1',
@@ -29,6 +30,7 @@ const row = {
   isActive: true,
   joinedOn: null,
   department: { id: 'd1', name: 'Sales' },
+  canResetPassword: true,
 };
 
 const overview = {
@@ -155,5 +157,67 @@ describe('ProfileView', () => {
     renderWithQuery(<ProfileView id="e1" />);
     expect(await screen.findByText(/not available to your role/i)).toBeInTheDocument();
     expect(screen.queryByText('AT score')).not.toBeInTheDocument();
+  });
+});
+
+describe('Change Password in the directory', () => {
+  const openDialog = async () => {
+    renderWithQuery(<EmployeesClient />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Change password of Asha Rao' }));
+  };
+  const type = async (first: string, second = first) => {
+    await userEvent.type(screen.getByLabelText('New password'), first);
+    await userEvent.type(screen.getByLabelText('Confirm new password'), second);
+    await userEvent.click(screen.getByRole('button', { name: 'Update password' }));
+  };
+
+  it.each(['MD', 'EA', 'PA'])('is offered to %s', async (role) => {
+    auth.user = { id: 'u1', role };
+    renderWithQuery(<EmployeesClient />);
+    expect(await screen.findByRole('button', { name: 'Change password of Asha Rao' })).toBeInTheDocument();
+  });
+
+  it('is not offered to a HOD, even if a row said it could be', async () => {
+    auth.user = { id: 'u1', role: 'HOD' };
+    renderWithQuery(<EmployeesClient />);
+    await screen.findByText('Asha Rao');
+    expect(screen.queryByRole('button', { name: /Change password of/ })).not.toBeInTheDocument();
+  });
+
+  it('refuses a weak or mismatched password without calling the server', async () => {
+    await openDialog();
+    await type('weak');
+    expect(screen.getAllByRole('alert')[0]).toHaveTextContent('at least 8 characters');
+    await userEvent.clear(screen.getByLabelText('New password'));
+    await userEvent.clear(screen.getByLabelText('Confirm new password'));
+    await type('Fresh-Passw0rd!', 'Other-Passw0rd!');
+    expect(screen.getByText('Passwords do not match')).toBeInTheDocument();
+    expect(patch).not.toHaveBeenCalled();
+  });
+
+  it('shows and hides the password, sends it once, then drops it', async () => {
+    patch.mockResolvedValue({ data: { message: 'Password updated. The employee has to sign in again.' } });
+    await openDialog();
+    expect(screen.getByLabelText('New password')).toHaveAttribute('type', 'password');
+    await userEvent.click(screen.getByLabelText('Show password'));
+    expect(screen.getByLabelText('New password')).toHaveAttribute('type', 'text');
+    await type('Fresh-Passw0rd!');
+    expect(await screen.findByRole('status')).toHaveTextContent('Password updated');
+    expect(patch).toHaveBeenCalledTimes(1);
+    expect(patch).toHaveBeenCalledWith('/users/e1/admin-reset-password', {
+      newPassword: 'Fresh-Passw0rd!',
+      confirmPassword: 'Fresh-Passw0rd!',
+    });
+    expect(screen.queryByDisplayValue('Fresh-Passw0rd!')).not.toBeInTheDocument();
+  });
+
+  it('keeps the dialog open with the server refusal, and Cancel discards it', async () => {
+    patch.mockRejectedValue({ response: { data: { message: 'You cannot reset the password of this account' } } });
+    await openDialog();
+    await type('Fresh-Passw0rd!');
+    expect(await screen.findByText('You cannot reset the password of this account')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Change password of Asha Rao' }));
+    expect(screen.getByLabelText('New password')).toHaveValue('');
   });
 });

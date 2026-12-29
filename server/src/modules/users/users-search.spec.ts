@@ -41,7 +41,7 @@ function build(users: unknown[], managers: unknown[] = [], scope: DepartmentScop
   const service = new UsersService(
     { users: { findMany } } as never,
     { resolveDepartmentScope: vi.fn(async () => scope) } as never,
-  );
+    {} as never);
   return { service, findMany };
 }
 

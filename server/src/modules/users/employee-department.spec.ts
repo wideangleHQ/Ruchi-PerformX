@@ -45,7 +45,7 @@ function serviceFor(existing: { role: role_enum; department_id: string | null } 
     assistant_departments: { deleteMany: () => Promise.resolve({ count: 0 }), createMany: () => Promise.resolve({ count: 0 }) },
   } as unknown as PrismaService;
 
-  return new UsersService(prisma, {} as DepartmentScopeService);
+  return new UsersService(prisma, {} as DepartmentScopeService, {} as never);
 }
 
 async function rejection(run: Promise<unknown>) {
