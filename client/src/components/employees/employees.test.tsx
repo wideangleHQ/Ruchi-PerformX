@@ -171,14 +171,14 @@ describe('Change Password in the directory', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Update password' }));
   };
 
-  it.each(['MD', 'EA', 'PA'])('is offered to %s', async (role) => {
+  it.each(['MD', 'EA'])('is offered to %s', async (role) => {
     auth.user = { id: 'u1', role };
     renderWithQuery(<EmployeesClient />);
     expect(await screen.findByRole('button', { name: 'Change password of Asha Rao' })).toBeInTheDocument();
   });
 
-  it('is not offered to a HOD, even if a row said it could be', async () => {
-    auth.user = { id: 'u1', role: 'HOD' };
+  it.each(['HOD', 'PA'])('is not offered to %s, even if a row said it could be', async (role) => {
+    auth.user = { id: 'u1', role };
     renderWithQuery(<EmployeesClient />);
     await screen.findByText('Asha Rao');
     expect(screen.queryByRole('button', { name: /Change password of/ })).not.toBeInTheDocument();

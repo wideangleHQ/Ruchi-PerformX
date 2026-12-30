@@ -6,7 +6,7 @@ import {
 } from '../../common/helpers/department-restriction.helper';
 
 /** Who may set another person's password from the employee directory. */
-export const PASSWORD_RESET_ROLES: role_enum[] = [role_enum.MD, role_enum.EA, role_enum.PA];
+export const PASSWORD_RESET_ROLES: role_enum[] = [role_enum.MD, role_enum.EA];
 
 const STAFF: role_enum[] = [
   role_enum.EMPLOYEE,
@@ -20,8 +20,8 @@ const STAFF: role_enum[] = [
 const PRIVILEGED: role_enum[] = [role_enum.MD, role_enum.ADMIN, role_enum.EA, role_enum.PA];
 
 /**
- * Whether `actor` may reset `target` by rank. The MD reaches staff and the EA
- * and PA; the EA and PA reach staff only. Nobody reaches the MD, an ADMIN, a
+ * Whether `actor` may reset `target` by rank. The MD reaches staff, the EA
+ * and the PA; the EA and HOD reach staff only. Nobody reaches the MD, an ADMIN, a
  * vendor, or themselves.
  */
 export function outranksForReset(
@@ -38,8 +38,8 @@ export function outranksForReset(
 
 /**
  * The full rule for the directory action: an authorised role, a staff account
- * that can actually sign in, and the same Digital Marketing exclusion MD, EA and
- * PA have everywhere else.
+ * that can actually sign in, and the same Digital Marketing exclusion MD and EA
+ * have everywhere else.
  */
 export function canResetPassword(
   actor: { sub: string; role: role_enum },

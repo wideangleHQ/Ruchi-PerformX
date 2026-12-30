@@ -58,7 +58,7 @@ password reset, and the short-lived reset token issued after the code is
 verified. Both are stored in the same table with the same `otpHash` column.
 
 `PasswordResetRequest` (`password_reset_requests`) is a separate flow: an
-employee asks an MD, HOD, EA, or PA to reset their password, and the approver
+employee asks an MD, HOD, or EA to reset their password, and the approver
 generates a temporary password.
 
 ## Work

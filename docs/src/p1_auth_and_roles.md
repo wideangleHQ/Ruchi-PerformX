@@ -152,7 +152,7 @@ on the way.
 
 **Approver-driven (temporary password).** An employee asks a superior to reset
 for them. The request lands in `password_reset_requests`.
-`GET /users/password-reset-requests` lists them for MD, HOD, EA, and PA.
+`GET /users/password-reset-requests` lists them for MD, HOD, and EA.
 `PATCH /users/:id/reset-password` generates a temporary password and returns it
 once. It has no screen. A HOD is held to their departments, and nobody but an
 ADMIN can use it on an account they do not outrank (table below). It does not
@@ -170,11 +170,11 @@ because only its bcrypt hash exists.
 | Actor | May reset |
 | --- | --- |
 | MD | EMPLOYEE, HOD, DEPARTMENT_CONTROLLER, PURCHASE_HEAD, HR, EA, PA |
-| EA, PA | EMPLOYEE, HOD, DEPARTMENT_CONTROLLER, PURCHASE_HEAD, HR |
+| EA | EMPLOYEE, HOD, DEPARTMENT_CONTROLLER, PURCHASE_HEAD, HR |
 | ADMIN (API only, as before) | any account |
-| every other role | nobody |
+| every other role, PA included | nobody |
 
-Nobody resets their own account here, and MD, EA and PA cannot reach an account
+Nobody resets their own account here, and MD and EA cannot reach an account
 in Digital Marketing, matching the exclusion they have elsewhere. The target has
 to be active and approved. The rule is `password-reset.policy.ts`; the directory
 returns it per row as `canResetPassword`, and the route applies it again.
@@ -227,7 +227,7 @@ permission tiers, which is why the `@Roles(...)` lists on controllers are long.
 | --- | --- | --- |
 | `MD` | Managing Director | Everything, company wide |
 | `EA` | Executive Assistant to the MD | Near-MD visibility, scoped to assigned departments |
-| `PA` | Personal Assistant to the MD | Same as EA |
+| `PA` | Personal Assistant to the MD | Same as EA, except that PA cannot reset another person's password |
 | `DEPARTMENT_CONTROLLER` | Controller over one or more departments | Those departments |
 | `PURCHASE_HEAD` | Head of purchasing | Can assign and review tasks like a HOD |
 | `HOD` | Head of Department | Departments listed in `hod_departments` |

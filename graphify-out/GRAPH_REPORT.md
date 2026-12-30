@@ -1,7 +1,7 @@
-# Graph Report - Ruchi PerformX  (2026-12-29)
+# Graph Report - Ruchi PerformX  (2026-12-30)
 
 ## Corpus Check
-- 978 files · ~2,033,537 words
+- 978 files · ~2,033,525 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -10,7 +10,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f96cecf1`
+- Built from commit: `effb2468`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -358,16 +358,16 @@ Cohesion: 0.11
 Nodes (16): CHECKLIST_PRIORITIES, MemberTickChecklistDto, toMemberTick(), IsBoolean, IsBoolean, IsDateString, IsIn, IsInt (+8 more)
 
 ### Community 1 - "DepartmentScopeService"
-Cohesion: 0.04
-Nodes (38): DepartmentQueryHelper, paginate(), day(), iso(), Period, PeriodInput, resolvePeriod(), DepartmentScopeService (+30 more)
+Cohesion: 0.11
+Nodes (10): AuditService, Injectable, DashboardAnalyticsService, Injectable, created, everyone, future, NOW (+2 more)
 
 ### Community 2 - "page.tsx"
-Cohesion: 0.03
-Nodes (102): NotificationsPage(), GENERAL_REQUEST_TYPES, PRIORITIES, RequestsPage(), formatDate(), label(), statusIcons, TaskDetailPage() (+94 more)
+Cohesion: 0.04
+Nodes (57): NotificationsPage(), GENERAL_REQUEST_TYPES, PRIORITIES, RequestsPage(), formatDate(), label(), statusIcons, TaskDetailPage() (+49 more)
 
 ### Community 3 - "TasksController"
 Cohesion: 0.03
-Nodes (60): obj(), CreateTaskDto, ArrayNotEmpty, ArrayUnique, IsArray, IsBoolean, IsDateString, IsEnum (+52 more)
+Nodes (61): obj(), CreateTaskDto, ArrayNotEmpty, ArrayUnique, IsArray, IsBoolean, IsDateString, IsEnum (+53 more)
 
 ### Community 4 - "kpi.ts"
 Cohesion: 0.07
@@ -378,12 +378,12 @@ Cohesion: 0.03
 Nodes (136): ProjectClosurePage(), EditProjectPage(), PanelKey, panels, ProjectDetailPage(), statuses, healths, priorities (+128 more)
 
 ### Community 6 - "TasksService"
-Cohesion: 0.06
-Nodes (26): emptyForm, getErrorMessage(), ProfileFormState, ProfilePage(), ForgotPasswordSuccessPage(), LoginPage(), RegisterSuccessPage(), PageState (+18 more)
+Cohesion: 0.05
+Nodes (53): ApprovalsPage(), ForgotPasswordSuccessPage(), LoginPage(), RegisterSuccessPage(), normalizeDepartments(), SignupFormData, SignupPage(), signupSchema (+45 more)
 
 ### Community 7 - "EventsService"
-Cohesion: 0.09
-Nodes (16): AddCoordinatorDto, IsNotEmpty, IsUUID, CreateExpenseDto, IsDecimal, IsNotEmpty, IsString, MaxLength (+8 more)
+Cohesion: 0.20
+Nodes (3): EventsService, serialiseEvent(), Injectable
 
 ### Community 8 - ".resolveDepartmentScope"
 Cohesion: 0.11
@@ -430,8 +430,8 @@ Cohesion: 0.02
 Nodes (127): 2026-08-16 A 29 February birthday shows on 28 February, 2026-08-16 A holiday date held by both tiers resolves to the common row, 2026-08-16 A member's checklist PATCH is a different DTO, not a filtered one, 2026-08-16 A month with no stored score is drawn, an empty history is not, 2026-08-16 An observer cannot read the project message thread, 2026-08-16 An R&D member's research thread is the categories they have written in, 2026-08-16 Asset secrets are AES-256-GCM with the auth tag on the ciphertext, 2026-08-16 Asset visibility is one method that returns a Prisma where clause (+119 more)
 
 ### Community 20 - "PaginatedResponse"
-Cohesion: 0.08
-Nodes (24): AuditModule, Module, Inject, AuditEvent, AuditFilterDto, ApiPropertyOptional, IsDateString, IsEnum (+16 more)
+Cohesion: 0.07
+Nodes (28): AuditModule, Module, Inject, AuditEvent, AuditFilterDto, ApiPropertyOptional, IsDateString, IsEnum (+20 more)
 
 ### Community 21 - "app.module.ts"
 Cohesion: 0.10
@@ -442,16 +442,16 @@ Cohesion: 0.22
 Nodes (19): doSearch(), doSearchOrMarkFromUrl(), formatSearchMetric(), formatSearchResult(), globalKeyHandler(), hasFocus(), init(), initSearchInteractions() (+11 more)
 
 ### Community 23 - "AttachmentsService"
-Cohesion: 0.04
-Nodes (35): attachment(), FakeAttachment, PrivateAttachmentsService, ASSISTANT_ROLES, AttachmentRecord, AttachmentsService, DOCUMENT_EXTENSIONS, DOCUMENT_MIME_TYPES (+27 more)
+Cohesion: 0.05
+Nodes (16): DepartmentScopeService, Injectable, RedisService, Injectable, attachment(), FakeAttachment, PrivateAttachmentsService, ASSISTANT_ROLES (+8 more)
 
 ### Community 24 - "experiments-panel.tsx"
 Cohesion: 0.04
-Nodes (92): NewProjectPage(), projectsApi, usersApi, assetLifecycleApi, AssetLifecycleView, AssetRequest, AssetTimelineEntry, BudgetLine (+84 more)
+Nodes (97): NewProjectPage(), projectsApi, usersApi, assetLifecycleApi, AssetLifecycleView, AssetRequest, AssetTimelineEntry, BudgetLine (+89 more)
 
 ### Community 25 - "types.ts"
-Cohesion: 0.08
-Nodes (32): metadata, RootLayout(), DashboardPage(), kpiConfig, Birthday, UpcomingHoliday, BirthdayCards(), BirthdayCardsProps (+24 more)
+Cohesion: 0.05
+Nodes (56): Page(), AdminPage(), CareerPage(), DashboardPage(), kpiConfig, IncentivesPage(), ProtectedLayout(), NewTaskPage() (+48 more)
 
 ### Community 26 - "LeaveService"
 Cohesion: 0.16
@@ -490,12 +490,12 @@ Cohesion: 0.11
 Nodes (29): BudgetLineDto, ProjectDocumentDto, ResourceDto, RiskDto, IsDateString, IsDecimal, IsIn, IsNotEmpty (+21 more)
 
 ### Community 35 - "asset-table.tsx"
-Cohesion: 0.04
-Nodes (71): class-variance-authority, Page(), AdminPage(), ApprovalsPage(), EmployeeAssetsPage(), AssetsPage(), Tab, CareerPage() (+63 more)
+Cohesion: 0.08
+Nodes (41): class-variance-authority, EmployeeAssetsPage(), AssetsPage(), Tab, Badge(), badgeVariants, ASSET_TYPES, AssetHandover (+33 more)
 
 ### Community 36 - "self-actions-client.tsx"
-Cohesion: 0.05
-Nodes (57): SelfActionsPage(), SelfAction, SelfActionAttachment, SelfActionComment, SelfActionFilters, SelfActionPriority, selfActionsApi, SelfActionStatus (+49 more)
+Cohesion: 0.07
+Nodes (38): SelfActionsPage(), SelfAction, SelfActionAttachment, SelfActionComment, SelfActionFilters, SelfActionPriority, selfActionsApi, SelfActionStatus (+30 more)
 
 ### Community 37 - "react"
 Cohesion: 0.06
@@ -526,8 +526,8 @@ Cohesion: 0.10
 Nodes (22): PaginationMeta, DashboardSummaryDto, ApiProperty, Exclude, Expose, RecentVisitorDto, RecentVisitorHostDto, RecentVisitorPersonDto (+14 more)
 
 ### Community 45 - "appointment.controller.ts"
-Cohesion: 0.20
-Nodes (19): ApiBearerAuth(), ApiBody(), ApiCreatedResponse(), ApiOkResponse(), ApiOperation(), ApiParam(), ApiTags(), AppointmentController (+11 more)
+Cohesion: 0.19
+Nodes (20): ApiBearerAuth(), ApiBody(), ApiCreatedResponse(), ApiOkResponse(), ApiOperation(), ApiParam(), ApiTags(), AppointmentController (+12 more)
 
 ### Community 46 - "ManagementAnalytics.tsx"
 Cohesion: 0.08
@@ -635,7 +635,7 @@ Nodes (20): ReceptionAuditPage(), getAuditLogs(), AuditDetailsDialog(), AuditDet
 
 ### Community 72 - "zod"
 Cohesion: 0.04
-Nodes (45): handleSubmit(), VendorLayout(), ReceptionSettingsPage(), ReceptionVisitorsPage(), DialogContent, DialogHeader(), Input(), Label() (+37 more)
+Nodes (50): handleSubmit(), VendorLayout(), ReceptionSettingsPage(), ReceptionVisitorsPage(), DialogContent, DialogHeader(), Input(), Label() (+42 more)
 
 ### Community 73 - "compilerOptions"
 Cohesion: 0.07
@@ -682,8 +682,8 @@ Cohesion: 0.07
 Nodes (26): CreateHolidayDto, IsBoolean, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, MaxLength (+18 more)
 
 ### Community 85 - "appointment.service.ts"
-Cohesion: 0.20
-Nodes (12): CreateAppointmentDto, ApiProperty, ApiPropertyOptional, IsDateString, IsNotEmpty, IsOptional, IsString, IsUUID (+4 more)
+Cohesion: 0.17
+Nodes (13): CreateAppointmentDto, ApiProperty, ApiPropertyOptional, IsDateString, IsNotEmpty, IsOptional, IsString, IsUUID (+5 more)
 
 ### Community 86 - "ProjectMeta.tsx"
 Cohesion: 0.13
@@ -698,8 +698,8 @@ Cohesion: 0.06
 Nodes (32): 10. Deliverables, 11. Vendor documents, 12. Communication and notes, 13. Vendor performance, 14. Vendor review, 15. Vendor status, 16. Vendor overview page, 17. Vendor directory (+24 more)
 
 ### Community 89 - "NotificationsGateway"
-Cohesion: 0.06
-Nodes (21): ConnectedSocket, MessageBody, NotificationsGateway, employee, md, vendor, CreateMessageDto, IsNotEmpty (+13 more)
+Cohesion: 0.05
+Nodes (24): ConnectedSocket, MessageBody, assertSessionCurrent(), passwordStamp(), INTERNAL_ROLE_ROOMS, NotificationsGateway, employee, md (+16 more)
 
 ### Community 90 - "PassServiceImpl"
 Cohesion: 0.07
@@ -746,8 +746,8 @@ Cohesion: 0.20
 Nodes (5): LeaveController, Controller, Get, Query, UseGuards
 
 ### Community 101 - "ClosureReport.tsx"
-Cohesion: 0.15
-Nodes (4): Get, Inject, Query, IAppointmentService
+Cohesion: 0.06
+Nodes (33): metadata, RootLayout(), emptyForm, getErrorMessage(), ProfileFormState, ProfilePage(), profileApi, ProfileData (+25 more)
 
 ### Community 102 - "reports.service.ts"
 Cohesion: 0.24
@@ -814,8 +814,8 @@ Cohesion: 0.07
 Nodes (25): JwtPayload, Query, AttachmentsController, Controller, Delete, Get, Param, Post (+17 more)
 
 ### Community 118 - "AccessScreen.tsx"
-Cohesion: 0.05
-Nodes (25): DIRECTORY_ROLES, DONE, NOT_OPEN, everyone, salesOnly, IsArray, IsBoolean, IsEnum (+17 more)
+Cohesion: 0.06
+Nodes (21): IsArray, IsBoolean, IsEnum, IsOptional, IsString, IsUUID, MaxLength, Transform (+13 more)
 
 ### Community 119 - "NotificationsController"
 Cohesion: 0.13
@@ -862,8 +862,8 @@ Cohesion: 0.10
 Nodes (20): Achievement is not score, Changing a published target, Direction, Endpoints, Files, KPI chat, KPIs and the PS Score, Lifecycle (+12 more)
 
 ### Community 131 - "DbClient"
-Cohesion: 0.33
-Nodes (3): AppointmentRepository, DbClient, Injectable
+Cohesion: 0.16
+Nodes (5): Inject, AppointmentRepository, DbClient, Injectable, IAppointmentService
 
 ### Community 132 - "Backend"
 Cohesion: 0.11
@@ -887,7 +887,7 @@ Nodes (18): IsEnum, IsIn, IsOptional, IsString, IsUUID, VendorDeliverableQueryDt
 
 ### Community 137 - "VendorPortalService"
 Cohesion: 0.07
-Nodes (29): TRANSITIONS, SubmitDeliverableDto, IsIn, IsOptional, IsString, MaxLength, MinLength, VENDOR_TASK_STATUSES (+21 more)
+Nodes (28): SubmitDeliverableDto, IsIn, IsOptional, IsString, MaxLength, MinLength, VENDOR_TASK_STATUSES, VendorMessageDto (+20 more)
 
 ### Community 138 - "The PerformX Assistant"
 Cohesion: 0.11
@@ -907,7 +907,7 @@ Nodes (10): CreateProjectDto, IsArray, IsBoolean, IsDateString, IsIn, IsNotEmpty
 
 ### Community 143 - "JwtPayload"
 Cohesion: 0.09
-Nodes (21): asset(), decryptSecret(), encryptSecret(), loadAssetKey(), SealedSecret, KEY, OTHER_KEY, AssetRow (+13 more)
+Nodes (22): asset(), lookupUsers(), decryptSecret(), encryptSecret(), loadAssetKey(), SealedSecret, KEY, OTHER_KEY (+14 more)
 
 ### Community 144 - "employees.service.ts"
 Cohesion: 0.17
@@ -1107,7 +1107,7 @@ Nodes (9): Asset lifecycle, Audit and notifications, Documents, Event budget app
 
 ### Community 195 - "CreatePollDto"
 Cohesion: 0.09
-Nodes (15): CreatePollDto, ArrayMaxSize, ArrayMinSize, IsArray, IsDateString, IsString, MaxLength, MinLength (+7 more)
+Nodes (17): CreatePollDto, ArrayMaxSize, ArrayMinSize, IsArray, IsDateString, IsString, MaxLength, MinLength (+9 more)
 
 ### Community 196 - "VisitorImageResponseDto"
 Cohesion: 0.33
@@ -1126,8 +1126,8 @@ Cohesion: 0.15
 Nodes (19): LeaveApprovalsPage(), LeaveDetailPage(), LeaveApplication, leaveTypeName(), canActOnLeave(), isLeaveHr(), HrCancelDialog(), Props (+11 more)
 
 ### Community 200 - "CreateLeaveApplicationDto"
-Cohesion: 0.60
-Nodes (4): AuditResponseDto, PaginatedAuditResponseDto, PaginationMetaDto, ApiProperty
+Cohesion: 0.08
+Nodes (23): SelfActionFilterDto, IsBoolean, IsDateString, IsEnum, IsInt, IsOptional, IsString, Max (+15 more)
 
 ### Community 202 - "UpdateLeaveBalanceDto"
 Cohesion: 0.22
@@ -1282,8 +1282,8 @@ Cohesion: 0.15
 Nodes (16): ASSIGNMENT_ENTITY_TYPES, ASSIGNMENT_STATUSES, CreateVendorAssignmentDto, IsDateString, IsIn, IsOptional, IsString, IsUUID (+8 more)
 
 ### Community 252 - "@nestjs/jwt"
-Cohesion: 0.08
-Nodes (31): AuditDb, AuditInput, scrub(), writeAudit(), assertSessionCurrent(), passwordStamp(), attachUsers(), lookupUsers() (+23 more)
+Cohesion: 0.05
+Nodes (51): AuditDb, AuditInput, scrub(), DepartmentQueryHelper, paginate(), day(), iso(), Period (+43 more)
 
 ### Community 258 - "@prisma/adapter-pg"
 Cohesion: 0.20
@@ -1322,8 +1322,8 @@ Cohesion: 0.29
 Nodes (5): AuditController, Controller, Get, Query, UseGuards
 
 ### Community 275 - "PrismaService"
-Cohesion: 0.04
-Nodes (34): bootstrap(), bootstrap(), bootstrap(), bootstrap(), AppModule, Module, bootstrap(), DocumentsService (+26 more)
+Cohesion: 0.05
+Nodes (32): bootstrap(), bootstrap(), bootstrap(), bootstrap(), AppModule, Module, bootstrap(), DocumentsService (+24 more)
 
 ### Community 282 - "task-priority.enum.ts"
 Cohesion: 0.50
@@ -1350,8 +1350,8 @@ Cohesion: 0.06
 Nodes (31): CreateVendorCategoryDto, IsNotEmpty, IsString, MaxLength, IsArray, IsDateString, IsEmail, IsOptional (+23 more)
 
 ### Community 389 - "events.controller.ts"
-Cohesion: 0.10
-Nodes (25): DecideEventPlanDto, EventBudgetLineDto, EventDocumentDto, SubmitEventPlanDto, IsDecimal, IsIn, IsNotEmpty, IsOptional (+17 more)
+Cohesion: 0.07
+Nodes (42): writeAudit(), UserSummary, budgetVariance, AddCoordinatorDto, IsNotEmpty, IsUUID, CreateExpenseDto, IsDecimal (+34 more)
 
 ### Community 425 - "seed-holidays.ts"
 Cohesion: 0.67
@@ -1373,11 +1373,11 @@ Nodes (22): AssetsModule, Module, AuthModule, Module, DocumentsModule, Module, E
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `JwtPayload` connect `ProjectExecutionController` to `CurrentUser`, `DepartmentScopeService`, `TasksController`, `vendors.service.ts`, `events.controller.ts`, `CreateVisitDto`, `EventsService`, `.resolveDepartmentScope`, `VendorPortalService`, `vendor-work.service.ts`, `RequestsService`, `JwtPayload`, `CommentsService`, `AuditController`, `Public`, `CreateVisitorDto`, `PrismaService`, `leave-balance.spec.ts`, `ReportsService`, `AttachmentsService`, `EventPlanService`, `ProjectsController`, `LeaveService`, `.chat`, `writeAudit`, `.create`, `rnd-experiments.service.ts`, `TransfersService`, `project-planning.service.ts`, `AuditQueryDto`, `assistant-tools.ts`, `kpi.service.ts`, `CreateLeaveAdjustmentDto`, `auth.controller.ts`, `appointment.controller.ts`, `ScoreQueryDto`, `visitor-request.controller.ts`, `visit.api.ts`, `report-scope.helper.ts`, `visitor.controller.ts`, `ProjectExecutionService`, `profile.controller.ts`, `VendorWorkService`, `HolidaysController`, `CreatePollDto`, `tasks.service.ts`, `CheckOutDialog.tsx`, `AuditScreen.tsx`, `UpdateLeaveBalanceDto`, `HodScoreService`, `VendorAccessService`, `ProjectCollabController`, `asset-lifecycle.service.ts`, `ProjectClosureService`, `ProjectsService`, `HolidaysService`, `ReportQueryDto`, `ProjectMeta.tsx`, `prisma.service.ts`, `self-actions.service.ts`, `NotificationsGateway`, `kpi.controller.ts`, `CreateKpiDto`, `.submit`, `page.tsx`, `Roles`, `CreateRequestDto`, `SearchVisitDto`, `jwt-payload.type.ts`, `leave.controller.ts`, `AccessScreen.tsx`, `NotificationsController`, `@nestjs/core`, `@nestjs/jwt`?**
+- **Why does `JwtPayload` connect `ProjectExecutionController` to `CurrentUser`, `DepartmentScopeService`, `TasksController`, `vendors.service.ts`, `events.controller.ts`, `CreateVisitDto`, `EventsService`, `.resolveDepartmentScope`, `VendorPortalService`, `vendor-work.service.ts`, `RequestsService`, `JwtPayload`, `CommentsService`, `AuditController`, `Public`, `CreateVisitorDto`, `self-actions.service.ts`, `leave-balance.spec.ts`, `ReportsService`, `AttachmentsService`, `EventPlanService`, `ProjectsController`, `LeaveService`, `.chat`, `writeAudit`, `.create`, `rnd-experiments.service.ts`, `TransfersService`, `project-planning.service.ts`, `AuditQueryDto`, `assistant-tools.ts`, `kpi.service.ts`, `CreateLeaveAdjustmentDto`, `auth.controller.ts`, `appointment.controller.ts`, `ScoreQueryDto`, `visitor-request.controller.ts`, `visit.api.ts`, `report-scope.helper.ts`, `visitor.controller.ts`, `ProjectExecutionService`, `profile.controller.ts`, `VendorWorkService`, `HolidaysController`, `CreatePollDto`, `tasks.service.ts`, `CheckOutDialog.tsx`, `AuditScreen.tsx`, `CreateLeaveApplicationDto`, `UpdateLeaveBalanceDto`, `HodScoreService`, `VendorAccessService`, `ProjectCollabController`, `asset-lifecycle.service.ts`, `ProjectClosureService`, `ProjectsService`, `HolidaysService`, `ReportQueryDto`, `ProjectMeta.tsx`, `prisma.service.ts`, `NotificationsGateway`, `kpi.controller.ts`, `CreateKpiDto`, `.submit`, `page.tsx`, `Roles`, `CreateRequestDto`, `PrismaService`, `SearchVisitDto`, `jwt-payload.type.ts`, `leave.controller.ts`, `AccessScreen.tsx`, `NotificationsController`, `@nestjs/core`, `@nestjs/jwt`?**
   _High betweenness centrality (0.359) - this node is a cross-community bridge._
-- **Why does `react` connect `zod` to `page.tsx`, `useProjects.ts`, `TasksService`, `CameraDialog.tsx`, `useAuth`, `page.tsx`, `VendorChips.tsx`, `employees.service.ts`, `kpi-score-tab.tsx`, `types.ts`, `OutcomesPanel.tsx`, `useVendors.ts`, `asset-table.tsx`, `EmailService`, `self-actions-client.tsx`, `dependencies`, `react`, `pass.types.ts`, `vendorPortal.ts`, `cn`, `kpi-detail-sheet.tsx`, `AppointmentsScreen.tsx`, `page.tsx`, `EmployeeSelector.tsx`, `ReportsScreen.tsx`, `page.tsx`, `RequestDetailsDialog.tsx`, `asset-crypto.ts`, `AuditScreen.tsx`, `EmployeeRequestScreen.tsx`, `kpi-units.ts`, `page.tsx`, `QuickEntryCard.tsx`, `layout.tsx`, `rnd-client.tsx`, `AssistantPanel.tsx`, `attachment-signing.spec.ts`, `PollsSection.tsx`, `page.tsx`?**
+- **Why does `react` connect `zod` to `page.tsx`, `useProjects.ts`, `TasksService`, `CameraDialog.tsx`, `useAuth`, `page.tsx`, `VendorChips.tsx`, `employees.service.ts`, `kpi-score-tab.tsx`, `types.ts`, `OutcomesPanel.tsx`, `useVendors.ts`, `asset-table.tsx`, `EmailService`, `self-actions-client.tsx`, `react`, `dependencies`, `pass.types.ts`, `vendorPortal.ts`, `cn`, `kpi-detail-sheet.tsx`, `AppointmentsScreen.tsx`, `page.tsx`, `EmployeeSelector.tsx`, `ReportsScreen.tsx`, `page.tsx`, `RequestDetailsDialog.tsx`, `asset-crypto.ts`, `AuditScreen.tsx`, `EmployeeRequestScreen.tsx`, `kpi-units.ts`, `page.tsx`, `QuickEntryCard.tsx`, `layout.tsx`, `rnd-client.tsx`, `AssistantPanel.tsx`, `attachment-signing.spec.ts`, `ClosureReport.tsx`, `PollsSection.tsx`, `page.tsx`?**
   _High betweenness centrality (0.121) - this node is a cross-community bridge._
-- **Why does `PrismaService` connect `PrismaService` to `DepartmentScopeService`, `TasksController`, `vendors.service.ts`, `events.controller.ts`, `CreateVisitDto`, `EventsService`, `.resolveDepartmentScope`, `vendor-work.service.ts`, `DbClient`, `RequestsService`, `ReportFilterDto`, `EmployeeSharingController`, `JwtPayload`, `self-actions.service.ts`, `CreateVisitorDto`, `PaginatedResponse`, `leave-balance.spec.ts`, `AttachmentsService`, `EventPlanService`, `LeaveService`, `EmployeeSearchDto`, `rnd-experiments.service.ts`, `visitor-request.service.ts`, `TransfersService`, `project-planning.service.ts`, `AuditQueryDto`, `kpi.service.ts`, `access.service.ts`, `supabaseUrlFromEnv`, `auth.controller.ts`, `AuthenticatedUser`, `visitor.api.ts`, `VisitorRequestResponseDto`, `ProjectExecutionService`, `profile.controller.ts`, `VisitorRecord`, `auth.module.ts`, `visit.service.ts`, `CreatePollDto`, `CheckOutDialog.tsx`, `UpdateLeaveBalanceDto`, `HodScoreService`, `VendorAccessService`, `VisitorService`, `ProjectsService`, `asset-lifecycle.service.ts`, `prisma.service.ts`, `ProjectClosureService`, `appointment.service.ts`, `NotificationsGateway`, `PassServiceImpl`, `IAppointmentRepository`, `VisitService`, `scoring.service.ts`, `internal-employees.service.ts`, `jwt-payload.type.ts`, `PassRepositoryImpl`, `@nestjs/jwt`, `AccessScreen.tsx`, `TaskFilterDto`, `AuthService`?**
+- **Why does `PrismaService` connect `PrismaService` to `DepartmentScopeService`, `TasksController`, `vendors.service.ts`, `events.controller.ts`, `CreateVisitDto`, `EventsService`, `.resolveDepartmentScope`, `vendor-work.service.ts`, `DbClient`, `RequestsService`, `ReportFilterDto`, `EmployeeSharingController`, `JwtPayload`, `self-actions.service.ts`, `CreateVisitorDto`, `PaginatedResponse`, `leave-balance.spec.ts`, `AttachmentsService`, `EventPlanService`, `LeaveService`, `EmployeeSearchDto`, `rnd-experiments.service.ts`, `visitor-request.service.ts`, `TransfersService`, `project-planning.service.ts`, `AuditQueryDto`, `kpi.service.ts`, `access.service.ts`, `supabaseUrlFromEnv`, `auth.controller.ts`, `AuthenticatedUser`, `visitor.api.ts`, `VisitorRequestResponseDto`, `ProjectExecutionService`, `profile.controller.ts`, `VisitorRecord`, `auth.module.ts`, `visit.service.ts`, `CreatePollDto`, `CheckOutDialog.tsx`, `CreateLeaveApplicationDto`, `UpdateLeaveBalanceDto`, `HodScoreService`, `VendorAccessService`, `VisitorService`, `ProjectsService`, `asset-lifecycle.service.ts`, `prisma.service.ts`, `ProjectClosureService`, `appointment.service.ts`, `NotificationsGateway`, `PassServiceImpl`, `IAppointmentRepository`, `VisitService`, `scoring.service.ts`, `internal-employees.service.ts`, `jwt-payload.type.ts`, `PassRepositoryImpl`, `@nestjs/jwt`, `AccessScreen.tsx`, `TaskFilterDto`, `AuthService`?**
   _High betweenness centrality (0.096) - this node is a cross-community bridge._
 - **Are the 4 inferred relationships involving `PrismaService` (e.g. with `bootstrap()` and `bootstrap()`) actually correct?**
   _`PrismaService` has 4 INFERRED edges - model-reasoned connections that need verification._
@@ -1386,4 +1386,4 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `project-execution.service.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.10952380952380952 - nodes in this community are weakly interconnected._
 - **Should `DepartmentScopeService` be split into smaller, more focused modules?**
-  _Cohesion score 0.03651685393258427 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._

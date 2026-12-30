@@ -63,9 +63,9 @@ instead, which is why the client types them separately as `Assignee`.
 | GET | `/users/pending` | MD, HOD, EA, PA |
 | PATCH | `/users/:id/approve` | MD, HOD, EA, PA |
 | PATCH | `/users/:id/reject` | MD, HOD, EA, PA |
-| GET | `/users/password-reset-requests` | MD, HOD, EA, PA |
-| PATCH | `/users/:id/reset-password` | MD, HOD, EA, PA, ADMIN. Returns a temporary password. 403 on an account the caller does not outrank |
-| PATCH | `/users/:id/admin-reset-password` | MD, EA, PA, ADMIN. Body `{ newPassword, confirmPassword }`. 200 `{ message }`; 400 weak, mismatched or inactive account; 401; 403 role or target; 404; 429 over ten a minute. See [Administrative reset](p1_auth_and_roles.md#administrative-reset) |
+| GET | `/users/password-reset-requests` | MD, HOD, EA |
+| PATCH | `/users/:id/reset-password` | MD, HOD, EA, ADMIN. Returns a temporary password. 403 on an account the caller does not outrank |
+| PATCH | `/users/:id/admin-reset-password` | MD, EA, ADMIN. Body `{ newPassword, confirmPassword }`. 200 `{ message }`; 400 weak, mismatched or inactive account; 401; 403 role or target; 404; 429 over ten a minute. See [Administrative reset](p1_auth_and_roles.md#administrative-reset) |
 
 `GET /employees` rows carry `canResetPassword` for the caller.
 

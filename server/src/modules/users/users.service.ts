@@ -658,7 +658,7 @@ export class UsersService {
   /**
    * Set another person's password, chosen by the caller.
    *
-   * MD, EA and PA follow `canResetPassword`; ADMIN may reset anyone but
+   * MD and EA follow `canResetPassword`; ADMIN may reset anyone but
    * themselves. In one transaction the new hash is stored with
    * `password_changed_at` (which revokes every token the account holds), open
    * reset codes are spent, pending reset requests are closed, and the audit row

@@ -13,7 +13,7 @@ import { useDepartmentOptions } from '@/components/pickers';
 import { Avatar, Empty, Metric, ROLE_LABELS, Skeleton } from '@/components/employees/parts';
 
 const DIRECTORY_ROLES: string[] = ['MD', 'EA', 'PA', 'HOD'];
-const RESET_ROLES: string[] = ['MD', 'EA', 'PA'];
+const RESET_ROLES: string[] = ['MD', 'EA'];
 const ROLES: Role[] = ['MD', 'EA', 'PA', 'HOD', 'DEPARTMENT_CONTROLLER', 'PURCHASE_HEAD', 'EMPLOYEE', 'HR', 'ADMIN'];
 const PAGE_SIZE = 20;
 

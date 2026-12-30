@@ -90,7 +90,7 @@ export class UsersController {
   }
 
   @Get('password-reset-requests')
-  @Roles(role_enum.MD, role_enum.HOD, role_enum.EA, role_enum.PA)
+  @Roles(role_enum.MD, role_enum.HOD, role_enum.EA)
   findPasswordResetRequests(@CurrentUser() user: JwtPayload) {
     return this.usersService.findPasswordResetRequests(user);
   }
@@ -136,7 +136,7 @@ export class UsersController {
   // ─── PASSWORD RESET WORKFLOW ──────────────────────────────────────────────────
 
   @Patch(':id/reset-password')
-  @Roles(role_enum.MD, role_enum.HOD, role_enum.EA, role_enum.PA, role_enum.ADMIN)
+  @Roles(role_enum.MD, role_enum.HOD, role_enum.EA, role_enum.ADMIN)
   resetPassword(@Param('id') id: string, @CurrentUser() user: JwtPayload) {
     return this.usersService.resetPassword(id, user);
   }

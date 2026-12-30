@@ -6,7 +6,7 @@
 //
 // This exists because the self-service reset needs email and RESEND_FROM_EMAIL
 // is on a domain Resend cannot verify, so no OTP goes out. The Employees page
-// does the same for MD, EA and PA (`PATCH /users/:id/admin-reset-password`);
+// does the same for MD and EA (`PATCH /users/:id/admin-reset-password`);
 // this is for the accounts they cannot reach.
 //
 // This unblocks a person without deleting

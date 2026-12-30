@@ -101,9 +101,9 @@ describe('who may reset whom', () => {
   const target = (role: role_enum) => ({ id: 't', role, is_active: true });
 
   it.each([role_enum.EMPLOYEE, role_enum.HOD, role_enum.HR, role_enum.PURCHASE_HEAD, role_enum.DEPARTMENT_CONTROLLER])(
-    'MD, EA and PA may reset a %s',
+    'MD and EA may reset a %s',
     (role) => {
-      for (const actor of [role_enum.MD, role_enum.EA, role_enum.PA]) {
+      for (const actor of [role_enum.MD, role_enum.EA]) {
         expect(canResetPassword(who('a', actor), target(role))).toBe(true);
       }
     },
@@ -119,11 +119,10 @@ describe('who may reset whom', () => {
     for (const role of [role_enum.EA, role_enum.PA]) {
       expect(canResetPassword(who('a', role_enum.MD), target(role))).toBe(true);
       expect(canResetPassword(who('a', role_enum.EA), target(role))).toBe(false);
-      expect(canResetPassword(who('a', role_enum.PA), target(role))).toBe(false);
     }
   });
 
-  it.each([role_enum.EMPLOYEE, role_enum.HOD, role_enum.HR, role_enum.ADMIN, role_enum.PURCHASE_HEAD])(
+  it.each([role_enum.EMPLOYEE, role_enum.HOD, role_enum.HR, role_enum.ADMIN, role_enum.PURCHASE_HEAD, role_enum.PA])(
     'gives a %s no directory action at all',
     (actor) => {
       expect(canResetPassword(who('a', actor), target(role_enum.EMPLOYEE))).toBe(false);
@@ -147,9 +146,9 @@ describe('route authorization', () => {
     }
   };
 
-  it('admits MD, EA, PA and the existing ADMIN, and no other role', () => {
+  it('admits MD, EA and the existing ADMIN, and no other role', () => {
     const admitted = Object.values(role_enum).filter(allows);
-    expect(admitted.sort()).toEqual(['ADMIN', 'EA', 'MD', 'PA']);
+    expect(admitted.sort()).toEqual(['ADMIN', 'EA', 'MD']);
   });
 });
 
@@ -201,7 +200,7 @@ describe('UsersService.adminResetPassword', () => {
       await service.adminResetPassword('nobody', body(), who('ea', role_enum.EA)).catch(() => {});
     }
     await expect(service.adminResetPassword('emp', body(), who('ea', role_enum.EA))).rejects.toMatchObject({ status: 429 });
-    await expect(service.adminResetPassword('emp', body(), who('pa', role_enum.PA))).resolves.toBeDefined();
+    await expect(service.adminResetPassword('emp', body(), who('boss', role_enum.MD))).resolves.toBeDefined();
   });
 
   it('also guards the temporary password route against taking over a privileged account', async () => {

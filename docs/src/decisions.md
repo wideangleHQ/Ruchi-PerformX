@@ -2397,7 +2397,7 @@ they prove what the client sends, not what the server answers.
 
 ## 2026-12-29 Sessions are revoked by comparing password_changed_at on every request
 
-**Decision.** A token carries the `password_changed_at` it was issued under (`pwdAt`), and the global guard, the socket handshake and `/auth/verify` refuse it when the account's value differs, is gone or is inactive. MD, EA and PA set passwords from the Employees page for accounts below them; the unused `JwtStrategy` is removed.
+**Decision.** A token carries the `password_changed_at` it was issued under (`pwdAt`), and the global guard, the socket handshake and `/auth/verify` refuse it when the account's value differs, is gone or is inactive. MD and EA set passwords from the Employees page for accounts below them; PA resets nobody else's password, on either reset route; the unused `JwtStrategy` is removed.
 **Why.** There are no refresh tokens or session rows, so a reset left stolen or shared sessions alive until expiry. The column already existed and was already written by every password path.
 **Instead of.** A `token_version` column (a migration on the shared database for what the timestamp already says); comparing only `iat` (one second resolution cannot order a login and a reset in the same second); relying on expiry (a day).
 **Costs.** One primary key read per authenticated request. Anyone who changes their own password is signed out. On deploy, sessions older than the account's last password change, and sessions of deactivated accounts, end. The reset rate limit is per process.
